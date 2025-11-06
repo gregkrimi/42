@@ -1,0 +1,48 @@
+Voici un résumé très simple, étape par étape, pour créer et tester ta librairie C.
+
+Écris le header (API)
+Fichier : libft.h
+Contient les prototypes des fonctions
+ (ex. int ft_isalpha(int c);)
+
+
+Écris l’implémentation
+Fichier : ft_isalpha.c 
+Contient le code des fonctions.
+
+
+Compile les .c en .o (objet)
+Commande :
+gcc -I. -c ft_isalpha.c  
+-c = compile seulement → produit .o
+(si on ne le met pas ca cree un exécutable)
+-I. = cherche les headers (comme libft.h)
+ . = dans le dossier courant
+
+
+Crée la librairie statique (.a)
+Commande :
+ar rcs libft.a *.o
+ar est l'outil Unix pour (creer des librairies and more)
+r (replace)= ajoute les fichiers listés dans la Library 
+c (create) : crée la library  si elle n'existe pas.
+s (symbol) = index pour numeroter les objets dans la librairie
+libft.a = nom de la librairie
+*.o = tous les fichiers .o a mettre dans la librairie
+
+Écris un petit programme de test
+Fichier : main.c
+
+
+Compile et link (liaison) le test avec la librairie
+Commande :
+gcc -I. main.c -L. -lft 
+-L. = dossier où chercher la lib 
+(ici dossier courant avec le .)
+
+-lft = lie libft.a (lib + ft)
+(si notre librairie s apelle libbatman
+ca serait -lbatman)
+ou on peut compiler directement les fichiers ensemble
+exemple : cc  -Wall -Wextra -Werror main.c libft.a
+
