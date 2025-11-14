@@ -4,14 +4,18 @@
 int main(void)
 {
     char word_memset[] = "Hello";
-    char    char_memset;
-    int     number_memset;
+    char    char_memset = 'w';
+    int     number_memset = 2;
 
 	char	word_bzero[] = "I Am Batman";
 	int		number_bzero = 5;
 
-    number_memset = 2;
-    char_memset = 'w';
+	char	src_memcpy[] = "Batman";
+	char	dst_memcpy[50];
+	int		number_memcpy = 5;
+
+    //number_memset = 2;
+    //char_memset = 'w';
 
     printf("\n\nft_isalpha = %d\n\n", ft_isalpha('@'));
 
@@ -25,12 +29,18 @@ int main(void)
 
     printf("\n\nft_strlen = %ld\n\n", ft_strlen("I am batman"));
 
-    printf("\n\nft_memset\nremplace les %d premieres lettres de \"%s\" par %c",number_memset, word_memset, char_memset);
+    printf("\n\nft_memset\nremplace les %d premiers octets de \"%s\" par \'%c\'",number_memset, word_memset, char_memset);
     printf(" = %s\n\n", (char *)ft_memset(word_memset, char_memset, number_memset));
 
-	printf("\n\nft_bzero\nremplace les %d premieres lettres de \"%s\" par NULL",number_bzero, word_bzero);
+	printf("\n\nft_bzero\nremplace les %d premiers octets de \"%s\" par NULL",number_bzero, word_bzero);
     ft_bzero(word_bzero, number_bzero);
 	printf(" = %s\n", word_bzero + number_bzero);
+
+
+	printf("\n\ncopie les %d premiers octets de src dans dst\navant ; src = %s, dst = %s\n",number_memcpy, src_memcpy, dst_memcpy);
+	ft_memcpy(dst_memcpy, src_memcpy, number_memcpy);
+	printf("apres ; src = %s, dst = %s\n", src_memcpy, dst_memcpy);
+
 
 
     return (0);

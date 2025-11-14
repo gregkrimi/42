@@ -5,7 +5,7 @@ DBGFLAGS:= -g -O0
 #-g : ajoute les symboles de debug pour gdb
 #-O0 : désactive les optimisations (sinon le code saute des lignes pendant le debug)
 -O0 : désactive les optimisations (sinon le code saute des lignes pendant le debug)
-SRC = ft_putchar.c isalpha.c isdigit.c isalnum.c isascii.c isprint.c strlen.c memset.c bzero.c
+SRC = ft_putchar.c isalpha.c isdigit.c isalnum.c isascii.c isprint.c strlen.c memset.c bzero.c memcpy.c
 OBJ = $(SRC:.c=.o)
 EXEC = main
 MAIN = main.c
@@ -50,6 +50,10 @@ fclean: clean
 
 re: fclean all
 #make re fera make fclean puis make all
+
+testy : all
+	$(CC) $(MAIN) -L. -lft  -o $(EXEC) && ./$(EXEC)
+# sans les flags pour debug avec printf
 
 test : all
 	$(CC) $(CFLAGS) $(MAIN) -L. -lft  -o $(EXEC) && ./$(EXEC)
