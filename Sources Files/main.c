@@ -14,6 +14,12 @@ int main(void)
 	char	dst_memcpy[50];
 	int		number_memcpy = 5;
 
+    char    src_memmove[] = "123456";
+    int     number_memmove = 4;
+    int     from_memmove = 2;
+    int     to_memmove = 0;
+    
+
     //number_memset = 2;
     //char_memset = 'w';
 
@@ -41,7 +47,27 @@ int main(void)
 	ft_memcpy(dst_memcpy, src_memcpy, number_memcpy);
 	printf("apres ; src = %s, dst = %s\n", src_memcpy, dst_memcpy);
 
+    printf("\n\nsrc_memmove = %s\n", src_memmove);
+    printf("Copy %d characters ", number_memmove);
+    printf("To index %d (%c) ",to_memmove, src_memmove[to_memmove]);
+    printf("From index %d (%c)\n",from_memmove, src_memmove[from_memmove]);
 
 
+
+    ft_memmove(src_memmove + to_memmove, src_memmove + from_memmove, number_memmove);
+    printf("src_memmove = %s\n\n", src_memmove);
+
+    char    src_memmove2[] = "123456";
+    number_memmove = 4;
+    from_memmove = 0;
+    to_memmove = 2;
+
+    printf("\nsrc_memmove = %s\n", src_memmove2);
+    printf("Copy %d characters ", number_memmove);
+    printf("To index %d (%c) ",to_memmove, src_memmove2[to_memmove]);
+    printf("From index %d (%c)\n",from_memmove, src_memmove2[from_memmove]);
+
+    ft_memmove(src_memmove2 + to_memmove, src_memmove2 + from_memmove, number_memmove);
+    printf("src_memmove = %s\n\n", src_memmove2);
     return (0);
 }
