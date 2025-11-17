@@ -24,6 +24,14 @@ int main(void)
     char dst0[0];
     const char *src = "Hello World!";
 
+    char dst2[20] = "Hello ";
+    char src2[] = "World!";
+    char dst5_2[5] = "Hello ";
+    char dst0_2[0] = "Hello ";
+
+    char toupper = 'b';
+    
+
     
 
     //number_memset = 2;
@@ -82,6 +90,15 @@ int main(void)
     printf("Result: %s\n\n", dst5);
     printf("ft_strlcpy dstsize 0: copied %zu characters\n", ft_strlcpy(dst0, src, 0));
     printf("Result: %s\n\n", dst0);
+
+    printf("ft_strlcat dstsize 20: copied %zu characters\n", ft_strlcat(dst2, src2, 20));
+    printf("Result: %s\n\n", dst2);
+    printf("ft_strlcat dstsize 5: copied %zu characters\n", ft_strlcat(dst5_2, src2, 5));
+    printf("Result: %s\n\n", dst5_2);
+    printf("ft_strlcat dstsize 0: copied %zu characters\n", ft_strlcat(dst0_2, src2, 0));
+    printf("Result: %s\n\n", dst0_2); 
+    
+    printf("ft_toupper of '%c' is '%c'\n\n", toupper, ft_toupper(toupper));
     
     return (0);
 }
