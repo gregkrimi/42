@@ -1,5 +1,4 @@
 #include "libft.h"
-#include <stdio.h>
 
 char *ft_strnstr(const char *haystack, const char *needle, size_t len)
 {
@@ -9,22 +8,17 @@ char *ft_strnstr(const char *haystack, const char *needle, size_t len)
 	i = 0;
 	if (needle[i] == '\0')
 		return ((char *)haystack);
+	
 	while (haystack[i] != '\0' && i < len)
 	{
 		j = 0;
-		while (haystack[i + j] == needle[i + j && (i + j < len)])
+		while (haystack[i + j] == needle[j] && (i + j) < len)
 		{
+			if (needle[j + 1] == '\0')
+				return ((char *)(haystack + i));
 			j++;
 		}
-		if (needle[j] == '\0')
-			return ((char *)haystack + i);
 		i++;
-
 	}
-	return (0);
-
-}
-int	main(void)
-{
-	printf
+	return (NULL);
 }

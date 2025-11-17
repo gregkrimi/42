@@ -136,5 +136,15 @@ int main(void)
     printf("\nft_memcmp between \"%s\" and \"%s\" for first %d characters is %d", "Hella", "Hello", 5, ft_memcmp("Hella", "Hello", 5));
     printf("\nft_memcmp between \"%s\" and \"%s\" for first %d characters is %d\n", "Hello", "Hella", 3, ft_memcmp("Hello", "Hella", 3));   
 
+    printf("\nft_strnstr in \"%s\" for \"%s\" with len=%d is \"%s\"\n", "Hello World", "World", 11, ft_strnstr("Hello World", "World", 11));
+    printf("ft_strnstr in \"%s\" for \"%s\" with len=%d is \"%s\"\n", "Hello World", "World", 7, ft_strnstr("Hello World", "World", 7));
+    printf("ft_strnstr in \"%s\" for \"%s\" with len=%d is \"%s\"\n", "Hello World", "", 5, ft_strnstr("Hello World", "", 5));
+    printf("ft_strnstr in \"%s\" for \"%s\" with len=%d is \"%s\"\n", "Hello World", "Hello World!!!", 20, ft_strnstr("Hello World", "Hello World!!!", 20));
+    
+    printf("\nft_atoi of \"%s\" is %d\n", "   -1234abc", ft_atoi("   -1234abc"));
+    printf("ft_atoi of \"%s\" is %d\n", "42 is the answer", ft_atoi("42 is the answer"));
+    printf("ft_atoi of \"%s     \" is %d\n", "   +0", ft_atoi("   +0"));
+    printf("ft_atoi of \"%s\" is %d\n", "   -00123", ft_atoi("   -00123"));
+    printf("ft_atoi of \"%s is %d\n", "abc123", ft_atoi("abc123")); 
     return (0);
 }
