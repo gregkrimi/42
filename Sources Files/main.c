@@ -42,6 +42,7 @@ int main(void)
 	char strncmp2[] = "Hello There!";
 	size_t  strncmp_n = 5;
 	
+    char memchr_str[] = "Bonjour!";
 
     
 
@@ -125,7 +126,15 @@ int main(void)
 	printf("\nft_strncmp between \"%s\" and \"%s\" for first %d characters is %d", strncmp1, strncmp2, 10, ft_strncmp(strncmp1, strncmp2, 10));
 	printf("\nft_strncmp between \"%s\" and \"%s\" for first %d characters is %d\n", strncmp2, strncmp1, 10, ft_strncmp(strncmp2, strncmp1, 10));
 
+    printf("\nft_memchr in \"%s\" for 'o' is \"%s\"\n", memchr_str, (char *)ft_memchr(memchr_str, 'o', ft_strlen(memchr_str)));
+    printf("ft_memchr in \"%s\" for 'z' is \"%s\"\n", memchr_str, (char *)ft_memchr(memchr_str, 'z', ft_strlen(memchr_str)));
+    printf("ft_memchr in \"%s\" for 'o' with n=1 is \"%s\"\n", memchr_str, (char *)ft_memchr(memchr_str, 'o', 1));
+    printf("ft_memchr in \"%s\" for 'o' with n=4 is \"%s\"\n", memchr_str, (char *)ft_memchr(memchr_str, 'o', 4));
 
+    printf("\nft_memcmp between \"%s\" and \"%s\" for first %d characters is %d", "Hello", "Hello", 5, ft_memcmp("Hello", "Hello", 5));
+    printf("\nft_memcmp between \"%s\" and \"%s\" for first %d characters is %d", "Hello", "Hella", 5, ft_memcmp("Hello", "Hella", 5));
+    printf("\nft_memcmp between \"%s\" and \"%s\" for first %d characters is %d", "Hella", "Hello", 5, ft_memcmp("Hella", "Hello", 5));
+    printf("\nft_memcmp between \"%s\" and \"%s\" for first %d characters is %d\n", "Hello", "Hella", 3, ft_memcmp("Hello", "Hella", 3));   
 
     return (0);
 }
