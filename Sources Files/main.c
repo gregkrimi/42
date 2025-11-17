@@ -21,13 +21,13 @@ int main(void)
 
     char dst20[20];
     char dst5[5];
-    char dst0[0];
+    //char dst0[0];
     const char *src = "Hello World!";
 
     char dst2[20] = "Hello ";
     char src2[] = "World!";
-    char dst5_2[5] = "Hello ";
-    char dst0_2[0] = "Hello ";
+    //char dst5_2[5] = "Hello ";
+    //char dst0_2[0] = "Hello ";
 
     char toupper = 'b';
     char tolower = 'G';
@@ -37,6 +37,10 @@ int main(void)
     
 	char strrchr_str[] = "Hello World!";
 	char strrchr_char = 'o';
+
+	char strncmp1[] = "Hello World!";
+	char strncmp2[] = "Hello There!";
+	size_t  strncmp_n = 5;
 	
 
     
@@ -94,16 +98,16 @@ int main(void)
     printf("ft_strlcpy dstsize 20: copied %zu characters\n", ft_strlcpy(dst20, src, 20));
     printf("Result: %s\n", dst20);
     printf("ft_strlcpy dstsize 5: copied %zu characters\n", ft_strlcpy(dst5, src, 5));
-    printf("Result: %s\n", dst5);
-    printf("ft_strlcpy dstsize 0: copied %zu characters\n", ft_strlcpy(dst0, src, 0));
-    printf("Result: %s\n\n", dst0);
+    printf("Result: %s\n\n", dst5);
+    //printf("ft_strlcpy dstsize 0: copied %zu characters\n", ft_strlcpy(dst0, src, 0));
+    //printf("Result: %s\n\n", dst0);
 
     printf("ft_strlcat dstsize 20: copied %zu characters\n", ft_strlcat(dst2, src2, 20));
-    printf("Result: %s\n", dst2);
-    printf("ft_strlcat dstsize 5: copied %zu characters\n", ft_strlcat(dst5_2, src2, 5));
-    printf("Result: %s\n", dst5_2);
-    printf("ft_strlcat dstsize 0: copied %zu characters\n", ft_strlcat(dst0_2, src2, 0));
-    printf("Result: %s\n\n", dst0_2); 
+    printf("Result: %s\n\n", dst2);
+    //printf("ft_strlcat dstsize 5: copied %zu characters\n", ft_strlcat(dst5_2, src2, 5));
+    //printf("Result: %s\n", dst5_2);
+    //printf("ft_strlcat dstsize 0: copied %zu characters\n", ft_strlcat(dst0_2, src2, 0));
+    //printf("Result: %s\n\n", dst0_2); 
     
     printf("ft_toupper of '%c' is '%c'\n\n", toupper, ft_toupper(toupper));
     
@@ -116,6 +120,12 @@ int main(void)
 	printf("\nft_strrchr in \"%s\" for '%c' is \"%s\"\n", strrchr_str, strrchr_char, ft_strrchr(strrchr_str, strrchr_char));
 	printf("ft_strrchr in \"%s\" for '%c' is \"%s\"\n", strrchr_str, '\0', ft_strrchr(strrchr_str, '\0'));
 	printf("ft_strrchr in \"%s\" for '%c' is \"%s\"\n", strrchr_str, 'z', ft_strrchr(strrchr_str, 'z'));
+
+	printf("\nft_strncmp between \"%s\" and \"%s\" for first %zu characters is %d", strncmp1, strncmp2, strncmp_n, ft_strncmp(strncmp1, strncmp2, strncmp_n));
+	printf("\nft_strncmp between \"%s\" and \"%s\" for first %d characters is %d", strncmp1, strncmp2, 10, ft_strncmp(strncmp1, strncmp2, 10));
+	printf("\nft_strncmp between \"%s\" and \"%s\" for first %d characters is %d\n", strncmp2, strncmp1, 10, ft_strncmp(strncmp2, strncmp1, 10));
+
+
 
     return (0);
 }

@@ -5,7 +5,8 @@ DBGFLAGS:= -g -O0
 #-g : ajoute les symboles de debug pour gdb
 #-O0 : désactive les optimisations (sinon le code saute des lignes pendant le debug)
 SRC = ft_putchar.c isalpha.c isdigit.c isalnum.c isascii.c isprint.c strlen.c memset.c \
-		bzero.c memcpy.c memmove.c strlcpy.c strlcat.c toupper.c tolower.c strchr.c strrchr.c
+		bzero.c memcpy.c memmove.c strlcpy.c strlcat.c toupper.c tolower.c strchr.c strrchr.c \
+		strncmp.c
 OBJ = $(SRC:.c=.o)
 EXEC = main
 MAIN = main.c
