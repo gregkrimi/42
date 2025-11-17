@@ -30,7 +30,14 @@ int main(void)
     char dst0_2[0] = "Hello ";
 
     char toupper = 'b';
+    char tolower = 'G';
+
+    char strchr_str[] = "Hello World!";
+	char strchr_char = 'W';
     
+	char strrchr_str[] = "Hello World!";
+	char strrchr_char = 'o';
+	
 
     
 
@@ -85,20 +92,30 @@ int main(void)
     printf("src_memmove = %s\n\n", src_memmove2);
 
     printf("ft_strlcpy dstsize 20: copied %zu characters\n", ft_strlcpy(dst20, src, 20));
-    printf("Result: %s\n\n", dst20);
+    printf("Result: %s\n", dst20);
     printf("ft_strlcpy dstsize 5: copied %zu characters\n", ft_strlcpy(dst5, src, 5));
-    printf("Result: %s\n\n", dst5);
+    printf("Result: %s\n", dst5);
     printf("ft_strlcpy dstsize 0: copied %zu characters\n", ft_strlcpy(dst0, src, 0));
     printf("Result: %s\n\n", dst0);
 
     printf("ft_strlcat dstsize 20: copied %zu characters\n", ft_strlcat(dst2, src2, 20));
-    printf("Result: %s\n\n", dst2);
+    printf("Result: %s\n", dst2);
     printf("ft_strlcat dstsize 5: copied %zu characters\n", ft_strlcat(dst5_2, src2, 5));
-    printf("Result: %s\n\n", dst5_2);
+    printf("Result: %s\n", dst5_2);
     printf("ft_strlcat dstsize 0: copied %zu characters\n", ft_strlcat(dst0_2, src2, 0));
     printf("Result: %s\n\n", dst0_2); 
     
     printf("ft_toupper of '%c' is '%c'\n\n", toupper, ft_toupper(toupper));
     
+    printf("ft_tolower of '%c' is '%c'\n\n", tolower, ft_tolower(tolower));
+
+	printf("ft_strchr in \"%s\" for '%c' is \"%s\"\n", strchr_str, strchr_char, ft_strchr(strchr_str, strchr_char));
+	printf("ft_strchr in \"%s\" for '%c' is \"%s\"\n", strchr_str, '\0', ft_strchr(strchr_str, '\0'));
+	printf("ft_strchr in \"%s\" for '%c' is \"%s\"\n", strchr_str, 'z', ft_strchr(strchr_str, 'z'));
+
+	printf("\nft_strrchr in \"%s\" for '%c' is \"%s\"\n", strrchr_str, strrchr_char, ft_strrchr(strrchr_str, strrchr_char));
+	printf("ft_strrchr in \"%s\" for '%c' is \"%s\"\n", strrchr_str, '\0', ft_strrchr(strrchr_str, '\0'));
+	printf("ft_strrchr in \"%s\" for '%c' is \"%s\"\n", strrchr_str, 'z', ft_strrchr(strrchr_str, 'z'));
+
     return (0);
 }
