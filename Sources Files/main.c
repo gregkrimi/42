@@ -18,6 +18,12 @@ int main(void)
     int     number_memmove = 4;
     int     from_memmove = 2;
     int     to_memmove = 0;
+
+    char dst20[20];
+    char dst5[5];
+    char dst0[0];
+    const char *src = "Hello World!";
+
     
 
     //number_memset = 2;
@@ -69,5 +75,13 @@ int main(void)
 
     ft_memmove(src_memmove2 + to_memmove, src_memmove2 + from_memmove, number_memmove);
     printf("src_memmove = %s\n\n", src_memmove2);
+
+    printf("ft_strlcpy dstsize 20: copied %zu characters\n", ft_strlcpy(dst20, src, 20));
+    printf("Result: %s\n\n", dst20);
+    printf("ft_strlcpy dstsize 5: copied %zu characters\n", ft_strlcpy(dst5, src, 5));
+    printf("Result: %s\n\n", dst5);
+    printf("ft_strlcpy dstsize 0: copied %zu characters\n", ft_strlcpy(dst0, src, 0));
+    printf("Result: %s\n\n", dst0);
+    
     return (0);
 }
