@@ -7,7 +7,7 @@ DBGFLAGS:= -g -O0
 SRC = ft_putchar.c isalpha.c isdigit.c isalnum.c isascii.c isprint.c strlen.c memset.c \
 		bzero.c memcpy.c memmove.c strlcpy.c strlcat.c toupper.c tolower.c strchr.c strrchr.c \
 		strncmp.c memchr.c memcmp.c strnstr.c atoi.c calloc.c strdup.c substr.c substr.c strjoin.c \
-		ft_strtrim.c 
+		ft_strtrim.c ft_split.c
 
 OBJ = $(SRC:.c=.o)
 EXEC = main

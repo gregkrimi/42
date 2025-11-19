@@ -204,5 +204,19 @@ int main(void)
     printf("Trimmed string: \"%s\"\n", trimmed);
     free(trimmed);
 
+    printf("\nft_split of \"%s\" by '%c'\n", "_HelloBoy_I_Am_Batman_", '_');
+    char **split = ft_split("_HelloBoy_I_Am_Batman_", '_');
+    if (split == NULL)
+    {
+        printf("ft_split failed\n");
+        return (1);
+    }
+    for (int i = 0; split[i] != NULL; i++)
+    {
+        printf("split[%d]: \"%s\"\n", i, split[i]);
+        free(split[i]);
+    }
+    free(split);    
+
     return (0);
 }
