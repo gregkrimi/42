@@ -146,5 +146,30 @@ int main(void)
     printf("ft_atoi of \"%s     \" is %d\n", "   +0", ft_atoi("   +0"));
     printf("ft_atoi of \"%s\" is %d\n", "   -00123", ft_atoi("   -00123"));
     printf("ft_atoi of \"%s is %d\n", "abc123", ft_atoi("abc123")); 
+
+    printf("\nft_calloc for count=%d and size=%lu\n", 5, sizeof(int));
+    int *arr;
+    
+    arr = ft_calloc(5, sizeof(int));
+    if (arr == NULL)
+    {
+        printf("ft_calloc failed\n");
+        return (1);
+    }
+    for (int i = 0; i < 5; i++)
+    {
+        printf("arr[%d] = %d\n", i, arr[i]);
+    }
+    free(arr);
+
+    printf("\nft_strdup of \"%s\"\n", "Hello, 42!");
+    char *dup_str = ft_strdup("Hello, 42!");
+    if (dup_str == NULL)
+    {
+        printf("ft_strdup failed\n");
+        return (1);
+    }
+    printf("Duplicated string: \"%s\"\n", dup_str);
+    free(dup_str);
     return (0);
 }
