@@ -3,6 +3,7 @@
 
 int main(void)
 {
+    
     char word_memset[] = "Hello";
     char    char_memset = 'w';
     int     number_memset = 2;
@@ -171,5 +172,17 @@ int main(void)
     }
     printf("Duplicated string: \"%s\"\n", dup_str);
     free(dup_str);
+    
+
+    printf("\nft_substr of \"%s\" from index %d with length %d\n", "Hello, 42!", 7, 2);
+    char *substr = ft_substr("Hello, 42!", 7, 2);
+    if (substr == NULL)
+    {
+        printf("ft_substr failed\n");
+        return (1);
+    }
+    printf("Substring: \"%s\"\n", substr);
+    free(substr);
+
     return (0);
 }

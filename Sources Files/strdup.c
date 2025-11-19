@@ -1,9 +1,9 @@
 #include "libft.h"
 
-char *ft_strdup(const char *s1)
+char	*ft_strdup(const char *s1)
 {
-	size_t	len;
-	char	*dup;
+	size_t len;
+	char *dup;
 
 	len = ft_strlen(s1);
 	dup = malloc((len + 1) * sizeof(char));
