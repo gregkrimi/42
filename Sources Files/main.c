@@ -184,5 +184,25 @@ int main(void)
     printf("Substring: \"%s\"\n", substr);
     free(substr);
 
+    printf("\nft_strjoin of \"%s\" and \"%s\"\n", "Hello, ", "42!");
+    char *joined = ft_strjoin("Hello, ", "42!");
+    if (joined == NULL)
+    {
+        printf("ft_strjoin failed\n");
+        return (1);
+    }
+    printf("Joined string: \"%s\"\n", joined);
+    free(joined);   
+
+    printf("\nft_strtrim of \"%s\" with set \"%s\"\n", "  Hello, 42!  ", " ");
+    char *trimmed = ft_strtrim("  Hello, 42!  ", " ");
+    if (trimmed == NULL)
+    {
+        printf("ft_strtrim failed\n");
+        return (1);
+    }
+    printf("Trimmed string: \"%s\"\n", trimmed);
+    free(trimmed);
+
     return (0);
 }
