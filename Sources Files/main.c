@@ -216,7 +216,17 @@ int main(void)
         printf("split[%d]: \"%s\"\n", i, split[i]);
         free(split[i]);
     }
-    free(split);    
+    free(split);
 
+
+    printf("\n\nft_itoa of %d\n", 0);
+    char *itoa_str = ft_itoa(0);
+    if (itoa_str == NULL)
+    {
+        printf("ft_itoa failed\n");
+        return (1);
+    }
+    printf("Converted string: \"%s\"\n", itoa_str);
+    free(itoa_str); 
     return (0);
 }

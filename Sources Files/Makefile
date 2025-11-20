@@ -7,7 +7,7 @@ DBGFLAGS:= -g -O0
 SRC = ft_putchar.c isalpha.c isdigit.c isalnum.c isascii.c isprint.c strlen.c memset.c \
 		bzero.c memcpy.c memmove.c strlcpy.c strlcat.c toupper.c tolower.c strchr.c strrchr.c \
 		strncmp.c memchr.c memcmp.c strnstr.c atoi.c calloc.c strdup.c substr.c substr.c strjoin.c \
-		ft_strtrim.c ft_split.c
+		ft_strtrim.c ft_split.c ft_itoa.c
 
 OBJ = $(SRC:.c=.o)
 EXEC = main
@@ -61,6 +61,10 @@ testy : all
 test : all
 	$(CC) $(CFLAGS) $(MAIN) -L. -lft  -o $(EXEC) && ./$(EXEC)
 # l'ordre est important main.c doit etre au début
+
+gdb: $(NAME)
+	$(CC) $(CFLAGS) -g3 $(MAIN) -L. -lft -o $(EXEC)
+	gdb ./$(EXEC)
 
 .PHONY: all  clean fclean re test
 #Ces cibles ne sont pas des fichiers,
