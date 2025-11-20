@@ -9,14 +9,15 @@ size_t	ft_strlcpy(char *dst, const char *src, size_t dstsize)
 		return (len_src);
 	if (src == NULL)
 		return (0);
-	if (dstsize > len_src + 1)
+	if (dstsize > len_src)
 	{
 		ft_memcpy(dst, src, len_src);
+		dst[len_src] = '\0';
 	}
-	else if (dstsize <= len_src)
+	else
 	{
 		ft_memcpy(dst, src, dstsize - 1);
+		dst[dstsize - 1] = '\0';
 	}
-	dst[dstsize] = '\0';
 	return (len_src);
 }
