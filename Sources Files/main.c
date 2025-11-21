@@ -271,6 +271,7 @@ int main(void)
     printf("\nft_putstr_fd de \" Baby Bat\" With fd = 2\n");
     ft_putendl_fd("Baby Jok", 2);
 
-
+    printf("\n\nwrite \"256\" at screen with putnbr_fd on fd = 1\n");
+    ft_putnbr_fd(256, 1);
     return (0);
 }
