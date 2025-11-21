@@ -261,6 +261,11 @@ int main(void)
     ft_striteri(str_riteri, f_upper_void);
     printf("\"%s\"\n\n", str_riteri);
 
+    printf("ft_putchar_fd de \"B\"  sur fd1 = \n");
+    ft_putchar_fd('B', 1);
+    printf("\nft_putchar_fd de \"B\"  sur fd2 = \n");
+    ft_putchar_fd('B', 2);
+    
 
     return (0);
 }
