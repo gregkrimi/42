@@ -1,13 +1,13 @@
 NAME = libft.a
 CC = cc
 CFLAGS = -Wall -Wextra -Werror
-DBGFLAGS:= -g -O0
-#-g : ajoute les symboles de debug pour gdb
-#-O0 : désactive les optimisations (sinon le code saute des lignes pendant le debug)
+DBGFLAGS:= -g3
+#-g3 : ajoute les symboles de debug pour gdb
 SRC = ft_putchar.c isalpha.c isdigit.c isalnum.c isascii.c isprint.c strlen.c memset.c \
 		bzero.c memcpy.c memmove.c strlcpy.c strlcat.c toupper.c tolower.c strchr.c strrchr.c \
 		strncmp.c memchr.c memcmp.c strnstr.c atoi.c calloc.c strdup.c substr.c substr.c strjoin.c \
-		ft_strtrim.c ft_split.c ft_itoa.c ft_strmapi.c ft_striteri.c ft_putchar_fd.c
+		ft_strtrim.c ft_split.c ft_itoa.c ft_strmapi.c ft_striteri.c ft_putchar_fd.c \
+		ft_putstr_fd.c ft_putendl_fd.c
 
 OBJ = $(SRC:.c=.o)
 EXEC = main

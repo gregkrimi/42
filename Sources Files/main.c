@@ -266,6 +266,11 @@ int main(void)
     printf("\nft_putchar_fd de \"B\"  sur fd2 = \n");
     ft_putchar_fd('B', 2);
     
+    printf("\n\nft_putstr_fd de \" Baby Bat\" With fd = 1\n");
+    ft_putendl_fd("Baby Jok", 1);
+    printf("\nft_putstr_fd de \" Baby Bat\" With fd = 2\n");
+    ft_putendl_fd("Baby Jok", 2);
+
 
     return (0);
 }
