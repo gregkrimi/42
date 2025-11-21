@@ -1,6 +1,19 @@
 #include "libft.h"
 #include <stdio.h>
 
+char    f_upper(unsigned int i, char c)
+{
+    (void)i;                 // On n'utilise pas l'index ici
+    return (ft_toupper(c));  // Simple : transforme en majuscule
+}
+
+void    f_upper_void(unsigned int i, char *c)
+{
+    (void)i;
+    if (*c >= 'a' && *c <= 'z')
+        *c = *c - 32;                 // On n'utilise pas l'index ici
+    return;
+}
 int main(void)
 {
     
@@ -228,5 +241,26 @@ int main(void)
     }
     printf("Converted string: \"%s\"\n", itoa_str);
     free(itoa_str); 
+
+
+
+    printf("\nft_strmapi of \"%s\" with function to uppercase\n", "abcdef");
+    char *strmapi_str = ft_strmapi("abcdef", f_upper);
+    if (strmapi_str == NULL)
+    {
+        printf("ft_strmapi failed\n");
+        return (1);
+    }
+    printf("Mapped string: \"%s\"\n\n", strmapi_str);
+    free(strmapi_str); 
+
+
+
+    char    str_riteri[20] = "Hello Batman";
+    printf("ft_striteri of \"%s\" with f_upper = ", str_riteri); 
+    ft_striteri(str_riteri, f_upper_void);
+    printf("\"%s\"\n\n", str_riteri);
+
+
     return (0);
 }

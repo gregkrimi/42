@@ -3,12 +3,14 @@
 char *ft_strmapi(const char *s, char (*f)(unsigned int, char))
 {
 	char	*new;
-	size_t	i;
+	unsigned int	i;
 
 	i = 0;
 	if (s == NULL || f == NULL)
 		return NULL;
-	new = ft_strlen(s + 1);
+	new = malloc(sizeof(char) * ft_strlen(s) + 1);
+	if (new == NULL)
+		return NULL;
 	while(s[i] != '\0')
 	{
 		new[i] = f(i, s[i]);
