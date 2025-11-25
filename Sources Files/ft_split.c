@@ -6,7 +6,7 @@
 /*   By: gpelmard <gpelmard@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/11/25 14:09:36 by gpelmard          #+#    #+#             */
-/*   Updated: 2025/11/25 14:42:06 by gpelmard         ###   ########.fr       */
+/*   Updated: 2025/11/25 16:05:18 by gpelmard         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -34,6 +34,7 @@ int	count_words(const char *s, char c)
 	}
 	return (count);
 }
+
 size_t	size_of_words(char const *s, char c)
 {
 	size_t	len;
@@ -44,6 +45,17 @@ size_t	size_of_words(char const *s, char c)
 		len++;
 	}
 	return (len);
+}
+
+void	free_split(char **tab, size_t i)
+{
+	while (i > 0)
+	{
+		i--;
+		free(tab[i]);
+	}
+	free (tab);
+	return ;
 }
 
 char	**ft_split(char const *s, char c)
@@ -67,15 +79,7 @@ char	**ft_split(char const *s, char c)
 			j++;
 		tab_string[i] = ft_substr(s, j, size_of_words(s + j, c));
 		if (tab_string[i] == NULL)
-		{
-			while (i > 0)
-			{
-				i--;
-				free(tab_string[i]);
-			}
-			free(tab_string);
-			return (NULL);
-		}
+			return (free_split(tab_string, i), NULL);
 		j += size_of_words(s + j, c);
 		i++;
 	}
