@@ -6,13 +6,13 @@
 /*   By: gpelmard <gpelmard@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/11/25 14:07:55 by gpelmard          #+#    #+#             */
-/*   Updated: 2025/11/25 14:07:56 by gpelmard         ###   ########.fr       */
+/*   Updated: 2025/11/25 16:53:11 by gpelmard         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "libft.h"
 
-int	is_space(char c)
+static int	is_space(char c)
 {
 	if (c == ' ' || c == '\n' || c == '\t' || c == '\v' || c == '\f'
 		|| c == '\r')
