@@ -1,3 +1,15 @@
+/* ************************************************************************** */
+/*                                                                            */
+/*                                                        :::      ::::::::   */
+/*   ft_itoa.c                                          :+:      :+:    :+:   */
+/*                                                    +:+ +:+         +:+     */
+/*   By: gpelmard <gpelmard@student.42.fr>          +#+  +:+       +#+        */
+/*                                                +#+#+#+#+#+   +#+           */
+/*   Created: 2025/11/25 14:08:39 by gpelmard          #+#    #+#             */
+/*   Updated: 2025/11/25 14:26:51 by gpelmard         ###   ########.fr       */
+/*                                                                            */
+/* ************************************************************************** */
+
 #include "libft.h"
 
 static int	num_length(int n)
@@ -6,7 +18,7 @@ static int	num_length(int n)
 
 	len = 0;
 	if (n == 0)
-		return (1);	
+		return (1);
 	if (n < 0)
 		len++;
 	while (n != 0)
@@ -19,9 +31,9 @@ static int	num_length(int n)
 
 char	*ft_itoa(int n)
 {
-	int len;
-	char *char_number;
-	unsigned int nb;
+	int				len;
+	char			*char_number;
+	unsigned int	nb;
 
 	nb = n;
 	len = num_length(n);
