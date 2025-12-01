@@ -2,7 +2,7 @@
 #include <fcntl.h>
 #include <unistd.h>
 #include <stdlib.h>
-#define BUFFER_SIZE 500
+#define BUFFER_SIZE 10000
 
 int	ft_strlen(char *str)
 {
@@ -87,6 +87,7 @@ int find_new_line_char(char *str, char c)
     return (-1);
 }
 
+//static char *saved; always NULL at the begining no need to initialise.
 char *get_next_line(int fd)
 {
     static int	bytes;
@@ -94,15 +95,44 @@ char *get_next_line(int fd)
     static char	*saved;
     char		*next_line;
 
-    // wchich fd
-    printf("fd = %d\n", fd);
+	if (BUFFER_SIZE == 0)
+		return (NULL);
     // if i find a new space in saved 
-	if (find_new_line_char(saved, '\n') == -1 && saved != NULL)
+	while (find_new_line_char(saved, '\n') == -1 && saved != NULL)
     {
 		bytes = read(fd, buff, BUFFER_SIZE);
-		buff[bytes] = '\0';
-		saved = joinStringAndFreeS1(saved, buff);
-		printf("\n----SavedNo\\nAddRead-------%s---------\n", saved);
+		// if there is something to read 
+		if (bytes > 0)
+		{
+			buff[bytes] = '\0';
+			saved = joinStringAndFreeS1(saved, buff);
+			printf("\n----SavedNo\\nAddRead-------%s---------\n", saved);
+		}
+		// if there is nothing to read
+		else if (bytes == 0)
+		{
+			// if there is something in the saved
+			if (saved != NULL && saved[0] != '\0')
+			{
+				next_line = malloc(sizeof(char) * (ft_strlen(saved) + 1));
+				if (next_line == NULL)
+					return (NULL);
+				next_line = str_copy(next_line, saved, ft_strlen(saved) + 1);
+				printf("\n--------nextLine------%s-----\n", next_line);
+				printf("\n-------saved-----%s-----\n", saved);
+				printf("\n---------EndOfFile-----\n");
+				free (saved);
+				saved = NULL;
+				return (next_line);
+			}	
+					// if there is nothing read and nothing in saved
+				else
+				{
+					free(saved);
+					saved = NULL;
+					return NULL;
+				} 
+			}
     }
     if (find_new_line_char(saved, '\n') > -1 && saved != NULL)
     {
@@ -110,6 +140,8 @@ char *get_next_line(int fd)
 
 		printf("\n-------SavedWith\\n------%s--------\n",saved); 
 		next_line = malloc(sizeof(char) * (find_new_line_char(saved, '\n') + 2));
+		if (next_line == NULL)
+			return (NULL);
         next_line = str_copy(next_line, saved, find_new_line_char(saved, '\n') + 1);
 		printf("\n---------NextLine-----%s--------\n",next_line);
 
@@ -132,6 +164,8 @@ char *get_next_line(int fd)
 
         // add buff to saved,  saved is a static char it keep information between function call
         saved = malloc(sizeof(char) * (bytes + 1));
+		if (saved == NULL)
+			return (NULL);
         saved = str_copy(saved, buff, bytes);
         saved[bytes] = '\0';
         printf("\n---------------saved1-----------------\n%s\n--------------------\n", saved);
@@ -140,18 +174,16 @@ char *get_next_line(int fd)
 		if (find_new_line_char(saved, '\n') > -1)
 		{
 			next_line = malloc(sizeof(char) * (find_new_line_char(saved, '\n') + 2));
+			if (next_line == NULL)
+				return (NULL);
 			next_line = str_copy(next_line, saved, find_new_line_char(saved, '\n') + 1 );
 			printf("\n------next line1------%s--------\n", next_line);
 
 			// delete the next line in save and add the '\n'
 			remove_prefix(saved, find_new_line_char(saved, '\n') + 1);
 			printf("\n---------saved2----%s------\n", saved);
-
-
 		}
-
     }
-    
     return (next_line);
 }
 
@@ -175,6 +207,11 @@ int main (void)
 	free (next_line);
     next_line = get_next_line(fd);
 	free (next_line);
+	next_line = get_next_line(fd);
+	free (next_line);
+	next_line = get_next_line(fd);
+	
+
 
     return (0);
 
