@@ -14,7 +14,7 @@ int	ft_strlen(char *str)
 	return (i);
 }
 
-char	*join_string(char *s1, char *s2)
+char	*joinStringAndFreeS1(char *s1, char *s2)
 {
 	size_t	i;
 	size_t	j;
@@ -101,7 +101,7 @@ char *get_next_line(int fd)
     {
 		bytes = read(fd, buff, BUFFER_SIZE);
 		buff[bytes] = '\0';
-		saved = join_string(saved, buff);
+		saved = joinStringAndFreeS1(saved, buff);
 		printf("\n----SavedNo\\nAddRead-------%s---------\n", saved);
     }
     if (find_new_line_char(saved, '\n') > -1 && saved != NULL)
