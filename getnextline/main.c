@@ -2,7 +2,7 @@
 #include <fcntl.h>
 #include <unistd.h>
 #include <stdlib.h>
-#define BUFFER_SIZE 100
+#define BUFFER_SIZE 500
 
 int	ft_strlen(char *str)
 {
@@ -27,6 +27,8 @@ char	*join_string(char *s1, char *s2)
 		return (NULL);
 	size_new_word = ft_strlen(s1) + ft_strlen(s2);
 	new_saved = malloc(sizeof(char) * (size_new_word + 1));
+	if (new_saved == NULL)
+		return (NULL);
 	while (s1[i] != '\0')
 	{
 		new_saved[i] = s1[i];
@@ -38,6 +40,7 @@ char	*join_string(char *s1, char *s2)
 		j++;
 	}
 	new_saved[i + j] = '\0';
+	free (s1);
 	return (new_saved);
 }
 
@@ -74,12 +77,12 @@ int find_new_line_char(char *str, char c)
 
     i = 0;
     if (str == NULL)
-        return (0);
+        return (-1);
     while (str[i] != '\0' && str[i] != '\n')
     {
         i++;
     }
-    if (str[i] == '\n')
+    if (str[i] == c)
         return (i);
     return (-1);
 }
@@ -96,29 +99,28 @@ char *get_next_line(int fd)
     // if i find a new space in saved 
 	if (find_new_line_char(saved, '\n') == -1 && saved != NULL)
     {
-		read(fd, buff, BUFFER_SIZE);
+		bytes = read(fd, buff, BUFFER_SIZE);
+		buff[bytes] = '\0';
 		saved = join_string(saved, buff);
-		printf("\n----saved5-------%s---------\n", saved);
+		printf("\n----SavedNo\\nAddRead-------%s---------\n", saved);
     }
     if (find_new_line_char(saved, '\n') > -1 && saved != NULL)
     {
 		// show saved et if there is '\n' put it to next line
 
-		printf("\n-------saved3------%s--------\n",saved); 
+		printf("\n-------SavedWith\\n------%s--------\n",saved); 
 		next_line = malloc(sizeof(char) * (find_new_line_char(saved, '\n') + 2));
         next_line = str_copy(next_line, saved, find_new_line_char(saved, '\n') + 1);
-		printf("\n---------next_line2-----%s--------\n",next_line);
+		printf("\n---------NextLine-----%s--------\n",next_line);
 
 		// delete the next line in save and delete the '\n'
 			remove_prefix(saved, find_new_line_char(saved, '\n') + 1);
-			printf("\n---------saved4----%s------\n", saved);
+			printf("\n---------RestOFSaved----%s------\n", saved);
 
 		return (next_line);
         
     }
-    
-
-    else
+    if (saved == NULL)
     {
         // read function return a int of how much it read and save it to buff
         bytes = read(fd, buff, BUFFER_SIZE);
