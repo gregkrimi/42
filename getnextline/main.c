@@ -90,12 +90,12 @@ int find_new_line_char(char *str, char c)
 //static char *saved; always NULL at the begining no need to initialise.
 char *get_next_line(int fd)
 {
-    static int	bytes;
+    int	bytes;
     char		buff[BUFFER_SIZE + 1];
     static char	*saved;
     char		*next_line;
 
-	if (BUFFER_SIZE == 0)
+	if (BUFFER_SIZE == 0 || fd <= 0)
 		return (NULL);
     // if i find a new space in saved 
 	while (find_new_line_char(saved, '\n') == -1 && saved != NULL)
@@ -117,7 +117,7 @@ char *get_next_line(int fd)
 				next_line = malloc(sizeof(char) * (ft_strlen(saved) + 1));
 				if (next_line == NULL)
 					return (NULL);
-				next_line = str_copy(next_line, saved, ft_strlen(saved) + 1);
+				next_line = str_copy(next_line, saved, ft_strlen(saved));
 				printf("\n--------nextLine------%s-----\n", next_line);
 				printf("\n-------saved-----%s-----\n", saved);
 				printf("\n---------EndOfFile-----\n");
@@ -130,11 +130,18 @@ char *get_next_line(int fd)
 				{
 					free(saved);
 					saved = NULL;
-					return NULL;
-				} 
-			}
+					return (NULL);
+				}
+
+		}
+		else
+		{
+			free(saved);
+			saved = NULL;
+			return (NULL);
+		}
     }
-    if (find_new_line_char(saved, '\n') > -1 && saved != NULL)
+    if (saved != NULL && find_new_line_char(saved, '\n') > -1)
     {
 		// show saved et if there is '\n' put it to next line
 
@@ -156,6 +163,9 @@ char *get_next_line(int fd)
     {
         // read function return a int of how much it read and save it to buff
         bytes = read(fd, buff, BUFFER_SIZE);
+		// if nothing to read or error
+		if (bytes <= 0)
+			return (NULL);
         printf("bytes = %d\n", bytes);
 
         // adding '/0' at the end to use char function 
@@ -182,9 +192,10 @@ char *get_next_line(int fd)
 			// delete the next line in save and add the '\n'
 			remove_prefix(saved, find_new_line_char(saved, '\n') + 1);
 			printf("\n---------saved2----%s------\n", saved);
+			return (next_line);
 		}
     }
-    return (next_line);
+    return (NULL);
 }
 
 int main (void)
