@@ -2,13 +2,23 @@
 
 int main(void)
 {
-    char    *str;
+    
 
-    str = malloc(ft_strlen("Hello\n How AreYou ?") + 1);
-    ft_memcpy(str, "Hello\n How AreYou ?", ft_strlen("Hello\n How AreYou ?") + 1);
+    int fd = open("ecaflip.txt", O_RDONLY);
+    char *ligne;
 
+    if (fd == -1)
+    {
+        printf("Erreur ouverture fichier\n");
+        return (1);
+    }
 
-    printf("\nMAIN\n");
-    cut_after_newline(&str);
-    printf("\n%s\n", str);
+    while ((ligne = get_next_line(fd)) != NULL)
+    {
+        printf("%s", ligne);
+        free(ligne);
+    }
+
+    close(fd);
+    return (0);
 }

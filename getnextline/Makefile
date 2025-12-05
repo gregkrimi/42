@@ -7,6 +7,7 @@ CFLAGS	= -Wall -Wextra -Werror
 CC		=	cc
 
 all:	$(NAME)
+		./$(NAME)
 
 $(NAME):	$(OBJS)
 			$(CC) $(CFLAGS) $(OBJS) -o $(NAME)
