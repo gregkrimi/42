@@ -1,0 +1,7 @@
+lay src = affichage graphique
+step or s  = enter function
+next or n = dont enter function
+breakpoint or b  + line(ex: b 15) or name(ex: main) = will stop here
+display VariableName ex(display p) =  always show what inside a variable (p = "Hello")
+x/numberc VariableName ex(x/5c p) =    x(examine)at(Number)c(char by char) what is inside VariableName  
+                                    0 = 'H'\\\\\ 1 = 'e'\\\\ 2 = 'l'\\\\\ 3 = 'l'\\\\\\ 4 = 'o'\\\\\\ 5 = '\0'

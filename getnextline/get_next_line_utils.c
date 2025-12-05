@@ -70,17 +70,15 @@ void    cut_after_newline(char  **saved)
     pos = find_newline(*saved);
     if (pos == -1)
     {
-        free(saved);
-        saved = NULL;
-        return;
+        (free_and_null(saved));
+        return ;
     }
     pos++;
     new = malloc(sizeof(char) * ft_strlen(*saved + pos) + 1);
     if (!new)
     {
-        free(saved);
-        saved = NULL;
-        return;
+        (free_and_null(saved));
+        return ;
     }
     ft_memcpy(new, *saved + pos, ft_strlen(*saved + pos) + 1);
     free(*saved);
