@@ -6,7 +6,17 @@ int IfFormatIsFound(char spec, va_list args)
         ft_putchar(va_arg(args, int));
         return (1);
     }
-    return (0);
+    else if (spec == '%')
+    {
+        ft_putchar('%');
+        return (1);
+    }
+    else
+    {
+        ft_putchar('%');
+        ft_putchar(spec);
+        return (2);
+    }
 
 }
 
@@ -23,13 +33,17 @@ int ft_printf(const char *str, ...)
     while (str[i])
     {
         if (str[i] == '%' && str[i + 1] != '\0')
-        {
+        { 
             i++;
             count += IfFormatIsFound(str[i], args);
             i++;
-            ; 
+            continue;
         }
-        ft_putchar(str[i]); 
+        if (str[i])
+        {
+            ft_putchar(str[i]);
+            count++;
+        }
         i++;
     }
     return (count);
