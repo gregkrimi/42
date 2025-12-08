@@ -1,7 +1,7 @@
 NAME		= libftprintf.a
 CFLAGS		= -Wall -Wextra -Werror
 CC			= cc
-SRCS		= ft_printf.c
+SRCS		= ft_printf.c utils.c
 OBJS		= $(SRCS:.c=.o)
 LIBFT		= libft/libft.a
 INCLUDES	= -I. -I./libft

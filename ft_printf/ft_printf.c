@@ -1,23 +1,12 @@
 #include "ft_printf.h"
-int IfFormatIsFound(char spec, va_list args)
+static int IfFormatIsFound(char spec, va_list args)
 {
     if (spec == 'c')
-    {
-        ft_putchar(va_arg(args, int));
-        return (1);
-    }
+        return (FtPrintChar(va_arg(args, int)));
     else if (spec == '%')
-    {
-        ft_putchar('%');
-        return (1);
-    }
+       return (FtPrintChar('%'));
     else
-    {
-        ft_putchar('%');
-        ft_putchar(spec);
-        return (2);
-    }
-
+        return (FtPrintUnknow(spec));
 }
 
 int ft_printf(const char *str, ...)
@@ -27,7 +16,6 @@ int ft_printf(const char *str, ...)
     va_list args;
 
     va_start(args, str);
-
     count = 0;
     i = 0;
     while (str[i])
@@ -46,6 +34,6 @@ int ft_printf(const char *str, ...)
         }
         i++;
     }
+    va_end(args);
     return (count);
-
 }
