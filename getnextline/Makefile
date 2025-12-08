@@ -7,6 +7,8 @@ CFLAGS	= -Wall -Wextra -Werror
 CC		=	cc
 
 all:	$(NAME)
+		
+run:	$(NAME)
 		./$(NAME)
 
 $(NAME):	$(OBJS)
