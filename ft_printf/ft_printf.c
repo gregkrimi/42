@@ -27,11 +27,8 @@ int ft_printf(const char *str, ...)
             i++;
             continue;
         }
-        if (str[i])
-        {
-            ft_putchar(str[i]);
-            count++;
-        }
+        ft_putchar(str[i]);
+        count++;
         i++;
     }
     va_end(args);
