@@ -34,3 +34,23 @@ int	FtPrintNumber(int n)
 	count++;
 	return (count); 
 }
+int	FtPrintString(char *str)
+{
+	int	count;
+	int	i;
+
+	if (!str)
+	{
+		(write(1, "(null)", 6));
+		return (6);
+	}
+	count = 0;
+	i = 0;
+	while (str[i])
+	{
+		write(1, &str[i], 1);
+		count++;
+		i++;
+	}
+	return (count);
+}

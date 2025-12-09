@@ -195,6 +195,107 @@ int main(void)
     print_status("Test 15 (sum of 3 calls)", r1, r2);
 
 
+
+
+
+
+
+	char *normal   = "Hello World";
+    char *empty    = "";
+    char *null_str = NULL;
+
+    /*==============================================================
+    **  TEST 1: Simple %s
+    ==============================================================*/
+    printf("=== Test 1: simple %%s ===\n");
+    r_pf = printf("printf   : [%s]\n", normal);
+    r_ft = ft_printf("ft_printf: [%s]\n", normal);
+    print_status("Test 1", r_pf, r_ft);
+
+    /*==============================================================
+    **  TEST 2: Empty string
+    ==============================================================*/
+    printf("=== Test 2: empty string ===\n");
+    r_pf = printf("printf   : [%s]\n", empty);
+    r_ft = ft_printf("ft_printf: [%s]\n", empty);
+    print_status("Test 2", r_pf, r_ft);
+
+    /*==============================================================
+    **  TEST 3: NULL string
+    ==============================================================*/
+    printf("=== Test 3: NULL string ===\n");
+    r_pf = printf("printf   : [%s]\n", null_str);
+    r_ft = ft_printf("ft_printf: [%s]\n", null_str);
+    print_status("Test 3", r_pf, r_ft);
+    // Must print "(null)" normally
+
+    /*==============================================================
+    **  TEST 4: Multiple %s in one line
+    ==============================================================*/
+    printf("=== Test 4: multiple %%s ===\n");
+    r_pf = printf("printf   : [%s] [%s] [%s]\n", "A", "B", "C");
+    r_ft = ft_printf("ft_printf: [%s] [%s] [%s]\n", "A", "B", "C");
+    print_status("Test 4", r_pf, r_ft);
+
+    /*==============================================================
+    **  TEST 5: %s between text
+    ==============================================================*/
+    printf("=== Test 5: %%s between text ===\n");
+    r_pf = printf("printf   : Hello %s !\n", "World");
+    r_ft = ft_printf("ft_printf: Hello %s !\n", "World");
+    print_status("Test 5", r_pf, r_ft);
+
+    /*==============================================================
+    **  TEST 6: %s at the end of the string
+    ==============================================================*/
+    printf("=== Test 6: %%s at end ===\n");
+    r_pf = printf("printf   : string=%s\n", "END");
+    r_ft = ft_printf("ft_printf: string=%s\n", "END");
+    print_status("Test 6", r_pf, r_ft);
+
+    /*==============================================================
+    **  TEST 7: Long string
+    ==============================================================*/
+    printf("=== Test 7: long string ===\n");
+    r_pf = printf("printf   : %s\n",
+        "Lorem ipsum dolor sit amet, consectetur adipiscing elit. "
+        "Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.");
+    r_ft = ft_printf("ft_printf: %s\n",
+        "Lorem ipsum dolor sit amet, consectetur adipiscing elit. "
+        "Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.");
+    print_status("Test 7", r_pf, r_ft);
+
+    /*==============================================================
+    **  TEST 8: Mixed NULL + normal strings
+    ==============================================================*/
+    printf("=== Test 8: mix NULL and normal ===\n");
+    r_pf = printf("printf   : [%s] [%s]\n", null_str, "OK");
+    r_ft = ft_printf("ft_printf: [%s] [%s]\n", null_str, "OK");
+    print_status("Test 8", r_pf, r_ft);
+
+    /*==============================================================
+    **  TEST 9: Many %s in one line (stress test return value)
+    ==============================================================*/
+    printf("=== Test 9: many %%s ===\n");
+    r_pf = printf("printf   : %s %s %s %s %s\n", "A", "BB", "CCC", "DDDD", "EEEEE");
+    r_ft = ft_printf("ft_printf: %s %s %s %s %s\n", "A", "BB", "CCC", "DDDD", "EEEEE");
+    print_status("Test 9", r_pf, r_ft);
+
+    /*==============================================================
+    **  TEST 10: consecutive %s without spaces
+    ==============================================================*/
+    printf("=== Test 10: consecutive %%s ===\n");
+    r_pf = printf("printf   : [%s%s%s]\n", "A", "BC", "DEF");
+    r_ft = ft_printf("ft_printf: [%s%s%s]\n", "A", "BC", "DEF");
+    print_status("Test 10", r_pf, r_ft);
+
+
+
+
+
+
+
+
     return (0); 
 }
 
