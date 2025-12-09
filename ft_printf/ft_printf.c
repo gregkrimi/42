@@ -5,7 +5,7 @@ static int IfFormatIsFound(char spec, va_list args)
         return (FtPrintChar(va_arg(args, int)));
     else if (spec == '%')
        return (FtPrintChar('%'));
-	else if (spec == 'd')
+	else if (spec == 'd' || spec == 'i')
 		return (FtPrintNumber(va_arg(args, int)));
 	else if (spec == 's')
 		return (FtPrintString(va_arg(args, char*)));

@@ -296,6 +296,127 @@ int main(void)
 
 
 
+
+
+
+
+
+
+    /*==============================================================
+    ** TEST 1: simple %i
+    ==============================================================*/
+    printf("=== Test 1: simple %%i ===\n");
+    r_pf = printf("printf   : [%i]\n", 42);
+    r_ft = ft_printf("ft_printf: [%i]\n", 42);
+    print_status("Test 1", r_pf, r_ft);
+
+    /*==============================================================
+    ** TEST 2: negative integer
+    ==============================================================*/
+    printf("=== Test 2: negative number ===\n");
+    r_pf = printf("printf   : [%i]\n", -42);
+    r_ft = ft_printf("ft_printf: [%i]\n", -42);
+    print_status("Test 2", r_pf, r_ft);
+
+    /*==============================================================
+    ** TEST 3: zero
+    ==============================================================*/
+    printf("=== Test 3: zero ===\n");
+    r_pf = printf("printf   : [%i]\n", 0);
+    r_ft = ft_printf("ft_printf: [%i]\n", 0);
+    print_status("Test 3", r_pf, r_ft);
+
+    /*==============================================================
+    ** TEST 4: multiple %i in one call
+    ==============================================================*/
+    printf("=== Test 4: multiple %%i ===\n");
+    r_pf = printf("printf   : [%i] [%i] [%i]\n", -1, 0, 1);
+    r_ft = ft_printf("ft_printf: [%i] [%i] [%i]\n", -1, 0, 1);
+    print_status("Test 4", r_pf, r_ft);
+
+    /*==============================================================
+    ** TEST 5: %i between text
+    ==============================================================*/
+    printf("=== Test 5: %%i between text ===\n");
+    r_pf = printf("printf   : Number=%i is here.\n", 123);
+    r_ft = ft_printf("ft_printf: Number=%i is here.\n", 123);
+    print_status("Test 5", r_pf, r_ft);
+
+    /*==============================================================
+    ** TEST 6: %i at end
+    ==============================================================*/
+    printf("=== Test 6: %%i at end ===\n");
+    r_pf = printf("printf   : End=%i", 777);
+    r_ft = ft_printf("ft_printf: End=%i", 777);
+    printf("\n"); // separation
+    print_status("Test 6", r_pf, r_ft);
+
+    /*==============================================================
+    ** TEST 7: INT_MAX
+    ==============================================================*/
+    printf("=== Test 7: INT_MAX ===\n");
+    r_pf = printf("printf   : [%i]\n", INT_MAX);
+    r_ft = ft_printf("ft_printf: [%i]\n", INT_MAX);
+    print_status("Test 7", r_pf, r_ft);
+
+    /*==============================================================
+    ** TEST 8: INT_MIN
+    ==============================================================*/
+    printf("=== Test 8: INT_MIN ===\n");
+    r_pf = printf("printf   : [%i]\n", INT_MIN);
+    r_ft = ft_printf("ft_printf: [%i]\n", INT_MIN);
+    print_status("Test 8", r_pf, r_ft);
+
+    /*==============================================================
+    ** TEST 9: boundary values
+    ==============================================================*/
+    printf("=== Test 9: boundaries ===\n");
+    r_pf = printf("printf   : [%i] [%i] [%i] [%i]\n", -10, -9, 9, 10);
+    r_ft = ft_printf("ft_printf: [%i] [%i] [%i] [%i]\n", -10, -9, 9, 10);
+    print_status("Test 9", r_pf, r_ft);
+
+    /*==============================================================
+    ** TEST 10: consecutive %i without spaces
+    ==============================================================*/
+    printf("=== Test 10: consecutive %%i ===\n");
+    r_pf = printf("printf   : [%i%i%i]\n", -1, 0, 1);
+    r_ft = ft_printf("ft_printf: [%i%i%i]\n", -1, 0, 1);
+    print_status("Test 10", r_pf, r_ft);
+
+    /*==============================================================
+    ** TEST 11: Large positive & negative
+    ==============================================================*/
+    printf("=== Test 11: large numbers ===\n");
+    r_pf = printf("printf   : [%i] [%i]\n", 987654321, -987654321);
+    r_ft = ft_printf("ft_printf: [%i] [%i]\n", 987654321, -987654321);
+    print_status("Test 11", r_pf, r_ft);
+
+    /*==============================================================
+    ** TEST 12: return value accuracy
+    ==============================================================*/
+    printf("=== Test 12: return value check ===\n");
+    r_pf = printf("printf   : [%i] [%i]\n", -123456789, 123456789);
+    r_ft = ft_printf("ft_printf: [%i] [%i]\n", -123456789, 123456789);
+    print_status("Test 12", r_pf, r_ft);
+
+    /*==============================================================
+    ** TEST 13: multiple separate calls (catch static bugs)
+    ==============================================================*/
+    printf("=== Test 13: multiple separate calls ===\n");
+    int sum_pf = 0;
+    int sum_ft = 0;
+
+    sum_pf += printf("printf   : [%i]\n", 1);
+    sum_pf += printf("printf   : [%i]\n", 22);
+    sum_pf += printf("printf   : [%i]\n", 333);
+
+    sum_ft += ft_printf("ft_printf: [%i]\n", 1);
+    sum_ft += ft_printf("ft_printf: [%i]\n", 22);
+    sum_ft += ft_printf("ft_printf: [%i]\n", 333);
+
+    print_status("Test 13 (sum of calls)", sum_pf, sum_ft);
+
+
     return (0); 
 }
 
