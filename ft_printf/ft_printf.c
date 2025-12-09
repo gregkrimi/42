@@ -1,4 +1,29 @@
 #include "ft_printf.h"
+int	FtPrintHex(unsigned int n, char spec)
+{
+	int				count;
+	char			*base;
+	char			*UpperBase;
+	char			c;
+
+	count = 0;
+	base = "0123456789abcdef";
+	UpperBase = "0123456789ABCDEF";
+	if (n >= 16)
+		count += FtPrintHex(n / 16, spec);
+	if (spec == 'x')
+		c = base[n % 16];
+	else if (spec == 'X')
+		c = UpperBase[n % 16];
+	else
+	 	c = base[n % 16];
+	write (1, &c, 1);
+	count++;
+	return (count);
+
+
+}
+
 static int IfFormatIsFound(char spec, va_list args)
 {
     if (spec == 'c')
@@ -11,6 +36,8 @@ static int IfFormatIsFound(char spec, va_list args)
 		return (FtPrintString(va_arg(args, char*)));
 	else if (spec == 'u')
 		return (FtPrintUnsignInt(va_arg(args, unsigned int)));
+	else if (spec == 'x' || spec == 'X')
+		return (FtPrintHex(va_arg(args, unsigned int), spec));
     else
         return (FtPrintUnknow(spec));
 }

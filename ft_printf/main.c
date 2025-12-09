@@ -547,6 +547,140 @@ int main(void)
     sum_ft += ft_printf("ft_printf: [%u]\n", UINT_MAX);
 
     print_status("Test 12 (sum of calls)", sum_pf, sum_ft);
+
+
+
+
+
+
+
+
+
+	/*==============================================================
+	** TEST 1: simple %x
+	==============================================================*/
+	printf("=== Test 1: simple %%x ===\n");
+	r_pf = printf("printf   : [%x]\n", 42);
+	r_ft = ft_printf("ft_printf: [%x]\n", 42);
+	print_status("Test 1", r_pf, r_ft);
+
+	/*==============================================================
+	** TEST 2: simple %X
+	==============================================================*/
+	printf("=== Test 2: simple %%X ===\n");
+	r_pf = printf("printf   : [%X]\n", 42);
+	r_ft = ft_printf("ft_printf: [%X]\n", 42);
+	print_status("Test 2", r_pf, r_ft);
+
+	/*==============================================================
+	** TEST 3: zero
+	==============================================================*/
+	printf("=== Test 3: zero ===\n");
+	r_pf = printf("printf   : [%x] [%X]\n", 0, 0);
+	r_ft = ft_printf("ft_printf: [%x] [%X]\n", 0, 0);
+	print_status("Test 3", r_pf, r_ft);
+
+	/*==============================================================
+	** TEST 4: petites valeurs
+	==============================================================*/
+	printf("=== Test 4: small values ===\n");
+	r_pf = printf("printf   : [%x] [%x] [%x]\n", 1, 10, 15);
+	r_ft = ft_printf("ft_printf: [%x] [%x] [%x]\n", 1, 10, 15);
+	print_status("Test 4", r_pf, r_ft);
+
+	/*==============================================================
+	** TEST 5: limites importantes
+	==============================================================*/
+	printf("=== Test 5: important boundaries ===\n");
+	r_pf = printf("printf   : [%x] [%x]\n", 16, 255);
+	r_ft = ft_printf("ft_printf: [%x] [%x]\n", 16, 255);
+	print_status("Test 5", r_pf, r_ft);
+
+	/*==============================================================
+	** TEST 6: UINT_MAX
+	==============================================================*/
+	printf("=== Test 6: UINT_MAX ===\n");
+	r_pf = printf("printf   : [%x] [%X]\n", UINT_MAX, UINT_MAX);
+	r_ft = ft_printf("ft_printf: [%x] [%X]\n", UINT_MAX, UINT_MAX);
+	print_status("Test 6", r_pf, r_ft);
+
+	/*==============================================================
+	** TEST 7: valeurs négatives (comportement unsigned)
+	==============================================================*/
+	printf("=== Test 7: negative values (treated as unsigned) ===\n");
+	r_pf = printf("printf   : [%x] [%x] [%x]\n", -1, -42, -123456);
+	r_ft = ft_printf("ft_printf: [%x] [%x] [%x]\n", -1, -42, -123456);
+	print_status("Test 7", r_pf, r_ft);
+	/* printf convertit -1, -42, etc. en unsigned (mod 2^32) */
+
+	/*==============================================================
+	** TEST 8: multiple %x + %X dans une même ligne
+	==============================================================*/
+	printf("=== Test 8: multiple %%x / %%X in one line ===\n");
+	r_pf = printf("printf   : [%x] [%X] [%x] [%X]\n", 1, 2, 255, 4096);
+	r_ft = ft_printf("ft_printf: [%x] [%X] [%x] [%X]\n", 1, 2, 255, 4096);
+	print_status("Test 8", r_pf, r_ft);
+
+	/*==============================================================
+	** TEST 9: %x dans du texte
+	==============================================================*/
+	printf("=== Test 9: %%x inside text ===\n");
+	r_pf = printf("printf   : Value=%x, OK=%X!\n", 48879, 48879);
+	r_ft = ft_printf("ft_printf: Value=%x, OK=%X!\n", 48879, 48879);
+	print_status("Test 9", r_pf, r_ft);
+
+	/*==============================================================
+	** TEST 10: %x à la fin de la chaîne
+	==============================================================*/
+	printf("=== Test 10: %%x at end ===\n");
+	r_pf = printf("printf   : end=%x", 3735928559u);
+	r_ft = ft_printf("ft_printf: end=%x", 3735928559u);
+	printf("\n");
+	print_status("Test 10", r_pf, r_ft);
+
+	/*==============================================================
+	** TEST 11: %x / %X consécutifs sans espaces
+	==============================================================*/
+	printf("=== Test 11: consecutive %%x / %%X ===\n");
+	r_pf = printf("printf   : [%x%X%x]\n", 10, 11, 12);
+	r_ft = ft_printf("ft_printf: [%x%X%x]\n", 10, 11, 12);
+	print_status("Test 11", r_pf, r_ft);
+
+	/*==============================================================
+	** TEST 12: gros nombres pour stress test
+	==============================================================*/
+	printf("=== Test 12: large values ===\n");
+	r_pf = printf("printf   : [%x] [%X]\n", 4000000000u, 3000000000u);
+	r_ft = ft_printf("ft_printf: [%x] [%X]\n", 4000000000u, 3000000000u);
+	print_status("Test 12", r_pf, r_ft);
+
+	/*==============================================================
+	** TEST 13: plusieurs appels séparés (détecter bug de static)
+	==============================================================*/
+	printf("=== Test 13: multiple separate calls ===\n");
+	{
+		
+
+		sum_pf = 0;
+		sum_ft = 0;
+		sum_pf += printf("printf   : [%x]\n", 1);
+		sum_pf += printf("printf   : [%x]\n", 255);
+		sum_pf += printf("printf   : [%X]\n", 4096);
+
+		sum_ft += ft_printf("ft_printf: [%x]\n", 1);
+		sum_ft += ft_printf("ft_printf: [%x]\n", 255);
+		sum_ft += ft_printf("ft_printf: [%X]\n", 4096);
+
+		print_status("Test 13 (sum of calls)", sum_pf, sum_ft);
+	}
+
+
+
+
+
+
+
+
     return (0); 
 }
 
