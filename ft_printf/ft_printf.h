@@ -11,4 +11,5 @@ int ft_printf(const char *, ...);
 int FtPrintUnknow(char c);
 int	FtPrintNumber(int n);
 int	FtPrintString(char *str);
+int	FtPrintUnsignInt(int n);
 #endif

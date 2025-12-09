@@ -9,6 +9,8 @@ static int IfFormatIsFound(char spec, va_list args)
 		return (FtPrintNumber(va_arg(args, int)));
 	else if (spec == 's')
 		return (FtPrintString(va_arg(args, char*)));
+	else if (spec == 'u')
+		return (FtPrintUnsignInt(va_arg(args, unsigned int)));
     else
         return (FtPrintUnknow(spec));
 }
