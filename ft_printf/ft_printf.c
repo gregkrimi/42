@@ -1,5 +1,23 @@
 #include "ft_printf.h"
-int	FtPrintHex(unsigned int n, char spec)
+int	FtPrintMemAdress(void *ptr)
+{
+	unsigned long	NMemAdress;
+	int	count;
+
+	count = 0;
+	if (!ptr)
+	{
+		write(1, "(nil)", 5);
+		return (5);
+	}
+	NMemAdress = (unsigned long)ptr;
+	write(1, "0x", 2);
+	count += 2;
+	count += FtPrintHex(NMemAdress, 'x');
+	return (count);
+}
+
+int	FtPrintHex(unsigned long n, char spec)
 {
 	int				count;
 	char			*base;
@@ -20,8 +38,6 @@ int	FtPrintHex(unsigned int n, char spec)
 	write (1, &c, 1);
 	count++;
 	return (count);
-
-
 }
 
 static int IfFormatIsFound(char spec, va_list args)
@@ -38,6 +54,8 @@ static int IfFormatIsFound(char spec, va_list args)
 		return (FtPrintUnsignInt(va_arg(args, unsigned int)));
 	else if (spec == 'x' || spec == 'X')
 		return (FtPrintHex(va_arg(args, unsigned int), spec));
+	else if (spec == 'p')
+		return (FtPrintMemAdress(va_arg(args, void*)));
     else
         return (FtPrintUnknow(spec));
 }

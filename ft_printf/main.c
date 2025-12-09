@@ -679,6 +679,115 @@ int main(void)
 
 
 
+	
+
+
+
+
+
+
+
+
+
+
+
+	int x = 42;
+	int *ptr = &x;
+	int **pptr = &ptr;
+
+	/*==============================================================
+	** TEST 1: NULL pointer
+	==============================================================*/
+	printf("=== Test 1: NULL pointer ===\n");
+	r_pf = printf("printf   : [%p]\n", NULL);
+	r_ft = ft_printf("ft_printf: [%p]\n", NULL);
+	print_status("Test 1", r_pf, r_ft);
+
+	/*==============================================================
+	** TEST 2: pointer to int
+	==============================================================*/
+	printf("=== Test 2: pointer to int ===\n");
+	r_pf = printf("printf   : [%p]\n", ptr);
+	r_ft = ft_printf("ft_printf: [%p]\n", ptr);
+	print_status("Test 2", r_pf, r_ft);
+
+	/*==============================================================
+	** TEST 3: pointer to pointer (double pointer)
+	==============================================================*/
+	printf("=== Test 3: pointer to pointer ===\n");
+	r_pf = printf("printf   : [%p]\n", pptr);
+	r_ft = ft_printf("ft_printf: [%p]\n", pptr);
+	print_status("Test 3", r_pf, r_ft);
+
+	/*==============================================================
+	** TEST 4: pointer to malloc'd memory
+	==============================================================*/
+	printf("=== Test 4: malloc pointer ===\n");
+	int *m = malloc(sizeof(int));
+	*m = 1234;
+	r_pf = printf("printf   : [%p]\n", m);
+	r_ft = ft_printf("ft_printf: [%p]\n", m);
+	print_status("Test 4", r_pf, r_ft);
+	free(m);
+
+	/*==============================================================
+	** TEST 5: pointer inside arrays
+	==============================================================*/
+	printf("=== Test 5: array elements addresses ===\n");
+	int arr[3] = {1, 2, 3};
+	r_pf = printf("printf   : [%p] [%p] [%p]\n", &arr[0], &arr[1], &arr[2]);
+	r_ft = ft_printf("ft_printf: [%p] [%p] [%p]\n", &arr[0], &arr[1], &arr[2]);
+	print_status("Test 5", r_pf, r_ft);
+
+	/*==============================================================
+	** TEST 6: multiple %p in one line
+	==============================================================*/
+	printf("=== Test 6: multiple %%p ===\n");
+	r_pf = printf("printf   : [%p] [%p]\n", &x, ptr);
+	r_ft = ft_printf("ft_printf: [%p] [%p]\n", &x, ptr);
+	print_status("Test 6", r_pf, r_ft);
+
+	/*==============================================================
+	** TEST 7: %p inside text
+	==============================================================*/
+	printf("=== Test 7: %%p inside text ===\n");
+	r_pf = printf("printf   : Address=%p OK!\n", ptr);
+	r_ft = ft_printf("ft_printf: Address=%p OK!\n", ptr);
+	print_status("Test 7", r_pf, r_ft);
+
+	/*==============================================================
+	** TEST 8: %p at end of string
+	==============================================================*/
+	printf("=== Test 8: %%p at end ===\n");
+	r_pf = printf("printf   : pointer=%p", ptr);
+	r_ft = ft_printf("ft_printf: pointer=%p", ptr);
+	printf("\n");
+	print_status("Test 8", r_pf, r_ft);
+
+	/*==============================================================
+	** TEST 9: random address cast
+	==============================================================*/
+	printf("=== Test 9: random casted address ===\n");
+	r_pf = printf("printf   : [%p]\n", (void *)0x12345678ABCDEF);
+	r_ft = ft_printf("ft_printf: [%p]\n", (void *)0x12345678ABCDEF);
+	print_status("Test 9", r_pf, r_ft);
+
+	/*==============================================================
+	** TEST 10: multiple separate calls (check counter correctness)
+	==============================================================*/
+	printf("=== Test 10: separate calls ===\n");
+	{
+		
+
+		sum_pf += printf("printf   : [%p]\n", ptr);
+		sum_pf += printf("printf   : [%p]\n", &x);
+
+		sum_ft += ft_printf("ft_printf: [%p]\n", ptr);
+		sum_ft += ft_printf("ft_printf: [%p]\n", &x);
+
+		print_status("Test 10 (sum)", sum_pf, sum_ft);
+	}
+
 
 
     return (0); 

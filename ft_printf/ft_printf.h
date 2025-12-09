@@ -12,5 +12,5 @@ int FtPrintUnknow(char c);
 int	FtPrintNumber(int n);
 int	FtPrintString(char *str);
 int	FtPrintUnsignInt(int n);
-int	FtPrintHex(unsigned int n, char spec);
+int	FtPrintHex(unsigned long n, char spec);
 #endif
