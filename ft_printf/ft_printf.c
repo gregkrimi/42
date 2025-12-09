@@ -5,6 +5,8 @@ static int IfFormatIsFound(char spec, va_list args)
         return (FtPrintChar(va_arg(args, int)));
     else if (spec == '%')
        return (FtPrintChar('%'));
+	else if (spec == 'd')
+		return (FtPrintNumber(va_arg(args, int)));
     else
         return (FtPrintUnknow(spec));
 }

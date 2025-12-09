@@ -5,7 +5,9 @@
 #include <stdarg.h>
 #include "libft.h"
 #include <unistd.h>
+#include <limits.h>
 int FtPrintChar(char c);
 int ft_printf(const char *, ...);
 int FtPrintUnknow(char c);
+int	FtPrintNumber(int n);
 #endif

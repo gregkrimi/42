@@ -1,9 +1,20 @@
 #include <stdio.h>      // for printf
 #include "ft_printf.h"  // your ft_printf prototype
 
+void    print_status(const char *test_name, int printf_ret, int ft_ret)
+{
+    if (printf_ret == ft_ret)
+        printf("%s -> \033[32m[OK]\033[0m (printf=%d, ft_printf=%d)\n\n",
+               test_name, printf_ret, ft_ret);
+    else
+        printf("%s -> \033[31m[KO]\033[0m (printf=%d, ft_printf=%d)\n\n",
+               test_name, printf_ret, ft_ret);
+}
 int main(void)
 {
-    int r_ft;
+	
+
+     int r_ft;
     int r_pf;
 
     char c = 'A';
@@ -12,60 +23,179 @@ int main(void)
     printf("Test 1: simple %%c\n");
     r_ft = ft_printf("ft_printf: [%c]\n", c);
     r_pf = printf("printf   : [%c]\n", c);
-    printf("return ft_printf = %d | return printf = %d\n\n", r_ft, r_pf);
+    print_status("Test 1", r_ft, r_pf);
 
     // 2) %c between other characters
     printf("Test 2: %%c between text\n");
     r_ft = ft_printf("ft_printf: [Hello %c!]\n", 'Z');
     r_pf = printf("printf   : [Hello %c!]\n", 'Z');
-    printf("return ft_printf = %d | return printf = %d\n\n", r_ft, r_pf);
+    print_status("Test 2", r_ft, r_pf);
 
     // 3) Several %c in a row
     printf("Test 3: multiple %%c\n");
     r_ft = ft_printf("ft_printf: [%c%c%c]\n", 'A', 'B', 'C');
     r_pf = printf("printf   : [%c%c%c]\n", 'A', 'B', 'C');
-    printf("return ft_printf = %d | return printf = %d\n\n", r_ft, r_pf);
+    print_status("Test 3", r_ft, r_pf);
 
     // 4) %c stuck to another char
     printf("Test 4: %%c followed by another char\n");
     r_ft = ft_printf("ft_printf: [Test:%cX]\n", 'Q');
     r_pf = printf("printf   : [Test:%cX]\n", 'Q');
-    printf("return ft_printf = %d | return printf = %d\n\n", r_ft, r_pf);
+    print_status("Test 4", r_ft, r_pf);
 
     // 5) %c at the very end
     printf("Test 5: %%c at end of string\n");
     r_ft = ft_printf("ft_printf: [->%c]\n", 'Z');
     r_pf = printf("printf   : [->%c]\n", 'Z');
-    printf("return ft_printf = %d | return printf = %d\n\n", r_ft, r_pf);
+    print_status("Test 5", r_ft, r_pf);
 
     // 6) null character with %c
     printf("Test 6: null character (\\\\0) with %%c\n");
     r_ft = ft_printf("ft_printf: [A%cB]\n", '\0');
-    printf("\n");
+    printf("\n"); // just to keep visual separation
     r_pf = printf("printf   : [A%cB]\n", '\0');
     printf("\n");
-    printf("return ft_printf = %d | return printf = %d\n\n", r_ft, r_pf);
+    print_status("Test 6", r_ft, r_pf);
     // Visually you see "A B", but the return values must include the '\0'.
 
     // 7) %% and %c mixed
     printf("Test 7: mixing %% and %%c\n");
     r_ft = ft_printf("ft_printf: [%% %c %%]\n", 'X');
     r_pf = printf("printf   : [%% %c %%]\n", 'X');
-    printf("return ft_printf = %d | return printf = %d\n\n", r_ft, r_pf);
+    print_status("Test 7", r_ft, r_pf);
 
     // 8) Unknown format (only tested with ft_printf)
     printf("Test 8: unknown format (ft_printf only)\n");
     r_ft = ft_printf("ft_printf: [Hello %q %c]\n", 'A');
     printf("printf   : [Hello %%q %c]\n", 'A');
-    printf("return ft_printf = %d (printf not called with %%q)\n\n", r_ft);
+    printf("Test 8 -> \033[33m[INFO]\033[0m ft_printf return = %d (printf not called with %%q)\n\n", r_ft);
 
     // 9) Incomplete format % at end
     printf("Test 9: incomplete %% (ft_printf only)\n");
     r_ft = ft_printf("ft_printf: [Hello %]\n");
     printf("printf   : [Hello %%]\n");
-    printf("return ft_printf = %d (printf uses \"%%\" literal)\n\n", r_ft);
+    printf("Test 9 -> \033[33m[INFO]\033[0m ft_printf return = %d (printf uses \"%%\" literal)\n\n", r_ft);
 
-    return (0);
+	
+	    int r1, r2;
+
+    /* ========== BASIC VALUES ========== */
+
+    // Test 1: zero
+    printf("=== Test 1: zero ===\n");
+    r1 = printf("printf   : [%d]\n", 0);
+    r2 = ft_printf("ft_printf: [%d]\n", 0);
+    print_status("Test 1", r1, r2);
+
+    // Test 2: simple positive
+    printf("=== Test 2: simple positive ===\n");
+    r1 = printf("printf   : [%d]\n", 42);
+    r2 = ft_printf("ft_printf: [%d]\n", 42);
+    print_status("Test 2", r1, r2);
+
+    // Test 3: simple negative
+    printf("=== Test 3: simple negative ===\n");
+    r1 = printf("printf   : [%d]\n", -42);
+    r2 = ft_printf("ft_printf: [%d]\n", -42);
+    print_status("Test 3", r1, r2);
+
+
+    /* ========== SINGLE DIGIT RANGE ========== */
+
+    // Test 4: from -9 to 9
+    printf("=== Test 4: from -9 to 9 ===\n");
+    r1 = printf("printf   : [%d] [%d] [%d] [%d] [%d]\n", -9, -1, 0, 1, 9);
+    r2 = ft_printf("ft_printf: [%d] [%d] [%d] [%d] [%d]\n", -9, -1, 0, 1, 9);
+    print_status("Test 4", r1, r2);
+
+
+    /* ========== MULTIPLE DIGITS / BOUNDARIES ========== */
+
+    // Test 5: boundaries around 2 digits
+    printf("=== Test 5: boundaries around 2 digits ===\n");
+    r1 = printf("printf   : [%d] [%d] [%d] [%d]\n", -10, -99, 10, 99);
+    r2 = ft_printf("ft_printf: [%d] [%d] [%d] [%d]\n", -10, -99, 10, 99);
+    print_status("Test 5", r1, r2);
+
+    // Test 6: larger positives and negatives
+    printf("=== Test 6: larger positives and negatives ===\n");
+    r1 = printf("printf   : [%d] [%d] [%d]\n", 12345, -12345, 987654321);
+    r2 = ft_printf("ft_printf: [%d] [%d] [%d]\n", 12345, -12345, 987654321);
+    print_status("Test 6", r1, r2);
+
+
+    /* ========== EXTREME LIMITS (INT_MIN / INT_MAX) ========== */
+
+    // Test 7: INT_MAX
+    printf("=== Test 7: INT_MAX ===\n");
+    r1 = printf("printf   : [%d]\n", INT_MAX);
+    r2 = ft_printf("ft_printf: [%d]\n", INT_MAX);
+    print_status("Test 7", r1, r2);
+
+    // Test 8: INT_MIN
+    printf("=== Test 8: INT_MIN ===\n");
+    r1 = printf("printf   : [%d]\n", INT_MIN);
+    r2 = ft_printf("ft_printf: [%d]\n", INT_MIN);
+    print_status("Test 8", r1, r2);
+
+
+    /* ========== MULTIPLE %d IN ONE FORMAT ========== */
+
+    // Test 9: multiple %d in one line
+    printf("=== Test 9: multiple %%d in one line ===\n");
+    r1 = printf("printf   : a=%d, b=%d, c=%d\n", -1, 0, 1);
+    r2 = ft_printf("ft_printf: a=%d, b=%d, c=%d\n", -1, 0, 1);
+    print_status("Test 9", r1, r2);
+
+    // Test 10: consecutive %d without spaces
+    printf("=== Test 10: consecutive %%d without spaces ===\n");
+    r1 = printf("printf   : [%d%d%d]\n", -1, 0, 1);
+    r2 = ft_printf("ft_printf: [%d%d%d]\n", -1, 0, 1);
+    print_status("Test 10", r1, r2);
+
+
+    /* ========== POSITION OF %d IN THE STRING ========== */
+
+    // Test 11: %d at the beginning
+    printf("=== Test 11: %%d at the beginning ===\n");
+    r1 = printf("printf   : %d is the number.\n", 42);
+    r2 = ft_printf("ft_printf: %d is the number.\n", 42);
+    print_status("Test 11", r1, r2);
+
+    // Test 12: %d in the middle
+    printf("=== Test 12: %%d in the middle ===\n");
+    r1 = printf("printf   : The number is %d, ok.\n", -42);
+    r2 = ft_printf("ft_printf: The number is %d, ok.\n", -42);
+    print_status("Test 12", r1, r2);
+
+    // Test 13: %d at the end, no newline inside format
+    printf("=== Test 13: %%d at the end, no newline in format ===\n");
+    r1 = printf("printf   : Number=%d", 100);
+    r2 = ft_printf("ft_printf: Number=%d", 100);
+    printf("\n"); // just to separate visually
+    print_status("Test 13", r1, r2);
+
+
+    /* ========== RETURN VALUE FOCUS ========== */
+
+    // Test 14: return value check (many digits)
+    printf("=== Test 14: return value check (many digits) ===\n");
+    r1 = printf("printf   : [%d]\n", -123456789);
+    r2 = ft_printf("ft_printf: [%d]\n", -123456789);
+    print_status("Test 14", r1, r2);
+
+    // Test 15: multiple separate calls, check no static accumulation
+    printf("=== Test 15: multiple separate calls ===\n");
+    r1  = printf("printf   : [%d]\n", 1);
+    r1 += printf("printf   : [%d]\n", 22);
+    r1 += printf("printf   : [%d]\n", 333);
+    r2  = ft_printf("ft_printf: [%d]\n", 1);
+    r2 += ft_printf("ft_printf: [%d]\n", 22);
+    r2 += ft_printf("ft_printf: [%d]\n", 333);
+    print_status("Test 15 (sum of 3 calls)", r1, r2);
+
+
+    return (0); 
 }
 
 
