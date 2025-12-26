@@ -1,10 +1,9 @@
-NAME	=	gnl_test
-SRCS	=	get_next_line.c \
-			get_next_line_utils.c \
-			main.c
-OBJS	=	$(SRCS:.c=.o)
-CFLAGS	= -Wall -Wextra -Werror
-CC		=	cc
+NAME			=	gnl_test
+SRCS			=	get_next_line.c \
+					get_next_line_utils.c main.c
+OBJS			=	$(SRCS:.c=.o)
+CFLAGS			= -Wall -Wextra -Werror
+CC				=	cc
 
 all:	$(NAME)
 		
