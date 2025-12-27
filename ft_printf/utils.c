@@ -41,7 +41,7 @@ int	FtPrintString(char *str)
 
 	if (!str)
 	{
-		(write(1, "(null)", 6));
+		write(1, "(null)", 6);
 		return (6);
 	}
 	count = 0;
@@ -55,17 +55,15 @@ int	FtPrintString(char *str)
 	return (count);
 }
 
-int	FtPrintUnsignInt(int n)
+int	FtPrintUnsignInt(unsigned int n)
 {
 	int				count;
-    unsigned int	bign;
 	char			c;
 
 	count = 0;
-    bign = n;
-	if (bign >= 10)
-    	count += FtPrintNumber(bign / 10);
-	c = bign % 10 + '0';
+	if (n >= 10)
+    	count += FtPrintUnsignInt(n / 10);
+	c = n % 10 + '0';
 	write(1, &c, 1);
 	count++;
 	return (count); 

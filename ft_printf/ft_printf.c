@@ -40,22 +40,22 @@ int	FtPrintHex(unsigned long n, char spec)
 	return (count);
 }
 
-static int IfFormatIsFound(char spec, va_list args)
+static int IfFormatIsFound(char spec, va_list *args)
 {
     if (spec == 'c')
-        return (FtPrintChar(va_arg(args, int)));
+        return (FtPrintChar(va_arg(*args, int)));
     else if (spec == '%')
        return (FtPrintChar('%'));
 	else if (spec == 'd' || spec == 'i')
-		return (FtPrintNumber(va_arg(args, int)));
+		return (FtPrintNumber(va_arg(*args, int)));
 	else if (spec == 's')
-		return (FtPrintString(va_arg(args, char*)));
+		return (FtPrintString(va_arg(*args, char*)));
 	else if (spec == 'u')
-		return (FtPrintUnsignInt(va_arg(args, unsigned int)));
+		return (FtPrintUnsignInt(va_arg(*args, unsigned int)));
 	else if (spec == 'x' || spec == 'X')
-		return (FtPrintHex(va_arg(args, unsigned int), spec));
+		return (FtPrintHex(va_arg(*args, unsigned int), spec));
 	else if (spec == 'p')
-		return (FtPrintMemAdress(va_arg(args, void*)));
+		return (FtPrintMemAdress(va_arg(*args, void*)));
     else
         return (FtPrintUnknow(spec));
 }
@@ -74,11 +74,11 @@ int ft_printf(const char *str, ...)
         if (str[i] == '%' && str[i + 1] != '\0')
         { 
             i++;
-            count += IfFormatIsFound(str[i], args);
+            count += IfFormatIsFound(str[i], &args);
             i++;
             continue;
         }
-        ft_putchar(str[i]);
+        FtPrintChar(str[i]);
         count++;
         i++;
     }
