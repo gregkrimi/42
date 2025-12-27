@@ -12,7 +12,7 @@
 
 #include "get_next_line.h"
 
-void	*ft_memcpy(void *dst, const void *src, size_t n)
+void	*gnl_ft_memcpy(void *dst, const void *src, size_t n)
 {
 	size_t				i;
 	unsigned char		*d;
@@ -31,23 +31,23 @@ void	*ft_memcpy(void *dst, const void *src, size_t n)
 	return (dst);
 }
 
-char	*ft_strdup(const char *s1)
+char	*gnl_ft_strdup(const char *s1)
 {
 	size_t	len;
 	char	*dup;
 
 	if (!s1)
 		return (NULL);
-	len = ft_strlen(s1);
+	len = gnl_ft_strlen(s1);
 	dup = malloc((len + 1) * sizeof(char));
 	if (!dup)
 		return (NULL);
-	ft_memcpy(dup, s1, len);
+	gnl_ft_memcpy(dup, s1, len);
 	dup[len] = '\0';
 	return (dup);
 }
 
-size_t	ft_strlen(const char *str)
+size_t	gnl_ft_strlen(const char *str)
 {
 	size_t	i;
 
@@ -86,7 +86,7 @@ void	cut_after_newline(char **saved)
 		return ;
 	}
 	pos++;
-	len_rest = ft_strlen(*saved + pos);
+	len_rest = gnl_ft_strlen(*saved + pos);
 	if (len_rest == 0)
 		return ((void)free_and_null(saved));
 	new = malloc(len_rest + 1);
@@ -95,7 +95,7 @@ void	cut_after_newline(char **saved)
 		free_and_null(saved);
 		return ;
 	}
-	ft_memcpy(new, *saved + pos, len_rest + 1);
+	gnl_ft_memcpy(new, *saved + pos, len_rest + 1);
 	free(*saved);
 	*saved = new;
 }

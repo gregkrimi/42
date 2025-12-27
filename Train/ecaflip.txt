@@ -1,0 +1,6 @@
+Bonjour,
+Avec la refonte des DJ, je me dis qu’il serait bien d’avoir sur cette page
+ le type de DJ pour pouvoir voir d’un coup s’il s’agit de DJ 3 joueurs, 2 salles, 3 salles ou 4 salles.
+Serait-il possible d’avoir par exemple cette information entre parenthèse
+après le nom du DJ ou d’avoir une liste actualisée quelque part?
+Merci beaucoup

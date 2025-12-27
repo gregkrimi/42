@@ -1,36 +1,31 @@
-NAME		=	fvar
-CFLAGS		=	-Wall -Wextra -Werror
-CC			=	cc
-LIBFT		=	libft/libft.a
-SRCS		=	TrainVar.c
-OBJS		=	$(SRCS:.c=.o)
-INCLUDES	=	-I./libft
+$(NAME)		=	libftprintf.a
+$(CFLAGS) 	=	-Wall -Wextra -Werror
+$(SRCS)		=	ft_printf.c utils.c
+$(OBJS)		=	$(SRCS:.c=.o)
+$(EXEC_SRC)	=	main.c
+$(EXEC)		=	main
 
-all:		$(LIBFT) $(NAME)
+all		:	$(NAME)
 
-run:		$(LIBFT) $(NAME)
-			./$(NAME)
+$(NAME)	:	$(OBJS)
+		ar rcs $(NAME) $(OBJS)
 
-$(NAME):	$(OBJS)
-			$(CC) $(CFLAGS) $(OBJS) $(LIBFT) -o $(NAME)
+run		:	re
+		$(CC) $(CFLAGS) $(NAME) $(EXEC_SRC) -o $(EXEC) && ./$(EXEC)
+		
+%.o		:	%.c
+		$(CC) $(CFLAGS) $< -c -o $@
 
-$(LIBFT):
-			make -C libft
+clean	:
+		rm -f $(OBJS)
 
-%.o:		%.c
-			$(CC) $(CFLAGS) $(INCLUDES) $< -c -o $@
+fclean	:	clean
+		rm -f $(NAME)
 
-clean:
-			rm -f $(OBJS)
+re		:	fclean all
 
-fclean:		clean
-			rm -f $(NAME)
-			make -C libft fclean
+gdb		:	CFLAGS += -g3
+gdb		:	re
+		$(CC) $(CFLAGS) $(EXEC_SRC) $(NAME) -o $(EXEC) && gdb ./$(EXEC)
 
-re:			fclean all
-
-gdb:		CFLAGS += -g3
-gdb:		re
-			gdb ./$(NAME)
-
-.PHONY: all run clean fclean re gdb
+.PHONY	: all run clean fclean re gdb

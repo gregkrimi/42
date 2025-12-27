@@ -31,16 +31,16 @@ char	*join_and_free(char *saved, char *buff, int bytes)
 		new = malloc(bytes + 1);
 		if (!new)
 			return (NULL);
-		ft_memcpy(new, buff, bytes);
+		gnl_ft_memcpy(new, buff, bytes);
 		new[bytes] = '\0';
 		return (new);
 	}
-	len_s = ft_strlen(saved);
+	len_s = gnl_ft_strlen(saved);
 	new = malloc(len_s + bytes + 1);
 	if (!new)
 		return (free_and_null(&saved));
-	ft_memcpy(new, saved, len_s);
-	ft_memcpy(new + len_s, buff, bytes);
+	gnl_ft_memcpy(new, saved, len_s);
+	gnl_ft_memcpy(new + len_s, buff, bytes);
 	new[len_s + bytes] = '\0';
 	free(saved);
 	return (new);
@@ -83,14 +83,14 @@ static char	*extract_line(char **saved)
 	nl = find_newline(*saved);
 	if (nl == -1)
 	{
-		line = ft_strdup(*saved);
+		line = gnl_ft_strdup(*saved);
 		free_and_null(saved);
 		return (line);
 	}
 	line = malloc(nl + 2);
 	if (!line)
 		return (free_and_null(saved));
-	ft_memcpy(line, *saved, nl + 1);
+	gnl_ft_memcpy(line, *saved, nl + 1);
 	line[nl + 1] = '\0';
 	cut_after_newline(saved);
 	return (line);
