@@ -1,19 +1,19 @@
 #include "ft_printf.h"
 
-int	FtPrintChar(char c)
+int	ft_print_char(char c)
 {
     write(1, &c, 1);
     return (1);
 }
 
-int	FtPrintUnknow(char c)
+int	ft_urint_unknow(char c)
 {
     write(1, "%", 1);
     write(1, &c, 1);
     return (2);
 }
 
-int	FtPrintNumber(int n)
+int	ft_print_number(int n)
 {
 	int		count;
     long			bign;
@@ -28,13 +28,13 @@ int	FtPrintNumber(int n)
         count++; 
     }
 	if (bign >= 10)
-    	count += FtPrintNumber(bign / 10);
+    	count += ft_print_number(bign / 10);
 	c = bign % 10 + '0';
 	write(1, &c, 1);
 	count++;
 	return (count); 
 }
-int	FtPrintString(char *str)
+int	ft_print_string(char *str)
 {
 	int	count;
 	int	i;
@@ -55,14 +55,14 @@ int	FtPrintString(char *str)
 	return (count);
 }
 
-int	FtPrintUnsignInt(unsigned int n)
+int	ft_print_unsign_int(unsigned int n)
 {
 	int				count;
 	char			c;
 
 	count = 0;
 	if (n >= 10)
-    	count += FtPrintUnsignInt(n / 10);
+    	count += ft_print_unsign_int(n / 10);
 	c = n % 10 + '0';
 	write(1, &c, 1);
 	count++;

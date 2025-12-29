@@ -1,5 +1,5 @@
 #include "ft_printf.h"
-int	FtPrintMemAdress(void *ptr)
+int	ft_print_mem_adress(void *ptr)
 {
 	unsigned long	NMemAdress;
 	int	count;
@@ -13,11 +13,11 @@ int	FtPrintMemAdress(void *ptr)
 	NMemAdress = (unsigned long)ptr;
 	write(1, "0x", 2);
 	count += 2;
-	count += FtPrintHex(NMemAdress, 'x');
+	count += ft_print_hex(NMemAdress, 'x');
 	return (count);
 }
 
-int	FtPrintHex(unsigned long n, char spec)
+int	ft_print_hex(unsigned long n, char spec)
 {
 	int				count;
 	char			*base;
@@ -28,36 +28,34 @@ int	FtPrintHex(unsigned long n, char spec)
 	base = "0123456789abcdef";
 	UpperBase = "0123456789ABCDEF";
 	if (n >= 16)
-		count += FtPrintHex(n / 16, spec);
+		count += ft_print_hex(n / 16, spec);
 	if (spec == 'x')
 		c = base[n % 16];
 	else if (spec == 'X')
 		c = UpperBase[n % 16];
-	else
-	 	c = base[n % 16];
 	write (1, &c, 1);
 	count++;
 	return (count);
 }
 
-static int IfFormatIsFound(char spec, va_list *args)
+static int if_format_is_found(char spec, va_list *args)
 {
     if (spec == 'c')
-        return (FtPrintChar(va_arg(*args, int)));
+        return (ft_print_char(va_arg(*args, int)));
     else if (spec == '%')
-       return (FtPrintChar('%'));
+       return (ft_print_char('%'));
 	else if (spec == 'd' || spec == 'i')
-		return (FtPrintNumber(va_arg(*args, int)));
+		return (ft_print_number(va_arg(*args, int)));
 	else if (spec == 's')
-		return (FtPrintString(va_arg(*args, char*)));
+		return (ft_print_string(va_arg(*args, char*)));
 	else if (spec == 'u')
-		return (FtPrintUnsignInt(va_arg(*args, unsigned int)));
+		return (ft_print_unsign_int(va_arg(*args, unsigned int)));
 	else if (spec == 'x' || spec == 'X')
-		return (FtPrintHex(va_arg(*args, unsigned int), spec));
+		return (ft_print_hex(va_arg(*args, unsigned int), spec));
 	else if (spec == 'p')
-		return (FtPrintMemAdress(va_arg(*args, void*)));
+		return (ft_print_mem_adress(va_arg(*args, void*)));
     else
-        return (FtPrintUnknow(spec));
+        return (ft_urint_unknow(spec));
 }
 
 int ft_printf(const char *str, ...)
@@ -65,7 +63,7 @@ int ft_printf(const char *str, ...)
     int count;
     int i;
     va_list args;
-
+ 
     va_start(args, str);
     count = 0;
     i = 0;
@@ -74,11 +72,11 @@ int ft_printf(const char *str, ...)
         if (str[i] == '%' && str[i + 1] != '\0')
         { 
             i++;
-            count += IfFormatIsFound(str[i], &args);
+            count += if_format_is_found(str[i], &args);
             i++;
             continue;
         }
-        FtPrintChar(str[i]);
+        ft_print_char(str[i]);
         count++;
         i++;
     }

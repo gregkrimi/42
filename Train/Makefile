@@ -1,31 +1,35 @@
-$(NAME)		=	libftprintf.a
-$(CFLAGS) 	=	-Wall -Wextra -Werror
-$(SRCS)		=	ft_printf.c utils.c
-$(OBJS)		=	$(SRCS:.c=.o)
-$(EXEC_SRC)	=	main.c
-$(EXEC)		=	main
+NAME 	=	get_next_line
+SRCS	=	get_next_line.c main.c
+CFLAGS	=	-Wall -Wextra -Werror 
+CC		=	cc
+OBJS	=	$(SRCS:.c=.o)
 
-all		:	$(NAME)
 
-$(NAME)	:	$(OBJS)
-		ar rcs $(NAME) $(OBJS)
 
-run		:	re
-		$(CC) $(CFLAGS) $(NAME) $(EXEC_SRC) -o $(EXEC) && ./$(EXEC)
+all:		$(NAME)
 		
-%.o		:	%.c
-		$(CC) $(CFLAGS) $< -c -o $@
 
-clean	:
-		rm -f $(OBJS)
+$(NAME):	$(OBJS)
+			$(CC) $(CFLAGS) $(OBJS) -o $(NAME)
 
-fclean	:	clean
-		rm -f $(NAME)
+run:		$(NAME)
+			./$(NAME)
 
-re		:	fclean all
+%.o:	 	%.c get_next_line.h
+			$(CC) $(CFLAGS) -c $< -o $@
 
-gdb		:	CFLAGS += -g3
-gdb		:	re
-		$(CC) $(CFLAGS) $(EXEC_SRC) $(NAME) -o $(EXEC) && gdb ./$(EXEC)
+clean:
+			rm -f $(OBJS)
 
-.PHONY	: all run clean fclean re gdb
+fclean: 	clean
+			rm -f $(NAME)
+
+re:			fclean all
+
+gdb:		CFLAGS += -g3
+gdb:		re
+			gdb ./$(NAME)
+
+.PHONY: 	all run clean fclean re gdb
+
+

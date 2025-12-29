@@ -6,11 +6,11 @@
 # include "libft.h"
 # include <unistd.h>
 # include <limits.h>
-int FtPrintChar(char c);
+int ft_print_char(char c);
 int ft_printf(const char *, ...);
-int FtPrintUnknow(char c);
-int	FtPrintNumber(int n);
-int	FtPrintString(char *str);
-int	FtPrintUnsignInt(unsigned int n);
-int	FtPrintHex(unsigned long n, char spec);
+int ft_urint_unknow(char c);
+int	ft_print_number(int n);
+int	ft_print_string(char *str);
+int	ft_print_unsign_int(unsigned int n);
+int	ft_print_hex(unsigned long n, char spec);
 #endif
