@@ -1,5 +1,23 @@
 #include "push_swap.h"
 
+int	ft_len_list(t_stack **head)
+{
+	t_stack *i;
+	int	count;
+
+	if (!head)
+		return (-1);
+	if (!*head)
+		return (0);
+	i = *head;
+	while (i->next)
+	{
+		i = i->next;
+		count++;
+	}
+	return (count);
+}
+
 void	ft_add_node(t_stack **head, t_stack *new_node)
 {
 	t_stack *i;
@@ -66,6 +84,7 @@ void ft_push_swap(int argc, char **argv)
 		ft_add_node(&head_node, new_node);
 		i++;
 	}
+	ft_printf("taille de la liste = %d\n", ft_len_list(&head_node));
 	i = 0;
 	while (i < argc && head_node)
 	{
