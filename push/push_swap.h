@@ -15,5 +15,12 @@ typedef struct s_stack
 	struct s_stack	*prev;
 }	t_stack;
 
-
+void	ft_push(t_stack **src, t_stack **dst);
+void	ft_pa(t_stack **src, t_stack **dst);
+void	ft_visualize(t_stack *a, t_stack *b);
+int	ft_len_list(t_stack **head);
+void	ft_add_node(t_stack **head, t_stack *new_node);
+void	ft_free(t_stack **head);
+t_stack	*ft_create_node(int	content, t_stack **head);
+void ft_push_swap(int argc, char **argv);
 #endif

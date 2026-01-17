@@ -1,5 +1,44 @@
 #include "push_swap.h"
 
+void	ft_pb(t_stack **src, t_stack **dst)
+{
+	ft_push(dst, src);
+}
+void	ft_pa(t_stack **src, t_stack **dst)
+{
+	ft_push(src, dst);
+}
+
+void	ft_push(t_stack **src, t_stack **dst)
+{
+	t_stack	*temp;
+	if (!src || !*src)
+		return;
+	temp = *src;
+	*src = (*src)->next;
+	temp->next = *dst;
+	*dst = temp;
+}
+
+void	ft_visualize(t_stack *a, t_stack *b)
+{
+	if (!a && !b)
+		return;
+	ft_printf("stack a\n");
+	while (a)
+	{
+		ft_printf("%d\n", a->value);
+		a = a->next;
+	}
+	ft_printf("\n\nstack b\n");
+	while (b)
+	{
+		ft_printf("%d\n", b->value);
+		b = b->next;
+	}
+	return;
+}
+
 int	ft_len_list(t_stack **head)
 {
 	t_stack *i;
@@ -72,24 +111,18 @@ t_stack	*ft_create_node(int	content, t_stack **head)
 
 void ft_push_swap(int argc, char **argv)
 {
-    t_stack *head_node;
+    t_stack *a;
 	t_stack	*new_node;
+	t_stack	*b;
 	int		i;
 
+	b = NULL;
 	i = 1;
-	head_node = NULL;
+	a = NULL;
 	while (i < argc)
 	{
-		new_node = ft_create_node(ft_l_atoi(argv[i]), &head_node);
-		ft_add_node(&head_node, new_node);
-		i++;
-	}
-	ft_printf("taille de la liste = %d\n", ft_len_list(&head_node));
-	i = 0;
-	while (i < argc && head_node)
-	{
-		ft_printf("node,value de %d = %d\n", i, head_node->value);
-		head_node = head_node->next;
+		new_node = ft_create_node(ft_l_atoi(argv[i]), &a);
+		ft_add_node(&a, new_node);
 		i++;
 	}
     
