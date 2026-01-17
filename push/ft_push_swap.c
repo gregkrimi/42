@@ -1,4 +1,94 @@
 #include "push_swap.h"
+#include "stdio.h"
+
+void	ft_rr(t_stack **head, t_stack **head_b)
+{
+	t_stack *first;
+	t_stack	*last;
+
+	if (!head || !*head || !head_b || !*head_b)
+		return;
+	last = *head;
+	first = *head;
+	while (last->next)
+	{
+		last = last->next;
+	}
+	last->next = *head;
+	*head = (*head)->next;
+	first->next = NULL;
+	last = *head_b;
+	first = *head_b;
+	while (last->next)
+	{
+		last = last->next;
+	}
+	last->next = *head_b;
+	*head_b = (*head_b)->next;
+	first->next = NULL;
+}
+
+void	ft_rb(t_stack **head)
+{
+	t_stack *first;
+	t_stack	*last;
+
+	if (!head || !*head)
+		return;
+	last = *head;
+	first = *head;
+	while (last->next)
+	{
+		last = last->next;
+	}
+	last->next = *head;
+	*head = (*head)->next;
+	first->next = NULL;
+}
+
+void	ft_ra(t_stack **head)
+{
+	t_stack *first;
+	t_stack	*last;
+
+	if (!head || !*head)
+		return;
+	last = *head;
+	first = *head;
+	while (last->next)
+	{
+		last = last->next;
+	}
+	last->next = *head;
+	*head = (*head)->next;
+	first->next = NULL;
+}
+
+void	ft_sb(t_stack **src)
+{
+	t_stack *second;
+
+	if (!src || !*src || !(*src)->next)
+		return;
+	second = (*src)->next;
+	(*src)->next = second->next;
+	second->next = *src;
+	*src = second;
+	
+}
+
+void	ft_sa(t_stack **src)
+{
+	t_stack *second;
+
+	if (!src || !*src || !(*src)->next)
+		return;
+	second = (*src)->next;
+	(*src)->next = second->next;
+	second->next = *src;
+	*src = second;
+	
+}
 
 void	ft_pb(t_stack **src, t_stack **dst)
 {
@@ -125,7 +215,11 @@ void ft_push_swap(int argc, char **argv)
 		ft_add_node(&a, new_node);
 		i++;
 	}
-    
+	ft_pa(&a, &b);
+	ft_pa(&a, &b);
+	ft_pa(&a, &b);
+    ft_rr(&a, &b);
+	ft_visualize(a, b);
 
 }
 

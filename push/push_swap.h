@@ -23,4 +23,9 @@ void	ft_add_node(t_stack **head, t_stack *new_node);
 void	ft_free(t_stack **head);
 t_stack	*ft_create_node(int	content, t_stack **head);
 void ft_push_swap(int argc, char **argv);
+void	ft_sa(t_stack **src);
+void	ft_sb(t_stack **src);
+void	ft_rr(t_stack **head, t_stack **head_b);
+void	ft_rb(t_stack **head);
+void	ft_ra(t_stack **head);
 #endif
