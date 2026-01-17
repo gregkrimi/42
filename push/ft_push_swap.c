@@ -1,67 +1,79 @@
 #include "push_swap.h"
 #include "stdio.h"
 
-void	ft_rr(t_stack **head, t_stack **head_b)
+void rra(t_stack **a)
 {
-	t_stack *first;
-	t_stack	*last;
-
-	if (!head || !*head || !head_b || !*head_b)
-		return;
-	last = *head;
-	first = *head;
-	while (last->next)
-	{
-		last = last->next;
-	}
-	last->next = *head;
-	*head = (*head)->next;
-	first->next = NULL;
-	last = *head_b;
-	first = *head_b;
-	while (last->next)
-	{
-		last = last->next;
-	}
-	last->next = *head_b;
-	*head_b = (*head_b)->next;
-	first->next = NULL;
+    ft_reverse_rotate(a);
+    write(1, "rra\n", 4);
 }
 
-void	ft_rb(t_stack **head)
-{
-	t_stack *first;
-	t_stack	*last;
 
-	if (!head || !*head)
-		return;
-	last = *head;
-	first = *head;
-	while (last->next)
-	{
-		last = last->next;
-	}
-	last->next = *head;
-	*head = (*head)->next;
-	first->next = NULL;
+void rrb(t_stack **b)
+{
+    ft_reverse_rotate(b);
+    write(1, "rrb\n", 4);
 }
 
-void	ft_ra(t_stack **head)
-{
-	t_stack *first;
-	t_stack	*last;
 
-	if (!head || !*head)
+void rrr(t_stack **a, t_stack **b)
+{
+    ft_reverse_rotate(a);
+    ft_reverse_rotate(b);
+    write(1, "rrr\n", 4);
+}
+
+void 	ft_reverse_rotate(t_stack **head)
+{
+	t_stack *last;
+	t_stack *alast;
+	t_stack	*first;
+
+	if (!head || !*head || !(*head)->next)
 		return;
 	last = *head;
 	first = *head;
-	while (last->next)
+	while(last->next)
 	{
-		last = last->next;
+		alast = last;
+		last = last->next; 
 	}
-	last->next = *head;
-	*head = (*head)->next;
-	first->next = NULL;
+	*head = last;
+	(*head)->next = first;
+	alast->next = NULL;
+}
+void	ft_rotate(t_stack **head)
+{
+    t_stack *first;
+    t_stack *last;
+
+    if (!head || !*head || !(*head)->next)
+        return;
+    first = *head;
+    last = *head;
+    while (last->next)
+        last = last->next;
+    *head = first->next;
+    last->next = first;
+    first->next = NULL;
+}
+
+void ft_ra(t_stack **a)
+{
+	ft_rotate(a);
+    write(1, "ra\n", 3);
+}
+
+void ft_rb(t_stack **b)
+{
+	ft_rotate(b);
+    write(1, "rb\n", 3);
+}
+
+void ft_rr(t_stack **a, t_stack **b)
+{
+	ft_rotate(a);
+	ft_rotate(b);
+    write(1, "rr\n", 3);
 }
 
 void	ft_sb(t_stack **src)
@@ -215,10 +227,7 @@ void ft_push_swap(int argc, char **argv)
 		ft_add_node(&a, new_node);
 		i++;
 	}
-	ft_pa(&a, &b);
-	ft_pa(&a, &b);
-	ft_pa(&a, &b);
-    ft_rr(&a, &b);
+	ft_reverse_rotate(&a);
 	ft_visualize(a, b);
 
 }

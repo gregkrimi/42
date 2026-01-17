@@ -28,4 +28,9 @@ void	ft_sb(t_stack **src);
 void	ft_rr(t_stack **head, t_stack **head_b);
 void	ft_rb(t_stack **head);
 void	ft_ra(t_stack **head);
+void	ft_rotate(t_stack **head);
+void 	ft_reverse_rotate(t_stack **head);
+void rrr(t_stack **a, t_stack **b);
+void rrb(t_stack **b);
+void rra(t_stack **a);
 #endif
