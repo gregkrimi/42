@@ -219,7 +219,7 @@ void ft_push_swap(int argc, char **argv)
 	int		i;
 
 	b = NULL;
-	i = 1;
+	i = 0;
 	a = NULL;
 	while (i < argc)
 	{
@@ -227,7 +227,6 @@ void ft_push_swap(int argc, char **argv)
 		ft_add_node(&a, new_node);
 		i++;
 	}
-	ft_reverse_rotate(&a);
 	ft_visualize(a, b);
 
 }
@@ -235,17 +234,23 @@ void ft_push_swap(int argc, char **argv)
 int	main(int argc, char **argv)
 {
 	int i;
+	char	**malloc_tab;
+	int	count;
 
 	i = 1;
-	if (argc >= 2)
+	if (argc == 2)
 	{
-		while (i < argc)
+		count = ft_count_words(argv[i], ' ');
+		malloc_tab = ft_split(argv[i], ' ');
+		while (malloc_tab[i])
 		{
-			if ((ft_is_str_digit(argv[i]) == 0) || (ft_is_valid_int(ft_l_atoi(argv[i]))) == 0)
+			if ((ft_is_str_digit(malloc_tab[i]) == 0) || (ft_is_valid_int(ft_l_atoi(malloc_tab[i]))) == 0)
 				return (ft_putstr_fd("Error\n", 2), -1);
 			i++;
 		}
-		ft_push_swap(argc, argv);
+			
+			
+		ft_push_swap(count, malloc_tab);
 	}
 	return (0);
 }

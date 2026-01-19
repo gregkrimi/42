@@ -58,4 +58,5 @@ void	ft_putnbr_fd(int n, int fd);
 int 	ft_is_str_digit(char *str);
 long	ft_l_atoi(const char *str);
 int		ft_is_valid_int(long nb);
+int	ft_count_words(const char *s, char c);
 #endif
