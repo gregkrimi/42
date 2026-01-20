@@ -273,8 +273,8 @@ int	main(int argc, char **argv)
 	{
 		count = ft_count_words(argv[1], ' ');
 		malloc_tab = ft_split(argv[1], ' ');
-		if (!malloc_tab)
-			return (-1);
+		if (!malloc_tab || !malloc_tab[0])
+            return (ft_free_tab(malloc_tab), 0);	
 		i = 0;
 	}
 	else if (argc > 2)
@@ -284,24 +284,18 @@ int	main(int argc, char **argv)
 		i = 1;
 	}
 	k = i;
-	if (ft_check_duplicate(malloc_tab, i) == 1)
-		return (ft_putstr_fd("Error\n", 2), -1);
 	while (malloc_tab[i])
 	{
-		j = i + 1;
-		if ((ft_is_str_digit(malloc_tab[i]) == 0) || (ft_is_valid_int(ft_l_atoi(malloc_tab[i]))) == 0)
+		if ((ft_is_str_digit(malloc_tab[i]) == 0) || (ft_is_valid_int(ft_l_atoi(malloc_tab[i]))) == 0
+			|| (ft_check_duplicate(malloc_tab, k) == 1))
+		{	if (argc == 2)
+				ft_free_tab(malloc_tab);
 			return (ft_putstr_fd("Error\n", 2), -1);
+		}
 		i++;
 	}
 	ft_push_swap(count, malloc_tab + k);
 	if (argc == 2)
-	{
-		i = 0;
-		while(malloc_tab[i])
-		{
-			free (malloc_tab[i]);
-			i++;
-		}
-	}
+		ft_free_tab(malloc_tab);
 	return (0);
 }
