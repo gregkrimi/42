@@ -1,21 +1,49 @@
 #include "push_swap.h"
 #include "stdio.h"
 
-void rra(t_stack **a)
+void	ft_sort_three(t_stack **head)
+{
+
+	t_stack *first;
+	t_stack	*second;
+	t_stack	*third;
+
+	if (!head || !*head || !(*head)->next)
+		return;
+	first = *head;
+	second = (*head)->next;
+	if ((*head)->next->next)
+	{
+		third = (*head)->next->next;
+		if ((first->value > third->value) && first->value > second->value)
+			ft_ra(head);
+		else if ((second->value > first->value) && ( second->value > third->value))
+			ft_rra(head);
+	first = *head;
+	second = (*head)->next;
+	}
+	if (second->value < first->value)
+		ft_sa(head);;
+	return ;
+
+	
+}
+
+void ft_rra(t_stack **a)
 {
     ft_reverse_rotate(a);
     write(1, "rra\n", 4);
 }
 
 
-void rrb(t_stack **b)
+void ft_rrb(t_stack **b)
 {
     ft_reverse_rotate(b);
     write(1, "rrb\n", 4);
 }
 
 
-void rrr(t_stack **a, t_stack **b)
+void ft_rrr(t_stack **a, t_stack **b)
 {
     ft_reverse_rotate(a);
     ft_reverse_rotate(b);
@@ -102,11 +130,11 @@ void	ft_sa(t_stack **src)
 	
 }
 
-void	ft_pb(t_stack **src, t_stack **dst)
+void	ft_pa(t_stack **src, t_stack **dst)
 {
 	ft_push(dst, src);
 }
-void	ft_pa(t_stack **src, t_stack **dst)
+void	ft_pb(t_stack **src, t_stack **dst)
 {
 	ft_push(src, dst);
 }
@@ -227,8 +255,9 @@ void ft_push_swap(int argc, char **argv)
 		ft_add_node(&a, new_node);
 		i++;
 	}
+	if (argc <= 3)
+		ft_sort_three(&a);
 	ft_visualize(a, b);
-
 }
 
 int	main(int argc, char **argv)
@@ -236,21 +265,43 @@ int	main(int argc, char **argv)
 	int i;
 	char	**malloc_tab;
 	int	count;
-
-	i = 1;
+	int	j;
+	int k;
+	if (argc < 2)
+		return (0);
 	if (argc == 2)
 	{
-		count = ft_count_words(argv[i], ' ');
-		malloc_tab = ft_split(argv[i], ' ');
-		while (malloc_tab[i])
+		count = ft_count_words(argv[1], ' ');
+		malloc_tab = ft_split(argv[1], ' ');
+		if (!malloc_tab)
+			return (-1);
+		i = 0;
+	}
+	else if (argc > 2)
+	{
+		count = argc - 1;
+		malloc_tab = argv;
+		i = 1;
+	}
+	k = i;
+	if (ft_check_duplicate(malloc_tab, i) == 1)
+		return (ft_putstr_fd("Error\n", 2), -1);
+	while (malloc_tab[i])
+	{
+		j = i + 1;
+		if ((ft_is_str_digit(malloc_tab[i]) == 0) || (ft_is_valid_int(ft_l_atoi(malloc_tab[i]))) == 0)
+			return (ft_putstr_fd("Error\n", 2), -1);
+		i++;
+	}
+	ft_push_swap(count, malloc_tab + k);
+	if (argc == 2)
+	{
+		i = 0;
+		while(malloc_tab[i])
 		{
-			if ((ft_is_str_digit(malloc_tab[i]) == 0) || (ft_is_valid_int(ft_l_atoi(malloc_tab[i]))) == 0)
-				return (ft_putstr_fd("Error\n", 2), -1);
+			free (malloc_tab[i]);
 			i++;
 		}
-			
-			
-		ft_push_swap(count, malloc_tab);
 	}
 	return (0);
 }

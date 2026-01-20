@@ -30,7 +30,8 @@ void	ft_rb(t_stack **head);
 void	ft_ra(t_stack **head);
 void	ft_rotate(t_stack **head);
 void 	ft_reverse_rotate(t_stack **head);
-void rrr(t_stack **a, t_stack **b);
-void rrb(t_stack **b);
-void rra(t_stack **a);
+void	ft_rrr(t_stack **a, t_stack **b);
+void	ft_rrb(t_stack **b);
+void	ft_rra(t_stack **a);
+void	ft_sort_list(t_stack **head, int count);
 #endif

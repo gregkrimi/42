@@ -1,12 +1,12 @@
 NAME		=	push_swap
-CFLAGS		=	-Wall -Wextra -Werror -g3
+CFLAGS		=	 -g3
 SRCS		=	ft_push_swap.c
 OBJS		=	$(SRCS:.c=.o)
 PRINTF_DIR	=	./ft_printf
 PRINTF		=	$(PRINTF_DIR)/libftprintf.a
 INCLUDES	=	-I. -I$(PRINTF_DIR) -I$(PRINTF_DIR)/libft
 CC			=	cc
-ARGS		=	"3 2 1 5 4"
+ARGS		=	3 2 1 4 5 0
 
 all			:	$(NAME)
 
