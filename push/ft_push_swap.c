@@ -10,9 +10,16 @@ int ft_check_push_swap(char **malloc_tab, int argc, int p)
 	k = i;
 	if (!malloc_tab || !*malloc_tab)
 		return (-1);
+	if (ft_check_duplicate(malloc_tab, p) == 1)
+    {
+        ft_putstr_fd("Error\n", 2);
+        if (argc == 2)
+            ft_free_tab(malloc_tab);
+        return (-1);
+    }
 	while (malloc_tab[i])
 	{
-		if ((ft_is_str_digit(malloc_tab[i]) == 0) || (ft_is_valid_int(ft_l_atoi(malloc_tab[i]))) == 0 || (ft_check_duplicate(malloc_tab, k) == 1))
+		if ((ft_is_str_digit(malloc_tab[i]) == 0) || (ft_is_valid_int(ft_l_atoi(malloc_tab[i]))) == 0)
 		{
 			if (argc == 2)
 				ft_free_tab(malloc_tab);
@@ -20,7 +27,7 @@ int ft_check_push_swap(char **malloc_tab, int argc, int p)
 		}
 		i++;
 	}
-	return (1);
+	return (0);
 }
 
 void ft_sort_three(t_stack **head)
@@ -288,8 +295,8 @@ int main(int argc, char **argv)
 		count = ft_count_words(argv[1], ' ');
 		malloc_tab = ft_split(argv[1], ' ');
 		if (!malloc_tab || !malloc_tab[0])
-			return (ft_free_tab(malloc_tab), 0);
-				i = 0;
+			return (ft_free_tab(malloc_tab), -1);
+		i = 0;
 	}
 	else if (argc > 2)
 	{
@@ -297,7 +304,11 @@ int main(int argc, char **argv)
 		malloc_tab = argv;
 		i = 1;
 	}
-	if (ft_check_push_swap(malloc_tab, argc, i) == 1)
+	if (ft_check_push_swap(malloc_tab, argc, i) == 0)
+	{
 		ft_push_swap(count, malloc_tab + i);
+		if (argc == 2) 
+			ft_free_tab(malloc_tab);
+	}
 	return (0);
 }

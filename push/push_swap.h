@@ -34,4 +34,5 @@ void	ft_rrr(t_stack **a, t_stack **b);
 void	ft_rrb(t_stack **b);
 void	ft_rra(t_stack **a);
 void	ft_sort_list(t_stack **head, int count);
+int ft_check_push_swap(char **malloc_tab, int argc, int p);
 #endif
