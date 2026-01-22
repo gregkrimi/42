@@ -10,7 +10,11 @@
 typedef struct s_stack
 {
 	int				value;
-	int				index;
+	int				pos;
+	int				target_pos;
+	int				cost_a;
+	int				cost_b;
+	int             above_median;
 	struct s_stack	*next;
 	struct s_stack	*prev;
 }	t_stack;
@@ -35,4 +39,12 @@ void	ft_rrb(t_stack **b);
 void	ft_rra(t_stack **a);
 void	ft_sort_list(t_stack **head, int count);
 int ft_check_push_swap(char **malloc_tab, int argc, int p);
+void ft_pa(t_stack **src, t_stack **dst);
+void ft_pb(t_stack **src, t_stack **dst);
+void	ft_set_current_pos(t_stack *stack);
+void ft_sort_three(t_stack **head);
+void	ft_set_target_b(t_stack *a, t_stack *b);
+t_stack	*ft_find_max_node(t_stack *stack);
+t_stack	*ft_find_min_node(t_stack *stack);
+void	ft_put_nbr_on_top(t_stack **a, t_stack **b);
 #endif
