@@ -11,7 +11,7 @@ typedef struct s_stack
 {
 	int				value;
 	int				pos;
-	int				target_pos;
+	struct s_stack	*target_node;
 	int				cost_a;
 	int				cost_b;
 	int             above_median;
@@ -47,4 +47,6 @@ void	ft_set_target_b(t_stack *a, t_stack *b);
 t_stack	*ft_find_max_node(t_stack *stack);
 t_stack	*ft_find_min_node(t_stack *stack);
 void	ft_put_nbr_on_top(t_stack **a, t_stack **b);
+void	ft_init_push_b(t_stack **stack_a, t_stack **stack_b);
+void ft_set_cost(t_stack **a, t_stack **b);
 #endif

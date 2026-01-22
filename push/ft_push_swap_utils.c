@@ -2,6 +2,35 @@
 #include "stdio.h"
 
 
+void ft_set_cost(t_stack **stack_a, t_stack **stack_b)
+{
+    int len_a;
+    int len_b;
+	t_stack *b;
+	t_stack *a;
+
+	a = *stack_a;
+	b = *stack_b;
+	len_a = ft_len_list(stack_a);
+	len_b = ft_len_list(stack_b);
+    while (a)
+    {
+        // Coût pour amener l'élément de A en haut
+        if ((a)->above_median)
+            (a)->cost_a = (a)->pos;
+        else
+            (a)->cost_a = -(len_a - (a)->pos);
+
+        // Coût pour amener sa cible de B en haut
+        // On utilise la position de sa cible (target_pos)
+        if ((a)->target_node->above_median)
+            (a)->cost_b = (a)->target_node->pos;
+        else
+            (a)->cost_b = -(len_b - (a)->target_node->pos);
+        a = (a)->next;
+    }
+
+}
 void	ft_put_nbr_on_top(t_stack **a , t_stack **b)
 {
 	t_stack *begin_a;
@@ -92,9 +121,9 @@ void	ft_set_target_b(t_stack *a, t_stack *b)
 		}
 		// Si on n'a pas trouvé de nombre plus petit, la cible est le MAX de B
 		if (best_match_idx == -2147483649LL)
-			a->target_pos = ft_find_max_node(b)->pos;
+			a->target_node = ft_find_max_node(b);
 		else
-			a->target_pos = target_node->pos;
+			a->target_node = target_node;
 		a = a->next;
 	}
 }
@@ -325,13 +354,13 @@ void ft_visualize(t_stack *a, t_stack *b)
 	ft_printf("stack a\nindex number target median\n");
 	while (a)
 	{
-		ft_printf("[%d] %d ->(%d) |%d|\n",a->pos, a->value, a->target_pos, a->above_median);
+		ft_printf("[%d] %d ->(%d) |%d| $a = %d $b = %d\n",a->pos, a->value, a->target_node->pos, a->above_median, a->cost_a, a->cost_b);
 		a = a->next;
 	}
 	ft_printf("stack b\nindex number target median\n");
 	while (b)
 	{
-		ft_printf("[%d] %d ->(%d) |%d|\n",b->pos, b->value, b->target_pos, b->above_median);
+		ft_printf("[%d] %d ->(udf) |%d|\n",b->pos, b->value, b->above_median);
 		b = b->next;
 	}
 	a = begin_a;
@@ -352,7 +381,7 @@ int ft_len_list(t_stack **head)
 		return (0);
 	i = *head;
 	count = 0;
-	while (i->next)
+	while (i)
 	{
 		i = i->next;
 		count++;

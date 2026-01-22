@@ -21,19 +21,13 @@ void ft_push_swap(int argc, char **argv)
 		ft_sort_three(&a);
 	else if (argc > 3)
 	{
+		ft_init_push_b(&a, &b);
 		ft_set_current_pos(a);
 		ft_set_current_pos(b);
+		ft_set_target_b(a, b);
+		ft_set_cost(&a, &b);
 	}
-	while (a)
-	{
-	//	ft_visualize(a, b);
-		ft_put_nbr_on_top(&a, &b);
-	}
-	while (b)
-	{
-		ft_pa(&a, &b);
-	}
-	//ft_visualize(a,b);
+	ft_visualize(a,b);
 }
 
 int main(int argc, char **argv)
