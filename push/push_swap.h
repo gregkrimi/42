@@ -14,6 +14,7 @@ typedef struct s_stack
 	struct s_stack	*target_node;
 	int				cost_a;
 	int				cost_b;
+	int				cheapest;
 	int             above_median;
 	struct s_stack	*next;
 	struct s_stack	*prev;
@@ -49,4 +50,8 @@ t_stack	*ft_find_min_node(t_stack *stack);
 void	ft_put_nbr_on_top(t_stack **a, t_stack **b);
 void	ft_init_push_b(t_stack **stack_a, t_stack **stack_b);
 void ft_set_cost(t_stack **a, t_stack **b);
+void ft_execute_move(t_stack **a, t_stack **b, int cost_a, int cost_b);
+void	ft_set_cheapest(t_stack *stack_a);
+void	ft_init_push_a_to_b(t_stack *a, t_stack *b);
+void	ft_set_target_a(t_stack *a, t_stack *b);
 #endif

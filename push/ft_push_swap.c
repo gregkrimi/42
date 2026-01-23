@@ -22,10 +22,46 @@ void ft_push_swap(int argc, char **argv)
 	else if (argc > 3)
 	{
 		ft_init_push_b(&a, &b);
-		ft_set_current_pos(a);
-		ft_set_current_pos(b);
-		ft_set_target_b(a, b);
-		ft_set_cost(&a, &b);
+		ft_visualize(a,b);
+		ft_init_push_a_to_b(a, b);
+		ft_visualize(a,b);
+	}
+	while (ft_len_list(&a) > 3)
+	{
+    	ft_init_push_a_to_b(a, b); // Met à jour pos et cheapest pour TOUTE la pile
+    
+    // On cherche celui qui a été marqué 'cheapest'
+   		t_stack *tmp = a;
+    	while (tmp)
+   		{
+        if (tmp->cheapest == 1)
+        {
+            ft_execute_move(&a, &b, tmp->cost_a, tmp->cost_b);
+            break; // On a poussé, on sort de la petite boucle pour tout recalculer
+        }
+        tmp = tmp->next;
+    	}
+	}
+	ft_init_push_a_to_b(a, b);
+	ft_sort_three(&a);
+	while (b)
+	{
+    // 1. On recalcule les positions et les cibles de B vers A
+    	ft_set_current_pos(a);
+    	ft_set_current_pos(b);
+   	 	ft_set_target_a(a, b);
+    
+    // 2. On prépare A : on met la cible du premier élément de B en haut de A
+    	t_stack *target = b->target_node;
+    	while (a != target)
+    	{
+        	if (target->above_median)
+            	ft_ra(&a);
+        	else
+            	ft_rra(&a);
+    	}
+    // 3. On pousse enfin !
+    	ft_pa(&a, &b);
 	}
 	ft_visualize(a,b);
 }

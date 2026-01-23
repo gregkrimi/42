@@ -2,6 +2,120 @@
 #include "stdio.h"
 
 
+void	ft_set_target_a(t_stack *a, t_stack *b)
+{
+	t_stack	*target_n;
+	t_stack	*curr_a;
+	long	best_match;
+
+	while (b)
+	{
+		best_match = 2147483648LL; // LONG_MAX
+		curr_a = a;
+		while (curr_a)
+		{
+			if (curr_a->value > b->value && curr_a->value < best_match)
+			{
+				best_match = curr_a->value;
+				target_n = curr_a;
+			}
+			curr_a = curr_a->next;
+		}
+		// Si b est plus grand que tout le monde dans A, sa cible est le MIN de A
+		if (best_match == 2147483648LL)
+			b->target_node = ft_find_min_node(a);
+		else
+			b->target_node = target_n;
+		b = b->next;
+	}
+}
+
+void	ft_init_push_a_to_b(t_stack *a, t_stack *b)
+{
+	// 1. On met à jour l'index de chaque nœud et on place la médiane
+	ft_set_current_pos(a);
+	ft_set_current_pos(b);
+
+	// 2. Pour chaque nœud de A, on trouve sa cible idéale dans B
+	// (Le plus grand nombre plus petit que lui)
+	ft_set_target_b(a, b);
+
+	// 3. On calcule le coût (cost_a et cost_b) pour chaque nœud de A
+	// en utilisant les positions et la médiane
+	ft_set_cost(&a, &b);
+
+	// 4. On compare tous les coûts pour désigner le nœud "cheapest"
+	// celui qui sera marqué avec le flag cheapest = 1
+	ft_set_cheapest(a);
+}
+// Une petite fonction utilitaire pour la valeur absolue
+int	ft_abs(int n)
+{
+	if (n < 0)
+		return (-n);
+	return (n);
+}
+
+void	ft_set_cheapest(t_stack *stack_a)
+{
+	long	best_value;
+	t_stack	*best_node;
+
+	if (!stack_a)
+		return ;
+	best_value = 2147483647; // LONG_MAX
+	best_node = NULL;
+	while (stack_a)
+	{
+		// On remet le flag à 0 pour tout le monde au passage
+		stack_a->cheapest = 0;
+		// On compare la somme des coûts absolus
+		if ((ft_abs(stack_a->cost_a) + ft_abs(stack_a->cost_b)) < best_value)
+		{
+			best_value = ft_abs(stack_a->cost_a) + ft_abs(stack_a->cost_b);
+			best_node = stack_a;
+		}
+		stack_a = stack_a->next;
+	}
+	// On marque le grand gagnant
+	if (best_node)
+		best_node->cheapest = 1;
+}
+void ft_execute_move(t_stack **a, t_stack **b, int cost_a, int cost_b)
+{
+    // 1. Rotations doubles vers le haut (si les deux sont positifs)
+    while (cost_a > 0 && cost_b > 0)
+    {
+        ft_rr(a, b);
+        cost_a--;
+        cost_b--;
+    }
+    // 2. Rotations doubles vers le bas (si les deux sont négatifs)
+    while (cost_a < 0 && cost_b < 0)
+    {
+        ft_rrr(a, b);
+        cost_a++;
+        cost_b++;
+    }
+    // 3. Finir les rotations individuelles de A
+    while (cost_a != 0)
+    {
+        if (cost_a > 0)
+            (ft_ra(a), cost_a--);
+        else
+            (ft_rra(a), cost_a++);
+    }
+    // 4. Finir les rotations individuelles de B
+    while (cost_b != 0)
+    {
+        if (cost_b > 0)
+            (ft_rb(b), cost_b--);
+        else
+            (ft_rrb(b), cost_b++);
+    }
+    ft_pb(a, b); // On pousse enfin !
+}
+
 void ft_set_cost(t_stack **stack_a, t_stack **stack_b)
 {
     int len_a;
@@ -353,8 +467,9 @@ void ft_visualize(t_stack *a, t_stack *b)
 		return;
 	ft_printf("stack a\nindex number target median\n");
 	while (a)
-	{
-		ft_printf("[%d] %d ->(%d) |%d| $a = %d $b = %d\n",a->pos, a->value, a->target_node->pos, a->above_median, a->cost_a, a->cost_b);
+	{	
+		if (a->target_node)
+			ft_printf("[%d] %d ->(%d) |%d| $a = %d $b = %d $$ = %d\n",a->pos, a->value, a->target_node->pos, a->above_median, a->cost_a, a->cost_b, a->cheapest);
 		a = a->next;
 	}
 	ft_printf("stack b\nindex number target median\n");
