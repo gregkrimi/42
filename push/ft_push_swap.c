@@ -1,26 +1,7 @@
 #include "push_swap.h"
 #include "stdio.h"
 
-int	ft_prepare_args2(int argc, char **argv, char ***tab, int *count, int *start)
-{
-	if (argc < 2)
-		return (0);
-	if (argc == 2)
-	{
-		*count = ft_count_words(argv[1], ' ');
-		*tab = ft_split(argv[1], ' ');
-		if (!*tab || !(*tab)[0])
-			return (-1);
-		*start = 0;
-	}
-	else
-	{
-		*count = argc - 1;
-		*tab = argv;
-		*start = 1;
-	}
-	return (1);
-}
+
 static void	ft_cleanup_args(int argc, char **tab)
 {
 	if (argc == 2)
@@ -44,15 +25,15 @@ void	ft_build_stack(t_stack **a, int argc, char **argv)
 }
 
 
-void	ft_push_until_three(t_stack **a, t_stack **b)
+void	ft_smart_push_until_three(t_stack **a, t_stack **b)
 {
 	t_stack	*tmp;
 
-	ft_init_push_b(a, b);
-	ft_init_push_a_to_b(*a, *b);
+	ft_start_push_to_b(a, b);
+	ft_prepare_moves_a_to_b(*a, *b);
 	while (ft_len_list(a) > 3)
 	{
-		ft_init_push_a_to_b(*a, *b);
+		ft_prepare_moves_a_to_b(*a, *b);
 		tmp = *a;
 		while (tmp)
 		{
@@ -100,8 +81,8 @@ void	ft_push_swap(int argc, char **argv)
 		ft_sort_three(&a);
 	else
 	{
-		ft_push_until_three(&a, &b);
-		ft_init_push_a_to_b(a, b);
+		ft_smart_push_until_three(&a, &b);
+		ft_prepare_moves_a_to_b(a, b);
 		ft_sort_three(&a);
 		ft_push_back_to_a(&a, &b);
 		ft_put_min_nbr_on_top(&a, &b);
