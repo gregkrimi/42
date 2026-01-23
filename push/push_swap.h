@@ -55,4 +55,5 @@ void	ft_set_cheapest(t_stack *stack_a);
 void	ft_init_push_a_to_b(t_stack *a, t_stack *b);
 void	ft_set_target_a(t_stack *a, t_stack *b);
 void ft_free_stack(t_stack **stack);
+int ft_prepare_args(int argc, char **argv, int *count, char ***malloc_tab);
 #endif
