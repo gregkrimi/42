@@ -2,6 +2,23 @@
 #include "stdio.h"
 
 
+void ft_free_stack(t_stack **stack)
+{
+    t_stack *tmp;
+    t_stack *current;
+
+    if (!stack || !*stack)
+        return;
+    current = *stack;
+    while (current)
+    {
+        tmp = current->next; // On garde le suivant en mémoire
+        free(current);       // On libère le maillon actuel
+        current = tmp;       // On passe au suivant
+    }
+    *stack = NULL; // On met la tête à NULL par sécurité
+}
+
 void	ft_set_target_a(t_stack *a, t_stack *b)
 {
 	t_stack	*target_n;

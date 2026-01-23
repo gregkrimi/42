@@ -7,6 +7,7 @@ void ft_push_swap(int argc, char **argv)
 	t_stack *new_node;
 	t_stack *b;
 	int i;
+	t_stack *target;
 
 	b = NULL;
 	i = 0;
@@ -22,15 +23,10 @@ void ft_push_swap(int argc, char **argv)
 	else if (argc > 3)
 	{
 		ft_init_push_b(&a, &b);
-		//ft_visualize(a,b);
 		ft_init_push_a_to_b(a, b);
-		//ft_visualize(a,b);
-	
 		while (ft_len_list(&a) > 3)
 		{
     		ft_init_push_a_to_b(a, b); // Met à jour pos et cheapest pour TOUTE la pile
-    
-    	// On cherche celui qui a été marqué 'cheapest'
    			t_stack *tmp = a;
     		while (tmp)
    			{
@@ -46,13 +42,10 @@ void ft_push_swap(int argc, char **argv)
 		ft_sort_three(&a);
 		while (b)
 		{
-    	// 1. On recalcule les positions et les cibles de B vers A
     		ft_set_current_pos(a);
     		ft_set_current_pos(b);
    	 		ft_set_target_a(a, b);
-    
-  	  // 2. On prépare A : on met la cible du premier élément de B en haut de A
-    		t_stack *target = b->target_node;
+			target = b->target_node;
     		while (a != target)
     		{	
         		if (target->above_median)
@@ -60,13 +53,11 @@ void ft_push_swap(int argc, char **argv)
         		else
             		ft_rra(&a);
     		}
-    // 3. On pousse enfin !
     		ft_pa(&a, &b);
 		}
 		ft_put_min_nbr_on_top(&a, &b);
-	
-		//ft_visualize(a,b);
 	}
+	ft_free_stack(&a);
 }
 
 int main(int argc, char **argv)
@@ -75,8 +66,7 @@ int main(int argc, char **argv)
 	char **malloc_tab;
 	int count;
 
-	if (argc < 2)
-		return (0);
+	if (argc < 2)return (0);
 	if (argc == 2)
 	{
 		count = ft_count_words(argv[1], ' ');
@@ -94,8 +84,7 @@ int main(int argc, char **argv)
 	if (ft_check_push_swap(malloc_tab, argc, i) == 0)
 	{
 		ft_push_swap(count, malloc_tab + i);
-		if (argc == 2) 
-			ft_free_tab(malloc_tab);
+		if (argc == 2) ft_free_tab(malloc_tab);
 	}
 	return (0);
 }

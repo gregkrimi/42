@@ -54,4 +54,5 @@ void ft_execute_move(t_stack **a, t_stack **b, int cost_a, int cost_b);
 void	ft_set_cheapest(t_stack *stack_a);
 void	ft_init_push_a_to_b(t_stack *a, t_stack *b);
 void	ft_set_target_a(t_stack *a, t_stack *b);
+void ft_free_stack(t_stack **stack);
 #endif
