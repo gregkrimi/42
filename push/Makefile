@@ -6,7 +6,7 @@ PRINTF_DIR	=	./ft_printf
 PRINTF		=	$(PRINTF_DIR)/libftprintf.a
 INCLUDES	=	-I. -I$(PRINTF_DIR) -I$(PRINTF_DIR)/libft
 CC			=	cc
-ARGS		=	"5 2 7 1 6 3 9 4 8"
+ARGS		=	" 5 6 "
 
 all			:	$(NAME)
 

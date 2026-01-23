@@ -145,7 +145,7 @@ void ft_set_cost(t_stack **stack_a, t_stack **stack_b)
     }
 
 }
-void	ft_put_nbr_on_top(t_stack **a , t_stack **b)
+void	ft_put_min_nbr_on_top(t_stack **a , t_stack **b)
 {
 	t_stack *begin_a;
 	t_stack	*min_node;
@@ -165,7 +165,6 @@ void	ft_put_nbr_on_top(t_stack **a , t_stack **b)
 			ft_set_current_pos(*a);
 		}
 	}
-	ft_pb(a, b);
 	ft_set_current_pos(*a);
 }
 
@@ -310,29 +309,29 @@ int ft_check_push_swap(char **malloc_tab, int argc, int p)
 
 void ft_sort_three(t_stack **head)
 {
+    t_stack *max_node;
 
-	t_stack *first;
-	t_stack *second;
-	t_stack *third;
+    if (!head || !*head || !(*head)->next)
+        return;
+    
+    // Cas spécifique pour 2 éléments
+    if (ft_len_list(head) == 2)
+    {
+        if ((*head)->value > (*head)->next->value)
+            ft_sa(head);
+        return;
+    }
 
-	if (!head || !*head || !(*head)->next)
-		return;
-	first = *head;
-	second = (*head)->next;
-	if ((*head)->next->next)
-	{
-		third = (*head)->next->next;
-		if ((first->value > third->value) && first->value > second->value)
-			ft_ra(head);
-		else if ((second->value > first->value) && (second->value > third->value))
-			ft_rra(head);
-		first = *head;
-		second = (*head)->next;
-	}
-	if (second->value < first->value)
-		ft_sa(head);
-	;
-	return;
+    // Cas pour 3 éléments : on met le plus grand tout en bas
+    max_node = ft_find_max_node(*head);
+    if (*head == max_node)
+        ft_ra(head);
+    else if ((*head)->next == max_node)
+        ft_rra(head);
+    
+    // Maintenant le plus grand est en bas, on vérifie juste les deux premiers
+    if ((*head)->value > (*head)->next->value)
+        ft_sa(head);
 }
 
 void ft_rra(t_stack **a)
