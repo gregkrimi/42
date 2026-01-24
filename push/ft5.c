@@ -1,0 +1,72 @@
+#include "push_swap.h"
+
+void ft_rrr(t_stack **a, t_stack **b)
+{
+	ft_reverse_rotate(a);
+	ft_reverse_rotate(b);
+	write(1, "rrr\n", 4);
+}
+/*
+** Reverse rotates a stack:
+** the last element becomes the first.
+**
+** Example:
+** [1] -> [2] -> [3] -> NULL
+** becomes
+** [3] -> [1] -> [2] -> NULL
+*/
+void ft_reverse_rotate(t_stack **head)
+{
+	t_stack *last;
+	t_stack *alast;
+	t_stack *first;
+
+	if (!head || !*head || !(*head)->next)
+		return;
+	last = *head;
+	first = *head;
+	while (last->next)
+	{
+		alast = last;
+		last = last->next;
+	}
+	*head = last;
+	(*head)->next = first;
+	alast->next = NULL;
+}
+/*
+** Rotates a stack:
+** the first element becomes the last.
+**
+** Example:
+** [1] -> [2] -> [3] -> NULL
+** becomes
+** [2] -> [3] -> [1] -> NULL
+*/
+void ft_rotate(t_stack **head)
+{
+	t_stack *first;
+	t_stack *last;
+
+	if (!head || !*head || !(*head)->next)
+		return;
+	first = *head;
+	last = *head;
+	while (last->next)
+		last = last->next;
+	*head = first->next;
+	last->next = first;
+	first->next = NULL;
+}
+
+void ft_ra(t_stack **a)
+{
+	ft_rotate(a);
+	write(1, "ra\n", 3);
+}
+
+void ft_rb(t_stack **b)
+{
+	ft_rotate(b);
+	write(1, "rb\n", 3);
+}

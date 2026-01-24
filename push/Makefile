@@ -1,6 +1,6 @@
 NAME		=	push_swap
-CFLAGS		=	 -g3
-SRCS		=	ft_push_swap.c ft_push_swap_utils.c
+CFLAGS		=	 -Wall -Wextra -Werror -g3
+SRCS		=	ft1.c ft2.c ft3.c ft4.c ft5.c ft6.c ft7.c ft8.c main.c
 OBJS		=	$(SRCS:.c=.o)
 PRINTF_DIR	=	./ft_printf
 PRINTF		=	$(PRINTF_DIR)/libftprintf.a
