@@ -1,6 +1,26 @@
 #include "minitalk.h"
 #include <string.h>
 
+pid_t	ft_pop(pid_t *queue, int size)
+{
+	size_t 	i;
+	pid_t	temp_client;
+
+	if (size == 0)
+		return (EXIT_FAILURE);
+	else
+	{
+		i = 0;
+		if (!queue[i + 1])
+			return (queue[i]);
+		else
+		{
+			temp_client = queue[i];
+			return (temp_client);
+		}
+	}
+}
+
 void	Signal(int signo, void *handler, bool use_signinfo)
 {
 	struct sigaction sa;
