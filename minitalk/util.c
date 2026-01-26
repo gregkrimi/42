@@ -1,4 +1,3 @@
-
 #include "minitalk.h"
 #include <string.h>
 
