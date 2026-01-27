@@ -1,15 +1,8 @@
 #include "minitalk.h"
-/*(c >> bit) & 1
-“Décale c de bit vers la droite
-et regarde le bit tout à droite regarde si il est egal a 1.”
-CHAR_BIT = 8
-volatile = peut etre modier hors du code normal par exemple par un signal
-sig_atomic_t = lecture/ecriture atomic, lecture et ecrriture se termine dqns tous les cas pas d interreuption possible meme avec un signal
-*/
 
-volatile	sig_atomic_t g_server = busy;
+volatile sig_atomic_t	g_server = busy;
 
-void end_handler(int signo)
+void	end_handler(int signo)
 {
 	(void)signo;
 	write(1, "ok!\n", 4);
@@ -21,10 +14,11 @@ void	ack_handler(int signo)
 	(void)signo;
 	g_server = ready;
 }
+
 void	send_char(unsigned char c, pid_t server)
 {
 	int	bit;
-	
+
 	g_server = busy;
 	bit = 7;
 	while (bit >= 0)
@@ -36,8 +30,7 @@ void	send_char(unsigned char c, pid_t server)
 		}
 		else
 		{
-			kill(server, SIGUSR1);			
-
+			kill(server, SIGUSR1);
 		}
 		bit--;
 		while (g_server == busy)
@@ -45,7 +38,7 @@ void	send_char(unsigned char c, pid_t server)
 	}
 }
 
-int	main (int argc, char **argv)
+int	main(int argc, char **argv)
 {
 	pid_t	server;
 	char	*message;
@@ -65,5 +58,5 @@ int	main (int argc, char **argv)
 	while (*message)
 		send_char(*message++, server);
 	send_char('\0', server);
-	return EXIT_SUCCESS;
+	return (EXIT_SUCCESS);
 }
