@@ -47,7 +47,7 @@ void	send_char(unsigned char c, pid_t server)
 
 int	main (int argc, char **argv)
 {
-	pid_t	serveur;
+	pid_t	server;
 	char	*message;
 
 	if (argc != 3)
@@ -55,12 +55,15 @@ int	main (int argc, char **argv)
 		write(2, "Erreur\n", 7);
 		exit(EXIT_FAILURE);
 	}
-	serveur = ft_atoi(argv[1]);
+	server = ft_atoi(argv[1]);
 	message = argv[2];
 	Signal(SIGUSR1, ack_handler, false);
 	Signal(SIGUSR2, end_handler, false);
+	kill(server, SIGUSR1);
+	while (g_server == busy)
+		usleep(100);
 	while (*message)
-		send_char(*message++, serveur);
-	send_char('\0', serveur);
+		send_char(*message++, server);
+	send_char('\0', server);
 	return EXIT_SUCCESS;
 }

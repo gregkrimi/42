@@ -1,6 +1,25 @@
 #include "minitalk.h"
-#include <string.h>
-#include <stdio.h>
+
+void	ft_add_new_client_to_queue(pid_t *queue, int *size, int capacity, pid_t new_client)
+{
+	int	i;
+
+	if (!queue || !size || capacity == 0)
+	return ;
+	if (*size  >= capacity)
+		return ((void)write(1, "Queue is full retry after !\n", 28));
+	
+	i = 0;
+	i = *size;
+	if (ft_find_pid(queue, *size, new_client) == false)
+	{
+		queue[i] = new_client;
+		*size += 1;
+	}
+	else
+		write (1, "Client is already in Queue\n", 27);
+	return ;
+}
 
 bool	ft_find_pid(pid_t *queue, int size, pid_t new_client)
 {
@@ -20,8 +39,7 @@ bool	ft_find_pid(pid_t *queue, int size, pid_t new_client)
 
 pid_t	ft_pop(pid_t *queue, int *size)
 {
-	size_t 	i;
-	pid_t	temp_client;
+	int 	i;
 	pid_t	client0;
 
 	if (!queue || !size || !*size || *size < 0)
@@ -37,8 +55,6 @@ pid_t	ft_pop(pid_t *queue, int *size)
 			client0 = queue[i];
 			while (i < *size)
 			{
-				
-				temp_client = queue[i];
 				queue[i] = queue[i + 1];
 				i++;
 			}
@@ -72,5 +88,3 @@ void	Signal(int signo, void *handler, bool use_signinfo)
     	exit(EXIT_FAILURE);
 	}
 }
-
-
