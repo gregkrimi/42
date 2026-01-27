@@ -30,6 +30,6 @@ enum
 };
 pid_t	ft_pop(pid_t *queue, int *size);
 bool	ft_find_pid(pid_t *queue, int size, pid_t new_client);
-void Signal(int, void *, bool);
+void signal(int, void *, bool);
 void	ft_add_new_client_to_queue(pid_t *, int *, int , pid_t );
 #endif
