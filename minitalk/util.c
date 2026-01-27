@@ -62,7 +62,7 @@ pid_t	ft_pop(pid_t *queue, int *size)
 	}
 }
 
-void	signal(int signo, void *handler, bool use_signinfo)
+void	ft_signal(int signo, void *handler, bool use_signinfo)
 {
 	struct sigaction	sa;
 

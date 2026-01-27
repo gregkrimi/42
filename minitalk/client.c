@@ -50,8 +50,8 @@ int	main(int argc, char **argv)
 	}
 	server = ft_atoi(argv[1]);
 	message = argv[2];
-	signal(SIGUSR1, ack_handler, false);
-	signal(SIGUSR2, end_handler, false);
+	ft_signal(SIGUSR1, ack_handler, false);
+	ft_signal(SIGUSR2, end_handler, false);
 	kill(server, SIGUSR1);
 	while (g_server == busy)
 		usleep(400);

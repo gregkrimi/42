@@ -65,8 +65,8 @@ int	main(void)
 
 	pid = getpid();
 	ft_printf("Serveur PID = %d\n", pid);
-	signal(SIGUSR1, handler, true);
-	signal(SIGUSR2, handler, true);
+	ft_signal(SIGUSR1, handler, true);
+	ft_signal(SIGUSR2, handler, true);
 	while (1)
 		pause();
 	return (EXIT_SUCCESS);
