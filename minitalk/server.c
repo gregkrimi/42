@@ -1,24 +1,23 @@
 #include "minitalk.h"
 
-
-static t_state	g;
+static t_state	g_is;
 
 static int	ft_accept_or_enqueue(siginfo_t *info)
 {
-	pid_t pid;
+	pid_t	pid;
 
 	pid = info->si_pid;
-	if (g.client == 0)
+	if (g_is.client == 0)
 	{
-		g.client = pid;
-		g.server_state = busy;
-		kill(g.client, SIGUSR1);
+		g_is.client = pid;
+		g_is.server_state = busy;
+		kill(g_is.client, SIGUSR1);
 		return (1);
 	}
-	if (g.server_state == busy && pid != g.client)
+	if (g_is.server_state == busy && pid != g_is.client)
 	{
-		if (ft_find_pid(g.queue, g.size, pid) == false)
-			ft_add_new_client_to_queue(g.queue, &g.size, qsize, pid);
+		if (ft_find_pid(g_is.queue, g_is.size, pid) == false)
+			ft_add_new_client_to_queue(g_is.queue, &g_is.size, qsize, pid);
 		return (1);
 	}
 	return (0);
@@ -27,47 +26,48 @@ static int	ft_accept_or_enqueue(siginfo_t *info)
 static void	ft_finish_message(void)
 {
 	write(1, "\n", 1);
-	kill(g.client, SIGUSR2);
-	g.c = 0;
-	g.bit = 0;
-	if (g.size > 0)
+	kill(g_is.client, SIGUSR2);
+	g_is.c = 0;
+	g_is.bit = 0;
+	if (g_is.size > 0)
 	{
-		g.client = ft_pop(g.queue, &g.size);
-		kill(g.client, SIGUSR1);
+		g_is.client = ft_pop(g_is.queue, &g_is.size);
+		kill(g_is.client, SIGUSR1);
 		return ;
 	}
-	g.client = 0;
-	g.server_state = ready;
+	g_is.client = 0;
+	g_is.server_state = ready;
 }
+
 void	handler(int signo, siginfo_t *info, void *more_info)
 {
 	(void)more_info;
 	if (ft_accept_or_enqueue(info))
 		return ;
-	g.c <<= 1;
+	g_is.c <<= 1;
 	if (signo == SIGUSR2)
-		g.c |= 1;
-	g.bit++;
-	if (g.bit == 8)
+		g_is.c |= 1;
+	g_is.bit++;
+	if (g_is.bit == 8)
 	{
-		g.bit = 0;
-		if (g.c == '\0')
+		g_is.bit = 0;
+		if (g_is.c == '\0')
 			return (ft_finish_message());
-		write(1, &g.c, 1);
-		g.c = 0;
+		write(1, &g_is.c, 1);
+		g_is.c = 0;
 	}
-	kill(g.client, SIGUSR1);
+	kill(g_is.client, SIGUSR1);
 }
-int main(void)
+
+int	main(void)
 {
-   pid_t pid;
+	pid_t	pid;
 
 	pid = getpid();
 	ft_printf("Serveur PID = %d\n", pid);
 	signal(SIGUSR1, handler, true);
 	signal(SIGUSR2, handler, true);
-
 	while (1)
 		pause();
-    return EXIT_SUCCESS;
+	return (EXIT_SUCCESS);
 }
