@@ -1,22 +1,48 @@
 #include "minitalk.h"
 #include <string.h>
+#include <stdio.h>
 
-pid_t	ft_pop(pid_t *queue, int size)
+bool	ft_find_pid(pid_t *queue, int size, pid_t new_client)
+{
+	int	i;
+
+	if (!queue || size <= 0)
+		return (false);
+	i = 0;
+	while (i < size)
+	{
+		if (new_client == queue[i])
+			return (true);
+		i++;
+	}
+	return (false);
+}
+
+pid_t	ft_pop(pid_t *queue, int *size)
 {
 	size_t 	i;
 	pid_t	temp_client;
+	pid_t	client0;
 
-	if (size == 0)
-		return (EXIT_FAILURE);
+	if (!queue || !size || !*size || *size < 0)
+		return (0);
 	else
 	{
 		i = 0;
-		if (!queue[i + 1])
+		if (*size == 1)
 			return (queue[i]);
 		else
 		{
-			temp_client = queue[i];
-			return (temp_client);
+			*size -= 1; 
+			client0 = queue[i];
+			while (i < *size)
+			{
+				
+				temp_client = queue[i];
+				queue[i] = queue[i + 1];
+				i++;
+			}
+			return (client0);
 		}
 	}
 }
@@ -46,3 +72,5 @@ void	Signal(int signo, void *handler, bool use_signinfo)
     	exit(EXIT_FAILURE);
 	}
 }
+
+

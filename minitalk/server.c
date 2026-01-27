@@ -6,7 +6,10 @@ void	handler(int	signo, siginfo_t *info, void *more_info)
 	static	unsigned char 	c;
 	static	int				bit;
 	static	pid_t			client;
+	static	pid_t			queue[64];
+	int						size;
 
+	size = 0;
 	if (info->si_pid)
 		client = info->si_pid;
 	if (signo == SIGUSR1)
