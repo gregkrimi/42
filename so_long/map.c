@@ -153,3 +153,52 @@ int	check_walls(t_game *g)
 	}
 	return (0);
 }
+int	is_valid_char(char c)
+{
+	if (c == '0')
+		return (1);
+	if (c == '1')
+		return (1);
+	if (c == 'P')
+		return (1);
+	if (c == 'E')
+		return (1);
+	if (c == 'C')
+		return (1);
+	return (0);
+}
+int	check_elements(t_game *g)
+{
+	int	i;
+	int	j;
+
+	i = 0;
+	while (i < g->height)
+	{
+		j = 0;
+		while (j < g->width)
+		{
+			if (is_valid_char(g->map[i][j] == 0))
+				return (1);
+			if (g->map[i][j] == 'P')
+			{
+				g->nb_p += 1;
+				g->player_x = j;
+				g->player_y = i;
+			}
+			if (g->map[i][j] == 'E')
+				g->nb_e += 1;
+			if (g->map[i][j] == 'C')
+				g->nb_c += 1;
+			j++;
+		}
+		i++;
+	}
+	if (g->nb_p != 1)
+		return (1);
+	if (g->nb_e != 1)
+		return (1);
+	if (g->nb_c < 1)
+		return (1);
+	return (0);
+}

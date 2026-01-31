@@ -7,6 +7,11 @@ int	main(int argc, char **argv)
 	g.map = NULL;
 	g.width = 0;
 	g.height = 0;
+	g.player_x = 0;
+	g.player_y = 0;
+	g.nb_c = 0;
+	g.nb_e = 0;
+	g.nb_p = 0;
 
 	if (argc != 2)
 	{
@@ -23,6 +28,12 @@ int	main(int argc, char **argv)
 	if (check_walls(&g) != 0)
 	{
 		ft_printf("Error\nMap is not closed by walls\n");
+		free_map(&g);
+		return (1);
+	}
+	if (check_elements(&g) != 0)
+	{
+		ft_printf("Error\nInvalid elements (need 1P, 1E, >=1C only 01PEC)\n");
 		free_map(&g);
 		return (1);
 	}

@@ -14,6 +14,13 @@ typedef struct s_game
 	char	**map;
 	int		width;
 	int		height;
+
+	int		player_x;
+	int		player_y;
+
+	int		nb_p;
+	int		nb_e;
+	int		nb_c;
 }	t_game;
 
 void	remove_newline(char *s);
@@ -24,6 +31,7 @@ void	print_map(t_game *g);
 void	free_map(t_game *g);
 int check_rectangle(t_game *g);
 int check_walls(t_game *g);
+int check_elements(t_game *g);
 
 
 
