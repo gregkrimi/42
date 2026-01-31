@@ -1,4 +1,4 @@
-NAME 	=	get_next_line
+NAME 	=	main
 SRCS	=	get_next_line.c main.c
 CFLAGS	=	-Wall -Wextra -Werror 
 CC		=	cc
@@ -28,7 +28,7 @@ re:			fclean all
 
 gdb:		CFLAGS += -g3
 gdb:		re
-			gdb ./$(NAME)
+#			gdb ./$(NAME)
 
 .PHONY: 	all run clean fclean re gdb
 

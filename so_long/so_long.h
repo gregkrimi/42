@@ -1,0 +1,32 @@
+#ifndef SO_LONG_H
+#	define SO_LONG_H
+
+#include <unistd.h>
+#include <fcntl.h>
+#include <stdlib.h>
+
+#include "ft_printf/ft_printf.h"
+#include "getnextline/get_next_line.h"
+
+
+typedef struct s_game
+{
+	char	**map;
+	int		width;
+	int		height;
+}	t_game;
+
+void	remove_newline(char *s);
+void	print_map_file(char *path);
+int	load_map(t_game *g, char *path);
+char	**push_line(char **map, char *line, int count);
+void	print_map(t_game *g);
+void	free_map(t_game *g);
+int check_rectangle(t_game *g);
+int check_walls(t_game *g);
+
+
+
+
+
+#endif

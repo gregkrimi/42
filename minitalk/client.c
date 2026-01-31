@@ -42,6 +42,7 @@ int	main(int argc, char **argv)
 {
 	pid_t	server;
 	char	*message;
+	int		tries;
 
 	if (argc != 3)
 	{
@@ -54,7 +55,15 @@ int	main(int argc, char **argv)
 	ft_signal(SIGUSR2, end_handler, false);
 	kill(server, SIGUSR1);
 	while (g_server == busy)
+	{
 		usleep(400);
+		tries++;
+		if (tries == 2500) /* ~1s (2500 * 400us) */
+		{
+			kill(server, SIGUSR1);
+			tries = 0;
+		}
+	}
 	while (*message)
 		send_char(*message++, server);
 	send_char('\0', server);
