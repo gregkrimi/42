@@ -1,3 +1,35 @@
+
+# -lX11
+# lib X11 (Linux seulement)
+#C’est la vraie librairie système graphique Linux.
+#MLX Linux est juste un wrapper autour de X11.
+#Elle gère :
+#fenêtres
+#clavier
+#souris
+#écran
+#MLX appelle X11 en interne. 
+
+
+
+#-lXext
+#extensions de X11
+#Fonctions supplémentaires pour :
+#images
+#optimisations graphiques
+#trucs bas niveau
+#MLX en a besoin.
+
+
+
+#-lm
+#lib math
+#Fonctions mathématiques :
+
+
+#-lmlx
+#la MiniLibX
+#C’est LA lib 42.cd ..
 NAME		=		so_long
 CC			= 		cc
 CFLAGS		=		-Wall -Wextra -Werror -g3
@@ -5,25 +37,35 @@ SRCS		=		main.c map.c getnextline/get_next_line.c getnextline/get_next_line_util
 OBJS		=		$(SRCS:.c=.o)
 LIBFT_DIR	=		ft_printf
 LIBFT		=		$(LIBFT_DIR)/libftprintf.a
+MLX_DIR		=		minilibx-linux
+MLX_LIB		=		$(MLX_DIR)/libmlx.a
+MLX_INC		=		-I$(MLX_DIR)
+MLX_LNK		=		-L$(MLX_DIR) -lmlx -lXext -lX11 -lm
 
 all:			$(NAME)
 
-$(NAME):		$(OBJS) $(LIBFT)
-				$(CC) $(CFLAGS) $(OBJS) $(LIBFT) -o $(NAME)
+$(NAME):		$(OBJS) $(LIBFT) $(MLX_LIB)
+				$(CC) $(CFLAGS) $(OBJS) $(LIBFT) $(MLX_LIB) $(MLX_LNK) -o $(NAME)
 
 $(LIBFT):		
 				$(MAKE)	-C $(LIBFT_DIR)
 
+$(MLX_LIB):
+				$(MAKE) -C $(MLX_DIR)
+
 %.o:			%.c
-				$(CC) $(CFLAGS) -I$(LIBFT_DIR) -c $< -o $@ 
+				$(CC) $(CFLAGS) -I$(LIBFT_DIR) $(MLX_INC) -c $< -o $@ 
 
 clean:
 				rm -f $(OBJS)
 				$(MAKE) -C $(LIBFT_DIR) clean
+				$(MAKE) -f Makefile.mk -C $(MLX_DIR) clean
 
 fclean:			clean
 				rm -f $(NAME)
 				$(MAKE) -C $(LIBFT_DIR) fclean
+				$(MAKE) -f Makefile.mk -C $(MLX_DIR) clean
+				
 
 re:				fclean all
 

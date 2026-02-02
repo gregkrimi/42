@@ -7,6 +7,7 @@
 
 #include "ft_printf/ft_printf.h"
 #include "getnextline/get_next_line.h"
+#include "minilibx-linux/mlx.h"
 
 
 typedef struct s_game
@@ -21,6 +22,9 @@ typedef struct s_game
 	int		nb_p;
 	int		nb_e;
 	int		nb_c;
+
+	void	*mlx;
+	void	*win;
 }	t_game;
 
 void	remove_newline(char *s);
@@ -37,4 +41,8 @@ void	flood(char **cpy, int w, int h, int x, int y);
 char	**copy_map(t_game *g);
 void	free_copy(char **cpy, int h);
 void	print_map_copy(char **map, int h);
+
+int	start_mlx(t_game *g);
+int	handle_key(int keycode, t_game *g);
+int	close_game(t_game *g);
 #endif

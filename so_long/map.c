@@ -310,3 +310,44 @@ void	print_map_copy(char **map, int h)
 	}
 	ft_printf("\n\n");
 }
+// exit kill the program // return kill only the function or the program in the return is in the main
+int	close_game(t_game *g)
+{
+	if (g->win != NULL)
+		mlx_destroy_window(g->mlx, g->win);
+	#ifdef __linux__
+		if(g->mlx != NULL)
+			mlx_destroy_display(g->mlx);
+	#endif
+	if (g->mlx != NULL)
+		free(g->mlx);
+	free_map(g);
+	exit(0);
+}
+int	handle_key(int keycode, t_game *g)
+{
+#ifdef __linux__
+	if (keycode == 65307)
+		close_game(g);
+#else
+	if (keycode == 53)
+		close_game(g);
+#endif
+	return (0);
+}
+
+// 17 = fermeture de fenetre , croix rouge
+// 2 =  key pressed      1L << 0 =  du clavier     donc au final key pressed du clavier
+int	start_mlx(t_game *g)
+{
+	g->mlx = mlx_init();
+	if (g->mlx == NULL)
+		return (1);
+	g->win = mlx_new_window(g->mlx, 640, 480, "so_long");
+	if (g->win == NULL)
+		return (1);
+	mlx_hook(g->win, 17, 0, close_game, g);
+	mlx_hook(g->win, 2, 1L << 0, handle_key, g);
+	mlx_loop(g->mlx);
+	return (0);
+}
