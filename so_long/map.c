@@ -178,7 +178,7 @@ int	check_elements(t_game *g)
 		j = 0;
 		while (j < g->width)
 		{
-			if (is_valid_char(g->map[i][j] == 0))
+			if (is_valid_char(g->map[i][j]) == 0)
 				return (1);
 			if (g->map[i][j] == 'P')
 			{
@@ -201,4 +201,112 @@ int	check_elements(t_game *g)
 	if (g->nb_c < 1)
 		return (1);
 	return (0);
+}
+
+void	free_copy(char **cpy, int h)
+{
+	int	i;
+
+	if (cpy == NULL)
+		return ;
+	i = 0;
+	while (i < h)
+	{
+		free(cpy[i]);
+		i++;
+	}
+	free(cpy);
+}
+
+char	**copy_map(t_game *g)
+{
+	char	**cpy;
+	int		i;
+
+	cpy = (char **)malloc(sizeof(char *) * g->height);
+	if (cpy == NULL)
+		return (NULL);
+	i = 0;
+	while (i < g->height)
+	{
+		cpy[i] = ft_strdup(g->map[i]);
+		if (cpy[i] == NULL)
+		{
+			free_copy(cpy, i);
+			return(NULL);
+		}
+		i++;
+	}
+	return (cpy);
+}
+
+int walkable(char c)
+{
+    if (c == '0' || c == 'C' || c == 'E' || c == 'P')
+        return (1);
+    return (0);
+}
+
+void flood(char **cpy, int w, int h, int x, int y)
+{
+    if (x < 0 || y < 0 || x >= w || y >= h)
+        return;
+
+    if (cpy[y][x] == 'V')
+        return;
+    if (walkable(cpy[y][x]) == 0)
+        return;
+    cpy[y][x] = 'V';
+    flood(cpy, w, h, x + 1, y);
+    flood(cpy, w, h, x - 1, y);
+    flood(cpy, w, h, x, y + 1);
+    flood(cpy, w, h, x, y - 1);
+}
+
+
+int	check_path(t_game *g)
+{
+	char	**cpy;
+	int		i;
+	int		j;
+
+	cpy = copy_map(g);
+	if (!cpy)
+		return(1);
+	flood(cpy, g->width, g->height, g->player_x, g->player_y);
+	print_map_copy(cpy, g->height); // a delete affichage
+	i = 0;
+	while (i < g->height)
+	{
+		j = 0;
+		while (j < g->width)
+		{
+			if (g->map[i][j] == 'C' && cpy[i][j] != 'V')
+			{
+				free_copy(cpy, g->height);
+				return (1);
+			}
+			if (g->map[i][j] == 'E' && cpy[i][j] != 'V')
+			{
+				free_copy(cpy, g->height);
+				return (1);
+			}
+			j++;
+		}
+		i++;
+	}
+	free_copy(cpy, g->height);
+	return (0);
+}
+void	print_map_copy(char **map, int h)
+{
+	int	i;
+
+	i = 0;
+	while (i < h)
+	{
+		ft_printf("%s\n", map[i]);
+		i++;
+	}
+	ft_printf("\n\n");
 }

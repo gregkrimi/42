@@ -37,7 +37,13 @@ int	main(int argc, char **argv)
 		free_map(&g);
 		return (1);
 	}
-	print_map(&g);
+	if (check_path(&g) != 0)
+	{
+		ft_printf("Error\nNo valid path (C/E unreachable)\n");
+		free_map(&g);
+		return (1);
+	}
+	print_map(&g); // a delete affichage
 	free_map(&g);
 	return (0);
 }

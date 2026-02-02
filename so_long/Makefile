@@ -1,6 +1,6 @@
 NAME		=		so_long
 CC			= 		cc
-CFLAGS		=		-Wall -Wextra -Werror
+CFLAGS		=		-Wall -Wextra -Werror -g3
 SRCS		=		main.c map.c getnextline/get_next_line.c getnextline/get_next_line_utils.c
 OBJS		=		$(SRCS:.c=.o)
 LIBFT_DIR	=		ft_printf

@@ -32,9 +32,9 @@ void	free_map(t_game *g);
 int check_rectangle(t_game *g);
 int check_walls(t_game *g);
 int check_elements(t_game *g);
-
-
-
-
-
+int	check_path(t_game *g);
+void	flood(char **cpy, int w, int h, int x, int y);
+char	**copy_map(t_game *g);
+void	free_copy(char **cpy, int h);
+void	print_map_copy(char **map, int h);
 #endif
