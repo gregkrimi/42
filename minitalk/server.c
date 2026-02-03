@@ -1,3 +1,15 @@
+/* ************************************************************************** */
+/*                                                                            */
+/*                                                        :::      ::::::::   */
+/*   server.c                                           :+:      :+:    :+:   */
+/*                                                    +:+ +:+         +:+     */
+/*   By: gpelmard <gpelmard@student.42.fr>          +#+  +:+       +#+        */
+/*                                                +#+#+#+#+#+   +#+           */
+/*   Created: 2026/02/03 13:24:32 by gpelmard          #+#    #+#             */
+/*   Updated: 2026/02/03 13:25:18 by gpelmard         ###   ########.fr       */
+/*                                                                            */
+/* ************************************************************************** */
+
 #include "minitalk.h"
 
 static t_state	g_is;
@@ -17,7 +29,7 @@ static int	ft_accept_or_enqueue(siginfo_t *info)
 	if (g_is.server_state == busy && pid != g_is.client)
 	{
 		if (ft_find_pid(g_is.queue, g_is.size, pid) == false)
-			ft_add_new_client_to_queue(g_is.queue, &g_is.size, qsize, pid);
+			ft_add_new_client_to_queue(g_is.queue, &g_is.size, QSIZE, pid);
 		return (1);
 	}
 	return (0);

@@ -1,3 +1,15 @@
+/* ************************************************************************** */
+/*                                                                            */
+/*                                                        :::      ::::::::   */
+/*   client.c                                           :+:      :+:    :+:   */
+/*                                                    +:+ +:+         +:+     */
+/*   By: gpelmard <gpelmard@student.42.fr>          +#+  +:+       +#+        */
+/*                                                +#+#+#+#+#+   +#+           */
+/*   Created: 2026/02/03 13:25:23 by gpelmard          #+#    #+#             */
+/*   Updated: 2026/02/03 13:36:45 by gpelmard         ###   ########.fr       */
+/*                                                                            */
+/* ************************************************************************** */
+
 #include "minitalk.h"
 
 volatile sig_atomic_t	g_server = busy;
@@ -42,7 +54,6 @@ int	main(int argc, char **argv)
 {
 	pid_t	server;
 	char	*message;
-	int		tries;
 
 	if (argc != 3)
 	{
@@ -57,12 +68,6 @@ int	main(int argc, char **argv)
 	while (g_server == busy)
 	{
 		usleep(400);
-		tries++;
-		if (tries == 2500) /* ~1s (2500 * 400us) */
-		{
-			kill(server, SIGUSR1);
-			tries = 0;
-		}
 	}
 	while (*message)
 		send_char(*message++, server);
