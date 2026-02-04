@@ -14,6 +14,13 @@ int	main(int argc, char **argv)
 	g.nb_p = 0;
 	g.mlx = NULL;
 	g.win = NULL;
+	g.moves = 0;
+	g.img_wall = NULL;
+	g.img_floor = NULL;
+	g.img_player = NULL;
+	g.img_collect = NULL;
+	g.img_exit = NULL;
+
 
 	if (argc != 2)
 	{
@@ -39,6 +46,7 @@ int	main(int argc, char **argv)
 		free_map(&g);
 		return (1);
 	}
+	g.map[g.player_y][g.player_x] = '0'; // on retire le p de la map apres check de la map
 	if (check_path(&g) != 0)
 	{
 		ft_printf("Error\nNo valid path (C/E unreachable)\n");

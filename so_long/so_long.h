@@ -25,6 +25,16 @@ typedef struct s_game
 
 	void	*mlx;
 	void	*win;
+
+	int		moves;
+
+	void	*img_wall;
+	void	*img_floor;
+	void	*img_player;
+	void	*img_collect;
+	void	*img_exit;
+	int		img_w;
+	int		img_h;
 }	t_game;
 
 void	render_map(t_game *g);
@@ -46,4 +56,6 @@ void	print_map_copy(char **map, int h);
 int	start_mlx(t_game *g);
 int	handle_key(int keycode, t_game *g);
 int	close_game(t_game *g);
+void	load_img(t_game *g);
+void	put_img(t_game *g, void *img, int x, int y);
 #endif

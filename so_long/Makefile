@@ -33,7 +33,7 @@
 NAME		=		so_long
 CC			= 		cc
 CFLAGS		=		-Wall -Wextra -Werror -g3
-SRCS		=		main.c map.c getnextline/get_next_line.c getnextline/get_next_line_utils.c
+SRCS		=		main.c map.c getnextline/get_next_line.c getnextline/get_next_line_utils.c render_blocks.c movement_player.c
 OBJS		=		$(SRCS:.c=.o)
 LIBFT_DIR	=		ft_printf
 LIBFT		=		$(LIBFT_DIR)/libftprintf.a
@@ -53,7 +53,7 @@ $(LIBFT):
 $(MLX_LIB):
 				$(MAKE) -C $(MLX_DIR)
 
-%.o:			%.c
+%.o:			%.c so_long.h
 				$(CC) $(CFLAGS) -I$(LIBFT_DIR) $(MLX_INC) -c $< -o $@ 
 
 clean:

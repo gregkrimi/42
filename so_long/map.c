@@ -313,6 +313,11 @@ void	print_map_copy(char **map, int h)
 // exit kill the program // return kill only the function or the program in the return is in the main
 int	close_game(t_game *g)
 {
+	if (g->img_wall) mlx_destroy_image(g->mlx, g->img_wall);
+	if (g->img_floor) mlx_destroy_image(g->mlx, g->img_floor);
+	if (g->img_player) mlx_destroy_image(g->mlx, g->img_player);
+	if (g->img_collect) mlx_destroy_image(g->mlx, g->img_collect);
+	if (g->img_exit) mlx_destroy_image(g->mlx, g->img_exit);
 	if (g->win != NULL)
 		mlx_destroy_window(g->mlx, g->win);
 	#ifdef __linux__
@@ -324,17 +329,7 @@ int	close_game(t_game *g)
 	free_map(g);
 	exit(0);
 }
-int	handle_key(int keycode, t_game *g)
-{
-#ifdef __linux__
-	if (keycode == 65307)
-		close_game(g);
-#else
-	if (keycode == 53)
-		close_game(g);
-#endif
-	return (0);
-}
+
 
 // 17 = fermeture de fenetre , croix rouge
 // 2 =  key pressed      1L << 0 =  du clavier     donc au final key pressed du clavier
@@ -343,11 +338,30 @@ int	start_mlx(t_game *g)
 	g->mlx = mlx_init();
 	if (g->mlx == NULL)
 		return (1);
-	g->win = mlx_new_window(g->mlx, 640, 480, "so_long");
+	g->win = mlx_new_window(g->mlx, g->width * TILE, g->height * TILE, "so_long");
 	if (g->win == NULL)
 		return (1);
+	load_img(g);
+	render_map(g);
 	mlx_hook(g->win, 17, 0, close_game, g);
 	mlx_hook(g->win, 2, 1L << 0, handle_key, g);
 	mlx_loop(g->mlx);
 	return (0);
+}
+void	load_img(t_game *g)
+{
+	g->img_w = 0;
+	g->img_h = 0;
+
+	g->img_wall = mlx_xpm_file_to_image(g->mlx, "assets/wall.xpm", &g->img_w, &g->img_h);
+	g->img_floor = mlx_xpm_file_to_image(g->mlx, "assets/floor.xpm", &g->img_w, &g->img_h);
+	g->img_player = mlx_xpm_file_to_image(g->mlx, "assets/player.xpm", &g->img_w, &g->img_h);
+	g->img_collect = mlx_xpm_file_to_image(g->mlx, "assets/collect.xpm", &g->img_w, &g->img_h);
+	g->img_exit = mlx_xpm_file_to_image(g->mlx, "assets/exit.xpm", &g->img_w, &g->img_h);
+
+	if (!g->img_wall || !g->img_floor || !g->img_player || !g->img_collect || !g->img_exit)
+	{
+    	ft_printf("Error\nXPM load failed\n");
+    	close_game(g);
+	}
 }

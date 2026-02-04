@@ -37,7 +37,28 @@ void	render_map(t_game *g)
 {
 	int	i;
 	int	j;
-	int	color;
 
-	
+	i = 0;
+	while (i < g->height)
+	{
+		j = 0;
+		while (j < g->width)
+		{
+			put_img(g, g->img_floor, j, i);
+			if (g->map[i][j] == '1')
+				put_img(g, g->img_wall, j, i);
+			else if (g->map[i][j] == 'C')
+				put_img(g, g->img_collect, j, i);
+			else if (g->map[i][j] == 'E')
+				put_img(g, g->img_exit, j, i);
+			j++;
+		}
+		i++;
+	}
+	put_img(g, g->img_player, g->player_x, g->player_y);
 }
+void	put_img(t_game *g, void *img, int x, int y)
+{
+	mlx_put_image_to_window(g->mlx, g->win, img, x * TILE, y * TILE);
+}
+
