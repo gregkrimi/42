@@ -9,7 +9,7 @@
 #include "getnextline/get_next_line.h"
 #include "minilibx-linux/mlx.h"
 
-
+#	define TILE 32
 typedef struct s_game
 {
 	char	**map;
@@ -27,6 +27,7 @@ typedef struct s_game
 	void	*win;
 }	t_game;
 
+void	render_map(t_game *g);
 void	remove_newline(char *s);
 void	print_map_file(char *path);
 int	load_map(t_game *g, char *path);
