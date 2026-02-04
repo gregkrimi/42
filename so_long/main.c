@@ -40,26 +40,28 @@ int	main(int argc, char **argv)
 		free_map(&g);
 		return (1);
 	}
-	if (check_elements(&g) != 0)
+	if (scan_map(&g) != 0)
 	{
 		ft_printf("Error\nInvalid elements (need 1P, 1E, >=1C only 01PEC)\n");
 		free_map(&g);
 		return (1);
 	}
-	g.map[g.player_y][g.player_x] = '0'; // on retire le p de la map apres check de la map
+	if (check_counts(&g) != 0)
+		return(free_map(&g), 1);
 	if (check_path(&g) != 0)
 	{
 		ft_printf("Error\nNo valid path (C/E unreachable)\n");
 		free_map(&g);
 		return (1);
 	}
+	g.map[g.player_y][g.player_x] = '0'; // on retire le p de la map apres check de la map
 	if (start_mlx(&g) != 0)
 	{
 		ft_printf("Error\nMLX init failed\n");
 		free_map(&g);
 		return(1);
 	}
-	print_map(&g); // a delete affichage
+	//print_map(&g); // a delete affichage
 	free_map(&g);
 	return (0);
 }

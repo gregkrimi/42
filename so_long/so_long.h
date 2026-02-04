@@ -58,4 +58,8 @@ int	handle_key(int keycode, t_game *g);
 int	close_game(t_game *g);
 void	load_img(t_game *g);
 void	put_img(t_game *g, void *img, int x, int y);
+int	check_counts(t_game *g);
+int	scan_map(t_game *g);
+int	update_counts(t_game *g, int i, int j);
+int	check_targets_reachable(t_game *g, char **cpy);
 #endif

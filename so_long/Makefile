@@ -33,7 +33,8 @@
 NAME		=		so_long
 CC			= 		cc
 CFLAGS		=		-Wall -Wextra -Werror -g3
-SRCS		=		main.c map.c getnextline/get_next_line.c getnextline/get_next_line_utils.c render_blocks.c movement_player.c
+SRCS		=		main.c map.c getnextline/get_next_line.c getnextline/get_next_line_utils.c render_blocks.c \
+					movement_player.c map2.c map3.c map4.c map5.c
 OBJS		=		$(SRCS:.c=.o)
 LIBFT_DIR	=		ft_printf
 LIBFT		=		$(LIBFT_DIR)/libftprintf.a

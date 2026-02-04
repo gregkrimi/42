@@ -1,0 +1,91 @@
+#include "so_long.h"
+
+void	print_map_file(char *path)
+{
+	int		fd;
+	char	*line;
+
+	fd = open(path, O_RDONLY);
+	if (fd < 0)
+	{
+		ft_putstr_fd("Error\nCannot open file\n", 2);
+		return ;
+	}
+	line = get_next_line(fd);
+	while(line != NULL)
+	{
+		write(1, line, ft_strlen(line));
+		free(line);
+		line = get_next_line(fd);
+	}
+	close(fd);
+}
+void	remove_newline(char *s)
+{
+	int	i;
+
+	i = 0;
+	while (s[i])
+	{
+		if (s[i] == '\n')
+		{
+			s[i] = '\0';
+			return ;
+		}
+		i++;
+	}
+}
+char	**push_line(char **map, char *line, int count)
+{
+	char	**new_map;
+	int		i;
+
+	new_map = malloc(sizeof(char *) * (count + 2));
+	if (!new_map)
+		return (NULL);
+	i = 0;
+	while (i < count)
+	{
+		new_map[i] = map[i];
+		i++;
+	}
+	new_map[count] = line;
+	new_map[count + 1] = NULL;
+	free (map);
+	return (new_map);
+}
+int	load_map(t_game *g, char *path)
+{
+	int		fd;
+	char	*line;
+
+	fd = open(path, O_RDONLY);
+	if (fd < 0)
+		return  (1);
+	line = get_next_line(fd);
+	while (line)
+	{
+		remove_newline(line);
+		g->map = push_line(g->map, line, g->height);
+		if (!g->map)
+			return (1);
+		g->height++;
+		line = get_next_line(fd);
+	}
+	close(fd);
+	if (g->height > 0)
+		g->width = ft_strlen(g->map[0]);
+	return (0);
+}
+void	print_map(t_game *g)
+{
+	int	i;
+	
+	i = 0;
+	while (i < g->height)
+	{
+		ft_printf("%s\n", g->map[i]);
+		i++;
+	}
+	ft_printf("width=%d height=%d\n", g->width, g->height);
+}
