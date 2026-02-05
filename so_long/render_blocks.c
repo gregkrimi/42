@@ -1,5 +1,16 @@
 #include "so_long.h"
 
+/*
+** get_color
+** ----------
+** Associe un caractère de la map à une couleur (format hexadécimal MLX).
+** '1' = mur (rouge)
+** '0' = sol (noir)
+** 'P' = joueur (bleu)
+** 'C' = collectible (jaune)
+** 'E' = sortie (vert)
+** Retourne blanc si caractère inconnu (sécurité / debug)
+*/
 int	get_color(char c)
 {
 	if (c == '1')
@@ -15,6 +26,16 @@ int	get_color(char c)
     return (0x00FFFFFF);     /* blanc si bug */
 }
 
+/*
+** draw_tile
+** ----------
+** Dessine un carré (tuile) de taille TILE × TILE pixels
+** à la position (tx, ty) de la grille.
+** Chaque pixel est coloré avec la couleur passée en paramètre.
+**
+** tx, ty = coordonnées en tuiles (pas en pixels)
+** color  = couleur hexadécimale MLX
+*/
 void	draw_tile(t_game *g, int tx, int ty, int color)
 {
 	int x;
@@ -33,6 +54,19 @@ void	draw_tile(t_game *g, int tx, int ty, int color)
 	}
 }
 
+/*
+** render_map
+** ----------
+** Parcourt toute la map 2D et affiche les images correspondantes :
+** - sol pour chaque case
+** - mur si '1'
+** - collectible si 'C'
+** - sortie si 'E'
+**
+** Ensuite, affiche le joueur par-dessus à sa position actuelle.
+**
+** Cette fonction est appelée pour "rafraîchir" l'écran complet.
+*/
 void	render_map(t_game *g)
 {
 	int	i;
@@ -57,8 +91,17 @@ void	render_map(t_game *g)
 	}
 	put_img(g, g->img_player, g->player_x, g->player_y);
 }
+
+/*
+** put_img
+** ----------
+** Affiche une image MLX dans la fenêtre.
+** Convertit les coordonnées de tuiles (x, y)
+** en coordonnées pixels (x * TILE, y * TILE).
+**
+** C'est un petit helper pour éviter de répéter mlx_put_image_to_window partout.
+*/
 void	put_img(t_game *g, void *img, int x, int y)
 {
 	mlx_put_image_to_window(g->mlx, g->win, img, x * TILE, y * TILE);
 }
-

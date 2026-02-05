@@ -1,5 +1,22 @@
 #include "so_long.h"
 
+/*
+** try_move
+** ----------
+** Tente de déplacer le joueur selon un offset (dx, dy).
+**
+** Étapes :
+** 1. Calcule la nouvelle position (nx, ny)
+** 2. Si mur ('1') → on annule le déplacement
+** 3. Si collectible ('C') → on le ramasse (nb_c--)
+** 4. Met à jour la position du joueur
+** 5. Incrémente le compteur de moves
+** 6. Redessine la map
+** 7. Si on est sur la sortie ('E') ET tous les collectibles sont pris → victoire
+**
+** dx, dy = direction du mouvement :
+** (-1,0) gauche | (1,0) droite | (0,-1) haut | (0,1) bas
+*/
 void	try_move(t_game *g, int dx, int dy)
 {
 	int	nx;
@@ -25,6 +42,21 @@ void	try_move(t_game *g, int dx, int dy)
 		close_game(g);
 	}
 }
+
+/*
+** handle_key
+** ----------
+** Gère les entrées clavier.
+** Associe chaque touche à une direction ou à la fermeture du jeu.
+**
+** ESC → quitte le jeu
+** W/Z → haut
+** S   → bas
+** A/Q → gauche
+** D   → droite
+**
+** Appelle try_move() avec le bon déplacement.
+*/
 int	handle_key(int keycode, t_game *g)
 {
 	if (keycode == 65307)
