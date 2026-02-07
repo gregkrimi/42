@@ -12,7 +12,21 @@
 
 #include "minitalk.h"
 
+/*
+** Client-side state used for synchronization with the server.
+** The client waits for ACK signals to send the next bit.
+** volatile : don t optimise , value can change chech every time
+** sig_atomic_t :  always finish to write even if there is a interruption
+*/
+
 volatile sig_atomic_t	g_server = busy;
+
+/*
+** end_handler()
+** -------------
+** Called when the server confirms end of message (SIGUSR2).
+** Prints a confirmation and unlocks the client state.
+*/
 
 void	end_handler(int signo)
 {
@@ -21,11 +35,28 @@ void	end_handler(int signo)
 	g_server = ready;
 }
 
+/*
+** ack_handler()
+** -------------
+** Called when the server acknowledges reception of one bit (SIGUSR1).
+** Unlocks the client so it can send the next bit.
+*/
+
 void	ack_handler(int signo)
 {
 	(void)signo;
 	g_server = ready;
 }
+
+/*
+** send_char()
+** -----------
+** Sends one character to the server bit by bit (MSB -> LSB).
+** Protocol:
+** - SIGUSR1 represents bit 0
+** - SIGUSR2 represents bit 1
+** After each bit, the client waits for server ACK (SIGUSR1).
+*/
 
 void	send_char(unsigned char c, pid_t server)
 {
@@ -49,6 +80,15 @@ void	send_char(unsigned char c, pid_t server)
 			usleep(42);
 	}
 }
+/*
+** main()
+** ------
+** Usage: ./client <SERVER_PID> <MESSAGE>
+** - installs handlers for ACK and end confirmation
+** - sends an initial signal to request/handshake with the server
+** - sends each character using send_char()
+** - sends '\0' to mark end of message
+*/
 
 int	main(int argc, char **argv)
 {

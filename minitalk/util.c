@@ -11,6 +11,14 @@
 /* ************************************************************************** */
 
 #include "minitalk.h"
+/*
+** ft_add_new_client_to_queue()
+** ----------------------------
+** Add a new client PID to the waiting queue if:
+** - queue is not full
+** - PID is not already present
+** Updates *size when a new client is added.
+*/
 
 void	ft_add_new_client_to_queue(pid_t *q, int *size, int cap, pid_t n_c)
 {
@@ -32,6 +40,14 @@ void	ft_add_new_client_to_queue(pid_t *q, int *size, int cap, pid_t n_c)
 	return ;
 }
 
+/*
+** ft_find_pid()
+** -------------
+** Search for a PID in the queue.
+** return: true  if found
+**         false if not found (or invalid input)
+*/
+
 bool	ft_find_pid(pid_t *queue, int size, pid_t new_client)
 {
 	int	i;
@@ -48,6 +64,13 @@ bool	ft_find_pid(pid_t *queue, int size, pid_t new_client)
 	return (false);
 }
 
+/*
+** ft_pop()
+** --------
+** Pop the first PID from the queue (FIFO) and shift remaining elements left.
+** Updates *size accordingly.
+** return: popped PID, or 0 on error/empty queue.
+*/
 pid_t	ft_pop(pid_t *queue, int *size)
 {
 	int		i;
@@ -73,7 +96,15 @@ pid_t	ft_pop(pid_t *queue, int *size)
 		}
 	}
 }
-
+/*
+** ft_signal()
+** -----------
+** Wrapper around sigaction():
+** - installs handler for a signal
+** - optional SA_SIGINFO (siginfo_t) support
+** - masks SIGUSR1 and SIGUSR2 during handler execution
+** Exits program on sigaction failure.
+*/
 void	ft_signal(int signo, void *handler, bool use_signinfo)
 {
 	struct sigaction	sa;
