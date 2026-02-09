@@ -4,12 +4,12 @@
 ** Chooses ra or rra depending on whether the minimum node is above the median.
 ** Updates node positions after each rotation.
 */
-
 void	ft_put_min_nbr_on_top(t_stack **a)
 {
 	t_stack	*min_node;
 	if (!a || !*a)
 		return;
+	ft_set_current_pos(*a);
 	min_node = ft_find_min_node(*a);
 	while (min_node->pos != 0)
 	{

@@ -83,12 +83,18 @@ void ft_sort_three(t_stack **head)
         ft_sa(head);
 }
 
+/*
+** Reverse rotates stack A and prints the "rra" operation.
+*/
 void ft_rra(t_stack **a)
 {
 	ft_reverse_rotate(a);
 	write(1, "rra\n", 4);
 }
 
+/*
+** Reverse rotates stack B and prints the "rrb" operation.
+*/
 void ft_rrb(t_stack **b)
 {
 	ft_reverse_rotate(b);

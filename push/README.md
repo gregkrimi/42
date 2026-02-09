@@ -71,8 +71,8 @@ make re
 
 Output example:
 
+ra
 sa
-rra
 ```
 
 
@@ -162,15 +162,19 @@ OK
 
     Algorithm:
 
-        Push elements from A to B until only 3 remain
+        Push 2 number to STACK_B
 
-        Sort the remaining 3 elements in A
+		Find the cheapest number
 
         Compute targets and costs
 
         Move the cheapest node each time
 
+        Sort the remaining 3 elements in A
+
         Push everything back to A in sorted order
+
+
 
     Optimizations:
 
@@ -179,6 +183,55 @@ OK
         Median-based rotation direction
 
         Cost minimization using absolute movement costs
+
+
+## Target choice example
+
+1) When pushing from A to B (ft_set_target_b)
+A = [23, 8, 42]
+B = [30, 17, 5] (top → bottom)
+
+
+For each value in A, the target in B is:
+
+the largest number smaller than the value
+
+Examples:
+
+23 → candidates < 23 in B: 17, 5 → target = 17
+
+8 → candidates < 8: 5 → target = 5
+
+42 → candidates < 42: 30, 17, 5 → target = 30
+
+Edge case
+
+If no smaller value exists:
+
+value = 2 → none < 2 in B
+target = max(B) = 30
+
+2) When pushing from B to A (ft_set_target_a)
+A = [10, 20, 35]
+B = [27, 3]
+
+
+For each value in B, the target in A is:
+
+the smallest number greater than the value
+
+Examples:
+
+27 → candidates > 27 in A: 35 → target = 35
+
+3 → candidates > 3: 10, 20, 35 → target = 10
+
+Edge case
+
+If no greater value exists:
+
+value = 40 → none > 40 in A
+target = min(A) = 10
 
 ## Resources
 https://medium.com/@ayogun/push-swap-c1f5d2d41e97

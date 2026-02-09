@@ -6,7 +6,7 @@ PRINTF_DIR	=	./ft_printf
 PRINTF		=	$(PRINTF_DIR)/libftprintf.a
 INCLUDES	=	-I. -I$(PRINTF_DIR) -I$(PRINTF_DIR)/libft
 CC			=	cc
-ARGS		=	"164  175  310  158  396  249  536  138  -28  522  -12  4 "
+ARGS		=	1324 -1458 1118 1653
 TESTEUR		= ./checker_linux
 
 all			:	$(NAME)

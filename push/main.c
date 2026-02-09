@@ -79,7 +79,10 @@ int main(int argc, char **argv)
 	i = ft_prepare_args(argc, argv, &count,  &malloc_tab);
 
   	if (i < 0)
-    	return -1;
+	{
+		ft_putstr_fd("Error\n", 2);
+    	return (-1);
+	}
 	if (ft_check_push_swap(malloc_tab, argc, i) == 0)
 	{
 		ft_push_swap(count, malloc_tab + i);

@@ -1,5 +1,8 @@
 #include "push_swap.h"
 
+/*
+** Reverse rotates both stacks and prints the "rrr" operation.
+*/
 void ft_rrr(t_stack **a, t_stack **b)
 {
 	ft_reverse_rotate(a);
@@ -59,12 +62,18 @@ void ft_rotate(t_stack **head)
 	first->next = NULL;
 }
 
+/*
+** Rotates stack A and prints the "ra" operation.
+*/
 void ft_ra(t_stack **a)
 {
 	ft_rotate(a);
 	write(1, "ra\n", 3);
 }
 
+/*
+** Rotates stack B and prints the "rb" operation.
+*/
 void ft_rb(t_stack **b)
 {
 	ft_rotate(b);
