@@ -6,7 +6,7 @@
 /*   By: gpelmard <gpelmard@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/01/06 14:00:38 by gpelmard          #+#    #+#             */
-/*   Updated: 2026/01/06 14:05:19 by gpelmard         ###   ########.fr       */
+/*   Updated: 2026/01/08 17:22:14 by gpelmard         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -80,6 +80,8 @@ int	ft_printf(const char *str, ...)
 	va_start(args, str);
 	count = 0;
 	i = 0;
+	if (!str)
+		return (-1);
 	while (str[i])
 	{
 		if (str[i] == '%' && str[i + 1] != '\0')

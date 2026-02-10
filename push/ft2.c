@@ -1,5 +1,16 @@
-#include "push_swap.h"
+/* ************************************************************************** */
+/*                                                                            */
+/*                                                        :::      ::::::::   */
+/*   ft2.c                                              :+:      :+:    :+:   */
+/*                                                    +:+ +:+         +:+     */
+/*   By: gpelmard <gpelmard@student.42.fr>          +#+  +:+       +#+        */
+/*                                                +#+#+#+#+#+   +#+           */
+/*   Created: 2026/02/10 15:41:02 by gpelmard          #+#    #+#             */
+/*   Updated: 2026/02/10 15:49:10 by gpelmard         ###   ########.fr       */
+/*                                                                            */
+/* ************************************************************************** */
 
+#include "push_swap.h"
 
 /*
 ** Applies combined rotations on stacks A and B when both costs move
@@ -23,6 +34,7 @@ void	ft_do_common_rotations(t_stack **a, t_stack **b, int *ca, int *cb)
 		(*cb)++;
 	}
 }
+
 /*
 ** Finishes remaining rotations needed for stack A only.
 ** - If *ca > 0: rotates A (ra) *ca times
@@ -44,6 +56,7 @@ void	ft_finish_rot_a(t_stack **a, int *ca)
 		}
 	}
 }
+
 /*
 ** Finishes remaining rotations needed for stack B only.
 ** - If *cb > 0: rotates B (rb) *cb times
@@ -65,6 +78,7 @@ void	ft_finish_rot_b(t_stack **b, int *cb)
 		}
 	}
 }
+
 /*
 ** Executes the optimal move to push one node from A to B.
 ** - First performs common rotations (rr/rrr) when possible
@@ -80,7 +94,8 @@ void	ft_execute_move(t_stack **a, t_stack **b, int cost_a, int cost_b)
 }
 
 /*
-** Computes the rotation costs for each node in stack A to be pushed into stack B.
+** Computes the rotation costs for each node in stack A
+				to be pushed into stack B.
 ** cost_a: number of rotations needed to bring the node to the top of A
 ** cost_b: number of rotations needed to bring its target node to the top of B
 **
@@ -88,26 +103,25 @@ void	ft_execute_move(t_stack **a, t_stack **b, int cost_a, int cost_b)
 ** Negative cost  -> reverse rotate (rra/rrb)
 ** Costs are computed using node position and median information.
 */
-void ft_set_cost(t_stack **stack_a, t_stack **stack_b)
+void	ft_set_cost(t_stack **stack_a, t_stack **stack_b)
 {
-    int len_a;
-    int len_b;
-	t_stack *a;
+	int		len_a;
+	int		len_b;
+	t_stack	*a;
 
 	a = *stack_a;
 	len_a = ft_len_list(stack_a);
 	len_b = ft_len_list(stack_b);
-    while (a)
-    {
-        if ((a)->above_median)
-            (a)->cost_a = (a)->pos;
-        else
-            (a)->cost_a = -(len_a - (a)->pos);
-        if ((a)->target_node->above_median)
-            (a)->cost_b = (a)->target_node->pos;
-        else
-            (a)->cost_b = -(len_b - (a)->target_node->pos);
-        a = (a)->next;
-    }
-
+	while (a)
+	{
+		if ((a)->above_median)
+			(a)->cost_a = (a)->pos;
+		else
+			(a)->cost_a = -(len_a - (a)->pos);
+		if ((a)->target_node->above_median)
+			(a)->cost_b = (a)->target_node->pos;
+		else
+			(a)->cost_b = -(len_b - (a)->target_node->pos);
+		a = (a)->next;
+	}
 }

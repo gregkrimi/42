@@ -31,7 +31,7 @@ $(PRINTF)	:
 				$(CC) $(CFLAGS) $(INCLUDES) -c $< -o $@
 
 clean		:
-				rm -f $(OBJS)
+				rm -f $(OBJS) push_swap.o
 				make -C $(PRINTF_DIR) clean
 
 fclean		:	clean

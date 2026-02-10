@@ -787,6 +787,22 @@ int main(void)
 
 		print_status("Test 10 (sum)", sum_pf, sum_ft);
 	}
+	/*==============================================================
+	** TEST 11: NULL
+	==============================================================*/
+	printf("=== Test 11: NULL ===\n");
+	{
+		
+
+		sum_pf += printf(0);
+		sum_pf += printf(NULL);
+
+		sum_ft += ft_printf(0);
+		sum_ft += ft_printf(NULL);
+
+		print_status("Test 11 (sum)", sum_pf, sum_ft);
+	}
+
 
 
 

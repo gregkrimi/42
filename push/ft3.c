@@ -1,4 +1,17 @@
+/* ************************************************************************** */
+/*                                                                            */
+/*                                                        :::      ::::::::   */
+/*   ft3.c                                              :+:      :+:    :+:   */
+/*                                                    +:+ +:+         +:+     */
+/*   By: gpelmard <gpelmard@student.42.fr>          +#+  +:+       +#+        */
+/*                                                +#+#+#+#+#+   +#+           */
+/*   Created: 2026/02/10 15:50:26 by gpelmard          #+#    #+#             */
+/*   Updated: 2026/02/10 15:51:41 by gpelmard         ###   ########.fr       */
+/*                                                                            */
+/* ************************************************************************** */
+
 #include "push_swap.h"
+
 /*
 ** Rotates stack A until the smallest value is on top (position 0).
 ** Chooses ra or rra depending on whether the minimum node is above the median.
@@ -7,8 +20,9 @@
 void	ft_put_min_nbr_on_top(t_stack **a)
 {
 	t_stack	*min_node;
+
 	if (!a || !*a)
-		return;
+		return ;
 	ft_set_current_pos(*a);
 	min_node = ft_find_min_node(*a);
 	while (min_node->pos != 0)
@@ -26,6 +40,7 @@ void	ft_put_min_nbr_on_top(t_stack **a)
 	}
 	ft_set_current_pos(*a);
 }
+
 /*
 ** Returns the node with the minimum value in the given stack.
 ** If the stack is empty, returns NULL.
@@ -50,6 +65,7 @@ t_stack	*ft_find_min_node(t_stack *stack)
 	}
 	return (min_node);
 }
+
 /*
 ** Returns the node with the maximum value in the given stack.
 ** If the stack is empty, returns NULL.
@@ -74,6 +90,7 @@ t_stack	*ft_find_max_node(t_stack *stack)
 	}
 	return (max_node);
 }
+
 /*
 ** For each node in stack A, sets its target node in stack B.
 ** The target is the greatest value in B that is smaller than A's value
@@ -94,7 +111,8 @@ void	ft_set_target_b(t_stack *a, t_stack *b)
 		current_b = b;
 		while (current_b)
 		{
-			if (current_b->value < a->value && current_b->value > best_match_idx)
+			if (current_b->value < a->value
+				&& current_b->value > best_match_idx)
 			{
 				best_match_idx = current_b->value;
 				target_node = current_b;
@@ -108,6 +126,7 @@ void	ft_set_target_b(t_stack *a, t_stack *b)
 		a = a->next;
 	}
 }
+
 /*
 ** Updates each node's position (pos) and above_median flag in a stack.
 ** - pos is the index from the top of the stack (0..len-1)

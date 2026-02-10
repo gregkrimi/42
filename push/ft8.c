@@ -1,13 +1,26 @@
+/* ************************************************************************** */
+/*                                                                            */
+/*                                                        :::      ::::::::   */
+/*   ft8.c                                              :+:      :+:    :+:   */
+/*                                                    +:+ +:+         +:+     */
+/*   By: gpelmard <gpelmard@student.42.fr>          +#+  +:+       +#+        */
+/*                                                +#+#+#+#+#+   +#+           */
+/*   Created: 2026/02/10 16:03:45 by gpelmard          #+#    #+#             */
+/*   Updated: 2026/02/10 16:07:54 by gpelmard         ###   ########.fr       */
+/*                                                                            */
+/* ************************************************************************** */
+
 #include "push_swap.h"
+
 /*
 ** Creates a new stack node with the given value.
 ** Allocates memory and initializes the node fields.
 **
 ** If allocation fails, frees the current stack and returns NULL.
 */
-t_stack *ft_create_node(int content, t_stack **head)
+t_stack	*ft_create_node(int content, t_stack **head)
 {
-	t_stack *new_node;
+	t_stack	*new_node;
 
 	if (!head)
 		return (NULL);
@@ -18,6 +31,7 @@ t_stack *ft_create_node(int content, t_stack **head)
 	new_node->next = NULL;
 	return (new_node);
 }
+
 /*
 ** Frees the argument array only when it was created by ft_split
 ** (i.e. when argc == 2).
@@ -73,12 +87,13 @@ void	ft_smart_push_until_three(t_stack **a, t_stack **b)
 			if (tmp->cheapest)
 			{
 				ft_execute_move(a, b, tmp->cost_a, tmp->cost_b);
-				break;
+				break ;
 			}
 			tmp = tmp->next;
 		}
 	}
 }
+
 /*
 ** Pushes all elements from stack B back into stack A in sorted order.
 ** For each node in B:

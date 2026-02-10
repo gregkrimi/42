@@ -1,24 +1,36 @@
+/* ************************************************************************** */
+/*                                                                            */
+/*                                                        :::      ::::::::   */
+/*   ft1.c                                              :+:      :+:    :+:   */
+/*                                                    +:+ +:+         +:+     */
+/*   By: gpelmard <gpelmard@student.42.fr>          +#+  +:+       +#+        */
+/*                                                +#+#+#+#+#+   +#+           */
+/*   Created: 2026/02/10 15:38:44 by gpelmard          #+#    #+#             */
+/*   Updated: 2026/02/10 15:40:42 by gpelmard         ###   ########.fr       */
+/*                                                                            */
+/* ************************************************************************** */
+
 #include "push_swap.h"
 
 /*
 ** Frees all nodes of a stack and sets the stack pointer to NULL.
 ** Safely handles NULL pointers.
 */
-void ft_free_stack(t_stack **stack)
+void	ft_free_stack(t_stack **stack)
 {
-    t_stack *tmp;
-    t_stack *current;
+	t_stack	*tmp;
+	t_stack	*current;
 
-    if (!stack || !*stack)
-        return;
-    current = *stack;
-    while (current)
-    {
-        tmp = current->next;
-        free(current);    
-        current = tmp; 
-    }
-    *stack = NULL;
+	if (!stack || !*stack)
+		return ;
+	current = *stack;
+	while (current)
+	{
+		tmp = current->next;
+		free(current);
+		current = tmp;
+	}
+	*stack = NULL;
 }
 
 /*
@@ -78,6 +90,7 @@ int	ft_abs(int n)
 		return (-n);
 	return (n);
 }
+
 /*
 ** Marks the node in stack A with the lowest total move cost as the cheapest.
 ** The total cost is computed as |cost_a| + |cost_b|.

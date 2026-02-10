@@ -1,4 +1,17 @@
+/* ************************************************************************** */
+/*                                                                            */
+/*                                                        :::      ::::::::   */
+/*   main.c                                             :+:      :+:    :+:   */
+/*                                                    +:+ +:+         +:+     */
+/*   By: gpelmard <gpelmard@student.42.fr>          +#+  +:+       +#+        */
+/*                                                +#+#+#+#+#+   +#+           */
+/*   Created: 2026/02/10 16:08:30 by gpelmard          #+#    #+#             */
+/*   Updated: 2026/02/10 16:20:10 by gpelmard         ###   ########.fr       */
+/*                                                                            */
+/* ************************************************************************** */
+
 #include "push_swap.h"
+
 /*
 ** Main push_swap algorithm.
 ** - Builds stack A from input arguments
@@ -28,6 +41,7 @@ void	ft_push_swap(int argc, char **argv)
 	}
 	ft_free_stack(&a);
 }
+
 /*
 ** Prepares argument array for push_swap.
 **
@@ -43,24 +57,25 @@ void	ft_push_swap(int argc, char **argv)
 **
 ** Returns -1 on error.
 */
-int ft_prepare_args(int argc, char **argv, int *count, char ***malloc_tab)
+int	ft_prepare_args(int argc, char **argv, int *count, char ***malloc_tab)
 {
-  if (argc == 2)
-    {
-      *count = ft_count_words(argv[1], ' ');
-      *malloc_tab = ft_split(argv[1], ' ');
-      if (!*malloc_tab || !(*malloc_tab)[0])
-        return (ft_free_tab(*malloc_tab), -1);
-      return (0);
-    }
-    else if (argc > 2)
-    {
-      *count = argc - 1;
-      *malloc_tab = argv;
-      return (1);
-    }
+	if (argc == 2)
+	{
+		*count = ft_count_words(argv[1], ' ');
+		*malloc_tab = ft_split(argv[1], ' ');
+		if (!*malloc_tab || !(*malloc_tab)[0])
+			return (ft_free_tab(*malloc_tab), -1);
+		return (0);
+	}
+	else if (argc > 2)
+	{
+		*count = argc - 1;
+		*malloc_tab = argv;
+		return (1);
+	}
 	return (-1);
 }
+
 /*
 ** Entry point of the program.
 ** - Prepares arguments (split or direct argv)
@@ -68,25 +83,24 @@ int ft_prepare_args(int argc, char **argv, int *count, char ***malloc_tab)
 ** - Runs push_swap
 ** - Frees allocated argument array if needed
 */
-int main(int argc, char **argv)
+int	main(int argc, char **argv)
 {
-	int i;
-	char **malloc_tab;
-	int count;
+	int		i;
+	char	**malloc_tab;
+	int		count;
 
 	if (argc < 2)
 		return (0);
-	i = ft_prepare_args(argc, argv, &count,  &malloc_tab);
-
-  	if (i < 0)
+	i = ft_prepare_args(argc, argv, &count, &malloc_tab);
+	if (i < 0)
 	{
 		ft_putstr_fd("Error\n", 2);
-    	return (-1);
+		return (-1);
 	}
 	if (ft_check_push_swap(malloc_tab, argc, i) == 0)
 	{
 		ft_push_swap(count, malloc_tab + i);
-		if (argc == 2) 
+		if (argc == 2)
 			ft_free_tab(malloc_tab);
 	}
 	return (0);

@@ -6,18 +6,18 @@
 /*   By: gpelmard <gpelmard@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/11/25 14:17:16 by gpelmard          #+#    #+#             */
-/*   Updated: 2025/11/25 14:17:32 by gpelmard         ###   ########.fr       */
+/*   Updated: 2026/02/10 16:32:21 by gpelmard         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #ifndef LIBFT_H
 # define LIBFT_H
 
+# include "../ft_printf.h"
 # include <stddef.h>
 # include <stdlib.h>
 # include <string.h>
 # include <unistd.h>
-# include "../ft_printf.h"
 
 void	ft_putchar(char c);
 int		ft_isalpha(int c);
@@ -55,10 +55,10 @@ void	ft_putchar_fd(char c, int fd);
 void	ft_putstr_fd(char *s, int fd);
 void	ft_putendl_fd(char *s, int fd);
 void	ft_putnbr_fd(int n, int fd);
-int 	ft_is_str_digit(char *str);
+int		ft_is_str_digit(char *str);
 long	ft_l_atoi(const char *str);
 int		ft_is_valid_int(long nb);
-int	ft_count_words(const char *s, char c);
-int ft_check_duplicate(char **tab, int start_index);
-void ft_free_tab(char **tab);
+int		ft_count_words(const char *s, char c);
+int		ft_check_duplicate(char **tab, int start_index);
+void	ft_free_tab(char **tab);
 #endif
