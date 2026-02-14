@@ -33,6 +33,7 @@ chmod +x test_minitalk.sh
 - Envoie plusieurs messages avec `./client`
 - Verifie:
   - cas simples (hello, phrase, symboles, etc.)
+  - correspondance exacte message envoye / message affiche serveur
   - longueur moyenne/longue
   - mauvais arguments / mauvais PID (pas de blocage)
   - multi-clients en serie (sans `&`) avec timeout 1s/client
@@ -87,3 +88,38 @@ Tests unitaires/fonctionnels:
 - `multi_twenty_clients_seq`: 20 clients en serie, timeout 1s/client
 - `multi_two_hundred_clients_seq`: 200 clients en serie, timeout 1s/client
 - `stress_100_messages`: 100 envois consecutifs
+
+## 9. Utiliser ce script pour d'autres eleves
+
+Si tu veux tester le projet d'un autre eleve avec ce script, verifie ces points:
+
+1. Place `test_minitalk.sh` a la racine de son repo.
+2. Compile son projet:
+
+```bash
+make
+```
+
+3. Verifie les binaires testes dans `test_minitalk.sh`:
+   - `SERVER_BIN="./server"`
+   - `CLIENT_BIN="./client"`
+
+Si son projet utilise d'autres noms (ex: `server_bonus`, `client_bonus`), change ces 2 variables.
+
+4. Le script ne depend pas de la sortie client (`ok!` ou autre).
+La validation principale se fait via le log serveur: le message envoye doit etre retrouve exactement une fois.
+
+5. Verifie les timeouts selon sa machine:
+   - envoi unitaire: `run_client` utilise `timeout 5s`
+   - tests multi-clients en serie: `timeout 1s` par client
+
+Si sa machine est lente, augmente ces valeurs.
+
+6. Lance les tests:
+
+```bash
+chmod +x test_minitalk.sh
+./test_minitalk.sh
+```
+
+7. En cas d'echec, lis le log serveur affiche en fin de script (`/tmp/...`).

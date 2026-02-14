@@ -37,15 +37,6 @@ run_client() {
   timeout 5s "$CLIENT_BIN" "$pid" "$msg" >"$CLIENT_LOG" 2>&1
 }
 
-assert_in_server_log() {
-  local needle="$1"
-  grep -Fq "$needle" "$SERVER_LOG"
-}
-
-assert_client_ok() {
-  grep -Fq "ok!" "$CLIENT_LOG"
-}
-
 test_single() {
   local name="$1"
   local msg="$2"
@@ -60,18 +51,15 @@ test_single() {
   run_client "$SERVER_PID" "$full" || true
   sleep 0.05
 
-  # Check client confirmed end
-  if ! assert_client_ok; then
-    fail "$name (client no ok!)"
-    return
-  fi
-
-  # Check server printed our unique marker-containing message
-  # (we only grep the message content; markers avoid false positives)
-  if tail -c +"$((before_size+1))" "$SERVER_LOG" | grep -Fq "$full"; then
+  # Validate only server output: exact message sent by the client.
+  local newlog
+  local hits
+  newlog="$(tail -c +"$((before_size+1))" "$SERVER_LOG")"
+  hits="$(grep -Foc "$full" <<< "$newlog")"
+  if [[ "$hits" -eq 1 ]]; then
     pass "$name"
   else
-    fail "$name (server output missing)"
+    fail "$name (server output mismatch, hits=$hits)"
   fi
 }
 
@@ -101,15 +89,19 @@ test_multi_clients_seq() {
   local marker="__SEQ_${count}__$(date +%s%N)"
   local before_size
   local i
+  local payload
+  local hits
   local code
   local timeouts=0
   local errors=0
   local missing=0
+  local duplicates=0
 
   before_size="$(wc -c < "$SERVER_LOG")"
   # 1 second per client, sequentially (no background '&').
   for i in $(seq 1 "$count"); do
-    if timeout 1s "$CLIENT_BIN" "$SERVER_PID" "${marker}_${i}" >/dev/null 2>&1; then
+    payload="${marker}__${i}__"
+    if timeout 1s "$CLIENT_BIN" "$SERVER_PID" "$payload" >/dev/null 2>&1; then
       :
     else
       code=$?
@@ -125,15 +117,19 @@ test_multi_clients_seq() {
   local newlog
   newlog="$(tail -c +"$((before_size+1))" "$SERVER_LOG")"
   for i in $(seq 1 "$count"); do
-    if ! grep -Fq "${marker}_${i}" <<< "$newlog"; then
+    payload="${marker}__${i}__"
+    hits="$(grep -Foc "$payload" <<< "$newlog")"
+    if [[ "$hits" -eq 0 ]]; then
       missing=$((missing + 1))
+    elif [[ "$hits" -gt 1 ]]; then
+      duplicates=$((duplicates + 1))
     fi
   done
 
-  if [[ "$timeouts" -eq 0 && "$errors" -eq 0 && "$missing" -eq 0 ]]; then
+  if [[ "$timeouts" -eq 0 && "$errors" -eq 0 && "$missing" -eq 0 && "$duplicates" -eq 0 ]]; then
     pass "$name"
   else
-    fail "$name (timeouts=$timeouts errors=$errors missing=$missing)"
+    fail "$name (timeouts=$timeouts errors=$errors missing=$missing duplicates=$duplicates)"
   fi
 }
 
@@ -141,19 +137,48 @@ test_stress_100() {
   local name="$1"
   local marker="__STRESS__$(date +%s%N)"
   local before_size
+  local i
+  local payload
+  local hits
+  local code
+  local timeouts=0
+  local errors=0
+  local missing=0
+  local duplicates=0
+
   before_size="$(wc -c < "$SERVER_LOG")"
 
   for i in $(seq 1 100); do
-    timeout 5s "$CLIENT_BIN" "$SERVER_PID" "${marker}_${i}" >/dev/null 2>&1 || true
+    payload="${marker}__${i}__"
+    if timeout 5s "$CLIENT_BIN" "$SERVER_PID" "$payload" >/dev/null 2>&1; then
+      :
+    else
+      code=$?
+      if [[ "$code" -eq 124 ]]; then
+        timeouts=$((timeouts + 1))
+      else
+        errors=$((errors + 1))
+      fi
+    fi
   done
   sleep 0.2
 
   local newlog
   newlog="$(tail -c +"$((before_size+1))" "$SERVER_LOG")"
-  if echo "$newlog" | grep -Fq "${marker}_1" && echo "$newlog" | grep -Fq "${marker}_100"; then
+  for i in $(seq 1 100); do
+    payload="${marker}__${i}__"
+    hits="$(grep -Foc "$payload" <<< "$newlog")"
+    if [[ "$hits" -eq 0 ]]; then
+      missing=$((missing + 1))
+    elif [[ "$hits" -gt 1 ]]; then
+      duplicates=$((duplicates + 1))
+    fi
+  done
+
+  if [[ "$timeouts" -eq 0 && "$errors" -eq 0 && "$missing" -eq 0 && "$duplicates" -eq 0 ]]; then
     pass "$name"
   else
-    fail "$name (server output incomplete)"
+    fail "$name (timeouts=$timeouts errors=$errors missing=$missing duplicates=$duplicates)"
   fi
 }
 
