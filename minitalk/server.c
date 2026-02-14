@@ -14,21 +14,49 @@
 
 /*
 ** Global server state shared by the signal handler.
-** Contains:
-** - current client PID
-** - message reconstruction (char + bit counter)
+**
+** Stores:
+** - current active client PID
+** - current byte under reconstruction (g_g.c)
+** - number of already received bits for that byte (g_g.bit)
+** - waiting queue for other clients
 ** - server state (ready/busy)
-** - waiting clients queue
 */
-static t_state	g_is;
+static t_state	g_g;
+
+/*
+** ft_start_next_client()
+** ----------------------
+** Activate the next waiting client (FIFO) when current message finishes
+** or when current client disappears.
+**
+** If a queued client can be reached, send SIGUSR1 as "you can start now".
+** If no valid client remains, reset server to idle state.
+*/
+static void	ft_start_next_client(void)
+{
+	while (g_g.size > 0)
+	{
+		g_g.client = ft_pop(g_g.queue, &g_g.size);
+		if (g_g.client > 0 && kill(g_g.client, SIGUSR1) == 0)
+		{
+			g_g.server_state = busy;
+			return ;
+		}
+	}
+	g_g.client = 0;
+	g_g.server_state = ready;
+	g_g.current_char = 0;
+	g_g.bit = 0;
+}
 
 /*
 ** ft_accept_or_enqueue()
 ** ----------------------
-** Decide what to do with the sender:
-** - if server is free → accept client and send ACK
-** - if busy and another client → enqueue it
-** - if current client → continue processing
+** Decide how to treat the sender PID from this signal:
+** - no active client: accept this PID and ACK handshake (SIGUSR1)
+** - different PID while busy: enqueue it (one entry per PID)
+** - same PID as active client: this signal is message data
 **
 ** return: 1 if handled (stop handler)
 **         0 if signal belongs to active client
@@ -38,17 +66,21 @@ static int	ft_accept_or_enqueue(siginfo_t *info)
 	pid_t	pid;
 
 	pid = info->si_pid;
-	if (g_is.client == 0)
+	if (g_g.client == 0)
 	{
-		g_is.client = pid;
-		g_is.server_state = busy;
-		kill(g_is.client, SIGUSR1);
+		g_g.client = pid;
+		g_g.server_state = busy;
+		if (kill(g_g.client, SIGUSR1) < 0)
+		{
+			g_g.client = 0;
+			g_g.server_state = ready;
+		}
 		return (1);
 	}
-	if (g_is.server_state == busy && pid != g_is.client)
+	if (pid != g_g.client)
 	{
-		if (ft_find_pid(g_is.queue, g_is.size, pid) == false)
-			ft_add_new_client_to_queue(g_is.queue, &g_is.size, QSIZE, pid);
+		if (ft_find_pid(g_g.queue, g_g.size, pid) == false)
+			ft_add_new_client_to_queue(g_g.queue, &g_g.size, QSIZE, pid);
 		return (1);
 	}
 	return (0);
@@ -56,39 +88,37 @@ static int	ft_accept_or_enqueue(siginfo_t *info)
 /*
 ** ft_finish_message()
 ** ------------------
-** Called when '\0' is received (end of message).
-** - print newline
-** - notify client (SIGUSR2)
-** - reset byte/bit state
-** - if clients waiting → serve next one
-** - else set server to ready
+** Called when reconstructed character is '\0' (message terminator).
+**
+** End-of-message actions:
+** - print newline for readable output
+** - notify active client with SIGUSR2 ("message complete")
+** - reset reconstruction state
+** - start next queued client if any
 */
 
 static void	ft_finish_message(void)
 {
 	write(1, "\n", 1);
-	kill(g_is.client, SIGUSR2);
-	g_is.c = 0;
-	g_is.bit = 0;
-	if (g_is.size > 0)
-	{
-		g_is.client = ft_pop(g_is.queue, &g_is.size);
-		kill(g_is.client, SIGUSR1);
-		return ;
-	}
-	g_is.client = 0;
-	g_is.server_state = ready;
+	kill(g_g.client, SIGUSR2);
+	g_g.current_char = 0;
+	g_g.bit = 0;
+	ft_start_next_client();
 }
 /*
 ** handler()
 ** ---------
-** Signal handler for SIGUSR1/SIGUSR2.
-** Rebuild characters bit by bit:
-** - SIGUSR1 → bit 0
-** - SIGUSR2 → bit 1
-** After 8 bits → print character.
-** If '\0' → finish message.
-** Sends ACK after each bit.
+** Main signal handler for SIGUSR1 / SIGUSR2.
+**
+** Protocol:
+** - First signal from a new client is treated as handshake by
+**   ft_accept_or_enqueue(), not as data.
+** - For active client data signals:
+**   SIGUSR1 => bit 0, SIGUSR2 => bit 1
+** - Reconstruct one byte after 8 received bits.
+** - If byte is '\0', finish message.
+** - Otherwise print the character and ACK with SIGUSR1 so client
+**   can send the next bit.
 */
 
 void	handler(int signo, siginfo_t *info, void *more_info)
@@ -96,28 +126,33 @@ void	handler(int signo, siginfo_t *info, void *more_info)
 	(void)more_info;
 	if (ft_accept_or_enqueue(info))
 		return ;
-	g_is.c <<= 1;
+	g_g.current_char <<= 1;
 	if (signo == SIGUSR2)
-		g_is.c |= 1;
-	g_is.bit++;
-	if (g_is.bit == 8)
+		g_g.current_char |= 1;
+	g_g.bit++;
+	if (g_g.bit == 8)
 	{
-		g_is.bit = 0;
-		if (g_is.c == '\0')
+		g_g.bit = 0;
+		if (g_g.current_char == '\0')
 			return (ft_finish_message());
-		write(1, &g_is.c, 1);
-		g_is.c = 0;
+		write(1, &g_g.current_char, 1);
+		g_g.current_char = 0;
 	}
-	kill(g_is.client, SIGUSR1);
+	if (kill(g_g.client, SIGUSR1) < 0)
+	{
+		g_g.current_char = 0;
+		g_g.bit = 0;
+		ft_start_next_client();
+	}
 }
 
 /*
 ** main()
 ** ------
-** Entry point of the server.
-** - display PID
-** - setup signal handlers
-** - wait indefinitely for signals
+** Server entry point:
+** - print PID so clients can target it
+** - install SIGUSR1/SIGUSR2 handlers
+** - wait forever for incoming signals
 */
 
 int	main(void)

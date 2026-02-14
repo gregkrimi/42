@@ -14,10 +14,14 @@
 /*
 ** ft_add_new_client_to_queue()
 ** ----------------------------
-** Add a new client PID to the waiting queue if:
-** - queue is not full
-** - PID is not already present
-** Updates *size when a new client is added.
+** Add a client PID to the waiting queue.
+**
+** Rules:
+** - ignore invalid inputs
+** - refuse insert if queue is full
+** - avoid duplicates (same PID already queued)
+**
+** On success, append PID at queue tail and increment *size.
 */
 
 void	ft_add_new_client_to_queue(pid_t *q, int *size, int cap, pid_t n_c)
@@ -43,7 +47,8 @@ void	ft_add_new_client_to_queue(pid_t *q, int *size, int cap, pid_t n_c)
 /*
 ** ft_find_pid()
 ** -------------
-** Search for a PID in the queue.
+** Linear search of a PID in queue[0..size-1].
+**
 ** return: true  if found
 **         false if not found (or invalid input)
 */
@@ -67,43 +72,48 @@ bool	ft_find_pid(pid_t *queue, int size, pid_t new_client)
 /*
 ** ft_pop()
 ** --------
-** Pop the first PID from the queue (FIFO) and shift remaining elements left.
-** Updates *size accordingly.
-** return: popped PID, or 0 on error/empty queue.
+** Pop first PID in FIFO order.
+**
+** Shifts remaining elements one slot to the left.
+** Decrements *size when successful.
+**
+** return: popped PID, or 0 if queue is empty/invalid.
 */
 pid_t	ft_pop(pid_t *queue, int *size)
 {
 	int		i;
 	pid_t	client0;
 
-	if (!queue || !size || !*size || *size < 0)
+	if (!queue || !size || *size <= 0)
 		return (0);
-	else
+	client0 = queue[0];
+	i = 0;
+	while (i < *size - 1)
 	{
-		i = 0;
-		if (*size == 1)
-			return (queue[i]);
-		else
-		{
-			*size -= 1;
-			client0 = queue[i];
-			while (i < *size)
-			{
-				queue[i] = queue[i + 1];
-				i++;
-			}
-			return (client0);
-		}
+		queue[i] = queue[i + 1];
+		i++;
 	}
+	*size -= 1;
+	return (client0);
 }
+
 /*
 ** ft_signal()
 ** -----------
 ** Wrapper around sigaction():
-** - installs handler for a signal
-** - optional SA_SIGINFO (siginfo_t) support
-** - masks SIGUSR1 and SIGUSR2 during handler execution
-** Exits program on sigaction failure.
+** - install handler for one signal number
+** - optional SA_SIGINFO mode
+**   with SA_SIGINFO    : handler gets (signo, siginfo_t *, context) PID etc
+**   without SA_SIGINFO : handler gets only (signo) only SIGUSR1 or 2
+**   so you cannot read sender info like si_pid / si_uid.
+** - block SIGUSR1 and SIGUSR2 while handler runs
+** - sigaction(signo, &sa, NULL) asks the kernel to register this
+**   handler for this signal in this process.
+**   When a signal arrives, the kernel pauses normal execution,
+**   runs the handler, then returns to interrupted code.
+**
+** This avoids re-entrant handling of these two signals in handler code.
+** Program exits on sigaction failure.
 */
 void	ft_signal(int signo, void *handler, bool use_signinfo)
 {

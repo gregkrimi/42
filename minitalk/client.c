@@ -13,81 +13,130 @@
 #include "minitalk.h"
 
 /*
-** Client-side state used for synchronization with the server.
-** The client waits for ACK signals to send the next bit.
-** volatile : don t optimise , value can change chech every time
-** sig_atomic_t :  always finish to write even if there is a interruption
+** Client-side synchronization state.
+**
+** g_server is written by the signal handler and read by the main flow:
+** - busy  : a signal was sent, client must wait for server ACK
+** - ready : ACK received, client can continue
+**
+** volatile sig_atomic_t is required because this value is modified
+** asynchronously by signal handlers.
 */
 
 volatile sig_atomic_t	g_server = busy;
 
 /*
-** end_handler()
-** -------------
-** Called when the server confirms end of message (SIGUSR2).
-** Prints a confirmation and unlocks the client state.
+** client_handler()
+** ----------------
+** Handles server replies:
+** - SIGUSR1: ACK for one transmitted bit
+** - SIGUSR2: end-of-message confirmation from server
+**
+** In both cases, set g_server to ready so waiting code can continue.
 */
-
-void	end_handler(int signo)
+void	client_handler(int signo)
 {
-	(void)signo;
-	write(1, "ok!\n", 4);
+	if (signo == SIGUSR2)
+		write(1, "ok!\n", 4);
 	g_server = ready;
 }
 
 /*
-** ack_handler()
+** ft_wait_ack()
 ** -------------
-** Called when the server acknowledges reception of one bit (SIGUSR1).
-** Unlocks the client so it can send the next bit.
+** Wait until the server acknowledges by flipping g_server to ready.
+**
+** The loop also checks that the server process still exists using
+** kill(server, 0). If the server disappears, the client exits cleanly.
+** usleep(delay) avoids busy-spinning the CPU.
 */
-
-void	ack_handler(int signo)
+static void	ft_wait_ack(pid_t server, useconds_t delay)
 {
-	(void)signo;
-	g_server = ready;
+	while (g_server == busy)
+	{
+		if (kill(server, 0) < 0)
+		{
+			write(2, "Error: server unavailable\n", 26);
+			exit(EXIT_FAILURE);
+		}
+		usleep(delay);
+	}
 }
 
 /*
 ** send_char()
 ** -----------
-** Sends one character to the server bit by bit (MSB -> LSB).
-** Protocol:
-** - SIGUSR1 represents bit 0
-** - SIGUSR2 represents bit 1
-** After each bit, the client waits for server ACK (SIGUSR1).
+** Send one character bit-by-bit, from MSB to LSB.
+** Bit mapping:
+** - SIGUSR1 => 0
+** - SIGUSR2 => 1
+**
+** For each bit:
+** 1) mark client as busy
+** 2) send the signal
+** 3) wait for server ACK before sending the next bit
 */
 
 void	send_char(unsigned char c, pid_t server)
 {
 	int	bit;
+	int	sig;
 
-	g_server = busy;
 	bit = 7;
 	while (bit >= 0)
 	{
 		g_server = busy;
 		if ((c >> bit) & 1)
-		{
-			kill(server, SIGUSR2);
-		}
+			sig = SIGUSR2;
 		else
+			sig = SIGUSR1;
+		if (kill(server, sig) < 0)
 		{
-			kill(server, SIGUSR1);
+			write(2, "Error: server unavailable\n", 26);
+			exit(EXIT_FAILURE);
 		}
 		bit--;
-		while (g_server == busy)
-			usleep(42);
+		ft_wait_ack(server, 42);
 	}
+}
+
+/*
+** ft_init_client()
+** ----------------
+** Initialize client-side protocol:
+** - validate and parse server PID
+** - install handlers for ACK/end signals
+** - perform initial handshake:
+**   send SIGUSR1 ("client is here"), then wait for server ACK
+**
+** return: 1 on success, 0 on error.
+*/
+static int	ft_init_client(pid_t *server, char **argv)
+{
+	long	pid;
+
+	if (ft_is_str_digit(argv[1]) == 0)
+		return (write(2, "Error: invalid PID\n", 19), 0);
+	pid = ft_l_atoi(argv[1]);
+	if (ft_is_valid_int(pid) == 0 || pid <= 0)
+		return (write(2, "Error: invalid PID\n", 19), 0);
+	*server = (pid_t)pid;
+	ft_signal(SIGUSR1, client_handler, false);
+	ft_signal(SIGUSR2, client_handler, false);
+	g_server = busy;
+	if (kill(*server, SIGUSR1) < 0)
+		return (write(2, "Error: server unavailable\n", 26), 0);
+	ft_wait_ack(*server, 400);
+	return (1);
 }
 /*
 ** main()
 ** ------
 ** Usage: ./client <SERVER_PID> <MESSAGE>
-** - installs handlers for ACK and end confirmation
-** - sends an initial signal to request/handshake with the server
-** - sends each character using send_char()
-** - sends '\0' to mark end of message
+** Flow:
+** 1) initialize and handshake with server
+** 2) send each message character with send_char()
+** 3) send '\0' to mark end of message
 */
 
 int	main(int argc, char **argv)
@@ -97,18 +146,12 @@ int	main(int argc, char **argv)
 
 	if (argc != 3)
 	{
-		write(2, "Erreur\n", 7);
-		exit(EXIT_FAILURE);
+		write(2, "Usage: ./client <SERVER_PID> <MESSAGE>\n", 39);
+		return (EXIT_FAILURE);
 	}
-	server = ft_atoi(argv[1]);
+	if (ft_init_client(&server, argv) == 0)
+		return (EXIT_FAILURE);
 	message = argv[2];
-	ft_signal(SIGUSR1, ack_handler, false);
-	ft_signal(SIGUSR2, end_handler, false);
-	kill(server, SIGUSR1);
-	while (g_server == busy)
-	{
-		usleep(400);
-	}
 	while (*message)
 		send_char(*message++, server);
 	send_char('\0', server);

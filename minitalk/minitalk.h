@@ -27,7 +27,7 @@
 
 typedef struct s_state
 {
-	unsigned char	c;
+	unsigned char	current_char;
 	int				bit;
 	pid_t			client;
 	pid_t			queue[QSIZE];
