@@ -6,13 +6,12 @@
 /*   By: gpelmard <gpelmard@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/01/06 14:00:03 by gpelmard          #+#    #+#             */
-/*   Updated: 2026/01/06 14:00:20 by gpelmard         ###   ########.fr       */
+/*   Updated: 2026/02/16 14:02:44 by gpelmard         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #ifndef FT_PRINTF_H
 # define FT_PRINTF_H
-
 
 # include "libft/libft.h"
 # include <limits.h>
