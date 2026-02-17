@@ -22,9 +22,14 @@ int	check_path(t_game *g)
 
 	cpy = copy_map(g);
 	if (!cpy)
+	{
+		ft_printf("Error\nMemory allocation failed\n");
 		return (1);
+	}
 	flood(cpy, g->width, g->height, g->player_x, g->player_y);
 	ret = check_targets_reachable(g, cpy);
+	if (ret != 0)
+		ft_printf("Error\nNo valid path to all collectibles and exit\n");
 	free_copy(cpy, g->height);
 	return (ret);
 }

@@ -3,6 +3,33 @@
 #include "so_long.h"
 
 /*
+** has_ber_extension
+** ------------------
+** Verifie que le fichier passe en argument se termine bien par ".ber".
+** Accepte un nom simple ("test.ber") ou un chemin ("maps/test.ber").
+** Refuse ".ber" tout seul en imposant au moins un caractere avant l'extension.
+*/
+static int	has_ber_extension(const char *path)
+{
+	const char	*name;
+	size_t		len;
+
+	if (!path || path[0] == '\0')
+		return (0);
+	name = ft_strrchr(path, '/');
+	if (name != NULL)
+		name++;
+	else
+		name = path;
+	len = ft_strlen(name);
+	if (len <= 4)
+		return (0);
+	if (ft_strncmp(name + len - 4, ".ber", 4) == 0)
+		return (1);
+	return (0);
+}
+
+/*
 ** init_game
 ** ----------
 ** Initialise toute la struct t_game à 0 / NULL.
@@ -73,6 +100,8 @@ int	main(int argc, char **argv)
 
 	if (argc != 2)
 		return (ft_putstr_fd("Usage: ./so_long <map.ber>\n", 2), 1); 
+	if (has_ber_extension(argv[1]) == 0)
+		return (ft_printf("Error\nMap file must have .ber extension\n"), 1);
 
 	init_game(&g);
 
@@ -85,4 +114,3 @@ int	main(int argc, char **argv)
 	free_map(&g);
 	return (0);
 }
-

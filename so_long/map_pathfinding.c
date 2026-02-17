@@ -3,7 +3,7 @@
 /*
 ** copy_map
 ** ----------
-** Crée une copie (deep copy) de la map du jeu.
+** Crée une copie de la map du jeu.
 ** - Alloue un tableau de chaînes (char **)
 ** - Duplique chaque ligne avec ft_strdup
 **
@@ -53,7 +53,7 @@ int	walkable(char c)
 /*
 ** flood
 ** ----------
-** Algorithme de flood fill (DFS récursif) sur une copie de map.
+** Algorithme de flood fill (récursif) sur une copie de map.
 **
 ** Marque toutes les cases accessibles depuis (x, y) avec 'V' (visited).
 ** Le flood s'arrête si :

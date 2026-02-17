@@ -118,11 +118,12 @@ int	check_cols(t_game *g)
 */
 int	check_walls(t_game *g)
 {
-	if (check_row(g->map[0], g->width))
+	if (check_row(g->map[0], g->width)
+		|| check_row(g->map[g->height - 1], g->width)
+		|| check_cols(g))
+	{
+		ft_printf("Error\nMap is not enclosed by walls\n");
 		return (1);
-	if (check_row(g->map[g->height - 1], g->width))
-		return (1);
-	if (check_cols(g))
-		return (1);
+	}
 	return (0);
 }

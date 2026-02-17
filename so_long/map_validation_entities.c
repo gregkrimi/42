@@ -79,7 +79,10 @@ int	update_counts(t_game *g, int i, int j)
 
 	c = g->map[i][j];
 	if (is_valid_char(c) == 0)
+	{
+		ft_printf("Error\nInvalid character in map\n");
 		return (1);
+	}
 	if (c == 'P')
 	{
 		g->nb_p += 1;

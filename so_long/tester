@@ -1,0 +1,822 @@
+#!/usr/bin/env bash
+
+set -u
+
+ROOT_DIR="$(cd "$(dirname "$0")" && pwd)"
+cd "$ROOT_DIR" || exit 1
+
+TMP_DIR="$ROOT_DIR/.tester_tmp"
+MAP_DIR="$TMP_DIR/maps"
+LOG_DIR="$TMP_DIR/logs"
+
+PASS_COUNT=0
+FAIL_COUNT=0
+WARN_COUNT=0
+SKIP_COUNT=0
+
+if [ -t 1 ]; then
+	GREEN='\033[0;32m'
+	RED='\033[0;31m'
+	YELLOW='\033[0;33m'
+	BLUE='\033[0;34m'
+	NC='\033[0m'
+else
+	GREEN=''
+	RED=''
+	YELLOW=''
+	BLUE=''
+	NC=''
+fi
+
+cleanup()
+{
+	rm -rf "$TMP_DIR"
+}
+
+trap cleanup EXIT
+
+mkdir -p "$MAP_DIR" "$LOG_DIR"
+
+pass()
+{
+	PASS_COUNT=$((PASS_COUNT + 1))
+	printf "%b[PASS]%b %s\n" "$GREEN" "$NC" "$1"
+}
+
+fail()
+{
+	FAIL_COUNT=$((FAIL_COUNT + 1))
+	printf "%b[FAIL]%b %s\n" "$RED" "$NC" "$1"
+	if [ $# -ge 2 ] && [ -n "$2" ]; then
+		printf "       %s\n" "$2"
+	fi
+}
+
+warn()
+{
+	WARN_COUNT=$((WARN_COUNT + 1))
+	printf "%b[WARN]%b %s\n" "$YELLOW" "$NC" "$1"
+}
+
+skip()
+{
+	SKIP_COUNT=$((SKIP_COUNT + 1))
+	printf "%b[SKIP]%b %s\n" "$BLUE" "$NC" "$1"
+}
+
+show_output_snippet()
+{
+	local file="$1"
+	if [ -s "$file" ]; then
+		head -n 10 "$file" | sed 's/^/       | /'
+	else
+		echo "       | <no output>"
+	fi
+}
+
+run_cmd_capture()
+{
+	local out_file="$1"
+	shift
+	"$@" >"$out_file" 2>&1
+	return $?
+}
+
+run_so_long()
+{
+	local map_path="$1"
+	local out_file="$2"
+	local timeout_secs="${3:-2}"
+
+	if command -v timeout >/dev/null 2>&1; then
+		timeout "$timeout_secs" ./so_long "$map_path" >"$out_file" 2>&1
+		return $?
+	fi
+	./so_long "$map_path" >"$out_file" 2>&1
+	return $?
+}
+
+expect_invalid_map()
+{
+	local title="$1"
+	local map_path="$2"
+	local out_file="$LOG_DIR/${title// /_}.log"
+	local code
+
+	run_so_long "$map_path" "$out_file" 2
+	code=$?
+
+	if [ "$code" -eq 139 ]; then
+		fail "$title" "Segfault (exit 139)."
+		show_output_snippet "$out_file"
+		return
+	fi
+	if [ "$code" -eq 124 ]; then
+		fail "$title" "Le process bloque (timeout)."
+		show_output_snippet "$out_file"
+		return
+	fi
+	if [ "$code" -eq 0 ]; then
+		fail "$title" "Code retour 0 sur une map invalide."
+		show_output_snippet "$out_file"
+		return
+	fi
+	if ! grep -q "Error" "$out_file"; then
+		fail "$title" "Sortie sans prefixe Error."
+		show_output_snippet "$out_file"
+		return
+	fi
+	pass "$title"
+}
+
+expect_valid_map()
+{
+	local title="$1"
+	local map_path="$2"
+	local out_file="$LOG_DIR/${title// /_}.log"
+	local code
+
+	run_so_long "$map_path" "$out_file" 2
+	code=$?
+
+	if [ "$code" -eq 124 ]; then
+		pass "$title"
+		return
+	fi
+	if grep -q "MLX init failed" "$out_file"; then
+		warn "$title (parsing OK, MLX indisponible dans cet environnement)"
+		return
+	fi
+	if [ "$code" -eq 139 ]; then
+		fail "$title" "Segfault (exit 139)."
+		show_output_snippet "$out_file"
+		return
+	fi
+	fail "$title" "Le jeu ne semble pas accepter la map valide (exit=$code)."
+	show_output_snippet "$out_file"
+}
+
+create_test_maps()
+{
+	cat > "$MAP_DIR/valid.ber" <<'MAP'
+11111
+1P0C1
+10001
+1C0E1
+11111
+MAP
+
+	printf '11111\n1P0C1\n10001\n1C0E1\n11111' > "$MAP_DIR/valid_no_nl.ber"
+
+	cat > "$MAP_DIR/empty_line.ber" <<'MAP'
+11111
+1P0C1
+
+1C0E1
+11111
+MAP
+
+	cat > "$MAP_DIR/bad_rect.ber" <<'MAP'
+11111
+1P0C1
+1001
+1C0E1
+11111
+MAP
+
+	cat > "$MAP_DIR/bad_walls.ber" <<'MAP'
+10111
+1P0C1
+10001
+1C0E1
+11111
+MAP
+
+	cat > "$MAP_DIR/bad_char.ber" <<'MAP'
+11111
+1PXC1
+10001
+1C0E1
+11111
+MAP
+
+	cat > "$MAP_DIR/two_players.ber" <<'MAP'
+11111
+1PPC1
+10001
+1C0E1
+11111
+MAP
+
+	cat > "$MAP_DIR/two_exits.ber" <<'MAP'
+11111
+1P0C1
+1E0E1
+11111
+MAP
+
+	cat > "$MAP_DIR/no_player.ber" <<'MAP'
+11111
+100C1
+10001
+1C0E1
+11111
+MAP
+
+	cat > "$MAP_DIR/no_exit.ber" <<'MAP'
+11111
+1P0C1
+10001
+1C001
+11111
+MAP
+
+	cat > "$MAP_DIR/no_collect.ber" <<'MAP'
+11111
+1P001
+10001
+100E1
+11111
+MAP
+
+	cat > "$MAP_DIR/path_bad_c.ber" <<'MAP'
+11111
+1P1C1
+11111
+1E001
+11111
+MAP
+
+	cat > "$MAP_DIR/path_bad_e.ber" <<'MAP'
+11111
+1P111
+111C1
+111E1
+11111
+MAP
+
+	: > "$MAP_DIR/empty.ber"
+	printf '\n' > "$MAP_DIR/newline_only.ber"
+	cat > "$MAP_DIR/no_walls.ber" <<'MAP'
+00000
+0P0C0
+000E0
+00000
+MAP
+	cp "$MAP_DIR/valid.ber" "$MAP_DIR/valid.txt"
+	cp "$MAP_DIR/valid.ber" "$MAP_DIR/no_read.ber"
+	chmod 000 "$MAP_DIR/no_read.ber"
+}
+
+check_makefile_targets()
+{
+	local missing=""
+	for target in all clean fclean re; do
+		if ! grep -Eq "^${target}[[:space:]]*:" Makefile; then
+			missing="$missing $target"
+		fi
+	done
+	if ! grep -Eq "^NAME[[:space:]]*=" Makefile; then
+		missing="$missing NAME"
+	fi
+
+	if [ -n "$missing" ]; then
+		fail "Makefile targets" "Cibles manquantes:$missing"
+	else
+		pass "Makefile targets"
+	fi
+}
+
+check_no_relink()
+{
+	local out_file="$LOG_DIR/make_second_run.log"
+	local before after
+
+	if [ ! -x ./so_long ]; then
+		skip "No relink (binaire absent)"
+		return
+	fi
+
+	before=$(stat -c %Y ./so_long 2>/dev/null)
+	sleep 1
+	run_cmd_capture "$out_file" make
+	if [ $? -ne 0 ]; then
+		fail "No relink" "Le second make a echoue."
+		show_output_snippet "$out_file"
+		return
+	fi
+	after=$(stat -c %Y ./so_long 2>/dev/null)
+
+	if [ "$before" = "$after" ]; then
+		pass "No relink"
+	else
+		fail "No relink" "Le binaire a ete relinke au second make."
+		show_output_snippet "$out_file"
+	fi
+}
+
+run_usage_test()
+{
+	local out_file="$LOG_DIR/usage.log"
+	local code
+
+	run_cmd_capture "$out_file" ./so_long
+	code=$?
+	if [ "$code" -eq 139 ]; then
+		fail "Usage sans argument" "Segfault sur mauvaise utilisation."
+		show_output_snippet "$out_file"
+		return
+	fi
+	if [ "$code" -eq 0 ]; then
+		fail "Usage sans argument" "Code retour 0 attendu non-zero."
+		show_output_snippet "$out_file"
+		return
+	fi
+	pass "Usage sans argument"
+}
+
+run_extension_test()
+{
+	local out_file="$LOG_DIR/extension.log"
+	local code
+
+	run_so_long "$MAP_DIR/valid.txt" "$out_file" 2
+	code=$?
+
+	if [ "$code" -eq 124 ] || grep -q "MLX init failed" "$out_file"; then
+		fail "Validation extension .ber" "Le programme accepte un fichier .txt."
+		show_output_snippet "$out_file"
+		return
+	fi
+	if [ "$code" -eq 139 ]; then
+		fail "Validation extension .ber" "Segfault sur extension invalide."
+		show_output_snippet "$out_file"
+		return
+	fi
+	if grep -q "Error" "$out_file"; then
+		pass "Validation extension .ber"
+	else
+		fail "Validation extension .ber" "Pas de message d'erreur explicite."
+		show_output_snippet "$out_file"
+	fi
+}
+
+run_permission_test()
+{
+	local out_file="$LOG_DIR/permission.log"
+	local code
+
+	run_so_long "$MAP_DIR/no_read.ber" "$out_file" 2
+	code=$?
+	chmod 644 "$MAP_DIR/no_read.ber"
+
+	if [ "$code" -eq 139 ]; then
+		fail "Permission map file" "Segfault sur fichier sans permission."
+		show_output_snippet "$out_file"
+		return
+	fi
+	if [ "$code" -eq 0 ]; then
+		fail "Permission map file" "Code retour 0 avec fichier non lisible."
+		show_output_snippet "$out_file"
+		return
+	fi
+	if grep -q "Error" "$out_file"; then
+		pass "Permission map file"
+	else
+		fail "Permission map file" "Message d'erreur manquant."
+		show_output_snippet "$out_file"
+	fi
+}
+
+run_valid_map_no_error_test()
+{
+	local out_file="$LOG_DIR/valid_map_no_error.log"
+	local code
+
+	if command -v xvfb-run >/dev/null 2>&1; then
+		if command -v timeout >/dev/null 2>&1; then
+			timeout 3 xvfb-run -a ./so_long "$MAP_DIR/valid.ber" >"$out_file" 2>&1
+			code=$?
+		else
+			xvfb-run -a ./so_long "$MAP_DIR/valid.ber" >"$out_file" 2>&1
+			code=$?
+		fi
+		if [ "$code" -eq 124 ] && ! grep -q "Error" "$out_file"; then
+			pass "Valid map: no error output"
+		elif grep -q "MLX init failed" "$out_file"; then
+			warn "Valid map: no error output (xvfb present but MLX init still fails here)"
+		else
+			fail "Valid map: no error output" "Le programme affiche une erreur ou ne tient pas la boucle de jeu."
+			show_output_snippet "$out_file"
+		fi
+		return
+	fi
+	skip "Valid map: no error output (xvfb-run non installe)"
+}
+
+run_gameplay_logic_tests()
+{
+	local src="$TMP_DIR/gameplay_unit.c"
+	local bin="$TMP_DIR/gameplay_unit"
+	local build_log="$LOG_DIR/gameplay_unit_build.log"
+	local run_log="$LOG_DIR/gameplay_unit_run.log"
+
+	cat > "$src" <<'EOF'
+#include "so_long.h"
+
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+static int	g_close_called = 0;
+
+int	ft_printf(const char *fmt, ...)
+{
+	(void)fmt;
+	return (0);
+}
+
+void	render_map(t_game *g)
+{
+	(void)g;
+}
+
+int	close_game(t_game *g)
+{
+	(void)g;
+	g_close_called++;
+	return (0);
+}
+
+void	try_move(t_game *g, int dx, int dy);
+
+static char	*dup_line(const char *s)
+{
+	size_t	len;
+	char	*d;
+
+	len = strlen(s);
+	d = malloc(len + 1);
+	if (!d)
+		return (NULL);
+	memcpy(d, s, len + 1);
+	return (d);
+}
+
+static char	**build_map(const char **rows, int h)
+{
+	char	**map;
+	int		i;
+
+	map = malloc(sizeof(char *) * h);
+	if (!map)
+		return (NULL);
+	i = 0;
+	while (i < h)
+	{
+		map[i] = dup_line(rows[i]);
+		if (!map[i])
+		{
+			while (i > 0)
+				free(map[--i]);
+			free(map);
+			return (NULL);
+		}
+		i++;
+	}
+	return (map);
+}
+
+static void	free_test_map(char **map, int h)
+{
+	int	i;
+
+	i = 0;
+	while (i < h)
+	{
+		free(map[i]);
+		i++;
+	}
+	free(map);
+}
+
+static void	init_test_game(t_game *g, char **map, int w, int h, int nb_c)
+{
+	memset(g, 0, sizeof(*g));
+	g->map = map;
+	g->width = w;
+	g->height = h;
+	g->nb_c = nb_c;
+}
+
+static int	test_wall_collision(void)
+{
+	const char	*rows[] = {"11111", "1P0C1", "100E1", "11111"};
+	char		**map;
+	t_game		g;
+
+	map = build_map(rows, 4);
+	if (!map)
+		return (1);
+	init_test_game(&g, map, 5, 4, 1);
+	g.player_x = 1;
+	g.player_y = 1;
+	try_move(&g, -1, 0);
+	if (g.player_x != 1 || g.player_y != 1 || g.moves != 0)
+		return (free_test_map(map, 4), 1);
+	free_test_map(map, 4);
+	return (0);
+}
+
+static int	test_collectible_and_win(void)
+{
+	const char	*rows[] = {"11111", "1P0C1", "100E1", "11111"};
+	char		**map;
+	t_game		g;
+
+	map = build_map(rows, 4);
+	if (!map)
+		return (1);
+	init_test_game(&g, map, 5, 4, 1);
+	g.player_x = 1;
+	g.player_y = 1;
+	g_close_called = 0;
+	try_move(&g, 1, 0);
+	if (g.player_x != 2 || g.player_y != 1 || g.moves != 1)
+		return (free_test_map(map, 4), 1);
+	try_move(&g, 1, 0);
+	if (g.player_x != 3 || g.player_y != 1 || g.moves != 2)
+		return (free_test_map(map, 4), 1);
+	if (g.nb_c != 0 || g.map[1][3] != '0')
+		return (free_test_map(map, 4), 1);
+	try_move(&g, 0, 1);
+	if (g.player_x != 3 || g.player_y != 2 || g.moves != 3)
+		return (free_test_map(map, 4), 1);
+	if (g_close_called != 1)
+		return (free_test_map(map, 4), 1);
+	free_test_map(map, 4);
+	return (0);
+}
+
+static int	test_no_win_if_collectibles_left(void)
+{
+	const char	*rows[] = {"11111", "1P0E1", "1C001", "11111"};
+	char		**map;
+	t_game		g;
+
+	map = build_map(rows, 4);
+	if (!map)
+		return (1);
+	init_test_game(&g, map, 5, 4, 1);
+	g.player_x = 1;
+	g.player_y = 1;
+	g_close_called = 0;
+	try_move(&g, 1, 0);
+	try_move(&g, 1, 0);
+	if (g.player_x != 3 || g.player_y != 1)
+		return (free_test_map(map, 4), 1);
+	if (g_close_called != 0)
+		return (free_test_map(map, 4), 1);
+	free_test_map(map, 4);
+	return (0);
+}
+
+static int	test_handle_key(void)
+{
+	const char	*rows[] = {"11111", "1P001", "100E1", "11111"};
+	char		**map;
+	t_game		g;
+
+	map = build_map(rows, 4);
+	if (!map)
+		return (1);
+	init_test_game(&g, map, 5, 4, 1);
+	g.player_x = 1;
+	g.player_y = 1;
+	g_close_called = 0;
+	handle_key(100, &g);
+	if (g.player_x != 2 || g.player_y != 1 || g.moves != 1)
+		return (free_test_map(map, 4), 1);
+	handle_key(65307, &g);
+	if (g_close_called != 1)
+		return (free_test_map(map, 4), 1);
+	free_test_map(map, 4);
+	return (0);
+}
+
+int	main(void)
+{
+	if (test_wall_collision() != 0)
+		return (1);
+	if (test_collectible_and_win() != 0)
+		return (2);
+	if (test_no_win_if_collectibles_left() != 0)
+		return (3);
+	if (test_handle_key() != 0)
+		return (4);
+	return (0);
+}
+EOF
+
+	if ! run_cmd_capture "$build_log" cc -Wall -Wextra -Werror -I. -Ift_printf \
+		-Iminilibx-linux "$src" player_controls.c -o "$bin"; then
+		fail "Gameplay logic tests (build)" "Compilation du test unitaire echouee."
+		show_output_snippet "$build_log"
+		return
+	fi
+	if run_cmd_capture "$run_log" "$bin"; then
+		pass "Gameplay logic tests"
+	else
+		fail "Gameplay logic tests" "Un scenario gameplay a echoue."
+		show_output_snippet "$run_log"
+	fi
+}
+
+run_valgrind_case_cmd()
+{
+	local title="$1"
+	shift
+	local out_file="$LOG_DIR/${title// /_}.valgrind.log"
+	local code
+
+	if command -v timeout >/dev/null 2>&1; then
+		timeout 25 "$@" >"$out_file" 2>&1
+		code=$?
+	else
+		"$@" >"$out_file" 2>&1
+		code=$?
+	fi
+
+	if [ "$code" -eq 124 ]; then
+		fail "$title" "Valgrind timeout (process bloque)."
+		show_output_snippet "$out_file"
+		return
+	fi
+	if [ "$code" -eq 139 ]; then
+		fail "$title" "Segfault pendant valgrind."
+		show_output_snippet "$out_file"
+		return
+	fi
+	if ! grep -q "ERROR SUMMARY: 0 errors from 0 contexts" "$out_file"; then
+		fail "$title" "Erreurs memoire detectees (ERROR SUMMARY != 0)."
+		show_output_snippet "$out_file"
+		return
+	fi
+	if ! grep -q "All heap blocks were freed -- no leaks are possible" "$out_file"; then
+		if ! grep -Eq "definitely lost:[[:space:]]+0 bytes in 0 blocks" "$out_file"; then
+			fail "$title" "Leak detecte (definitely lost)."
+			show_output_snippet "$out_file"
+			return
+		fi
+		if ! grep -Eq "indirectly lost:[[:space:]]+0 bytes in 0 blocks" "$out_file"; then
+			fail "$title" "Leak detecte (indirectly lost)."
+			show_output_snippet "$out_file"
+			return
+		fi
+		if ! grep -Eq "possibly lost:[[:space:]]+0 bytes in 0 blocks" "$out_file"; then
+			fail "$title" "Leak detecte (possibly lost)."
+			show_output_snippet "$out_file"
+			return
+		fi
+	fi
+	pass "$title"
+}
+
+run_memory_tests()
+{
+	if [ "${SO_LONG_TESTER_FAST:-0}" = "1" ]; then
+		skip "Valgrind tests (SO_LONG_TESTER_FAST=1)"
+		return
+	fi
+	if ! command -v valgrind >/dev/null 2>&1; then
+		skip "Valgrind tests (valgrind non installe)"
+		return
+	fi
+
+	run_valgrind_case_cmd "Valgrind usage sans argument" \
+		valgrind --leak-check=full --show-leak-kinds=all \
+		--errors-for-leak-kinds=definite,indirect,possible ./so_long
+
+	run_valgrind_case_cmd "Valgrind extension invalide" \
+		valgrind --leak-check=full --show-leak-kinds=all \
+		--errors-for-leak-kinds=definite,indirect,possible ./so_long "$MAP_DIR/valid.txt"
+
+	run_valgrind_case_cmd "Valgrind fichier inexistant" \
+		valgrind --leak-check=full --show-leak-kinds=all \
+		--errors-for-leak-kinds=definite,indirect,possible ./so_long "$MAP_DIR/does_not_exist.ber"
+
+	run_valgrind_case_cmd "Valgrind map vide" \
+		valgrind --leak-check=full --show-leak-kinds=all \
+		--errors-for-leak-kinds=definite,indirect,possible ./so_long "$MAP_DIR/empty.ber"
+
+	run_valgrind_case_cmd "Valgrind map avec ligne vide" \
+		valgrind --leak-check=full --show-leak-kinds=all \
+		--errors-for-leak-kinds=definite,indirect,possible ./so_long "$MAP_DIR/empty_line.ber"
+
+	run_valgrind_case_cmd "Valgrind map non rectangulaire" \
+		valgrind --leak-check=full --show-leak-kinds=all \
+		--errors-for-leak-kinds=definite,indirect,possible ./so_long "$MAP_DIR/bad_rect.ber"
+
+	run_valgrind_case_cmd "Valgrind map non fermee" \
+		valgrind --leak-check=full --show-leak-kinds=all \
+		--errors-for-leak-kinds=definite,indirect,possible ./so_long "$MAP_DIR/bad_walls.ber"
+
+	run_valgrind_case_cmd "Valgrind char invalide" \
+		valgrind --leak-check=full --show-leak-kinds=all \
+		--errors-for-leak-kinds=definite,indirect,possible ./so_long "$MAP_DIR/bad_char.ber"
+
+	run_valgrind_case_cmd "Valgrind map sans murs (missing 1)" \
+		valgrind --leak-check=full --show-leak-kinds=all \
+		--errors-for-leak-kinds=definite,indirect,possible ./so_long "$MAP_DIR/no_walls.ber"
+
+	run_valgrind_case_cmd "Valgrind path invalide" \
+		valgrind --leak-check=full --show-leak-kinds=all \
+		--errors-for-leak-kinds=definite,indirect,possible ./so_long "$MAP_DIR/path_bad_c.ber"
+
+	run_valgrind_case_cmd "Valgrind map valide (mlx headless)" \
+		env DISPLAY= valgrind --leak-check=full --show-leak-kinds=all \
+		--errors-for-leak-kinds=definite,indirect,possible ./so_long "$MAP_DIR/valid.ber"
+}
+
+echo "so_long tester"
+echo "=============================="
+
+create_test_maps
+
+if [ ! -f Makefile ]; then
+	fail "Presence Makefile" "Makefile introuvable."
+	echo
+	echo "Summary: $PASS_COUNT pass, $FAIL_COUNT fail, $WARN_COUNT warn, $SKIP_COUNT skip"
+	exit 1
+fi
+
+check_makefile_targets
+
+BUILD_LOG="$LOG_DIR/build.log"
+if run_cmd_capture "$BUILD_LOG" make; then
+	if [ -x ./so_long ]; then
+		pass "Compilation (make)"
+	else
+		fail "Compilation (make)" "Le binaire ./so_long n'existe pas apres make."
+		show_output_snippet "$BUILD_LOG"
+	fi
+else
+	fail "Compilation (make)" "make a echoue."
+	show_output_snippet "$BUILD_LOG"
+fi
+
+check_no_relink
+
+if [ ! -x ./so_long ]; then
+	skip "Tests runtime (binaire absent)"
+else
+	run_usage_test
+	run_extension_test
+	run_permission_test
+
+	MISSING_LOG="$LOG_DIR/missing_file.log"
+	run_so_long "$MAP_DIR/does_not_exist.ber" "$MISSING_LOG" 2
+	code=$?
+	if [ "$code" -eq 139 ]; then
+		fail "Fichier inexistant" "Segfault"
+		show_output_snippet "$MISSING_LOG"
+	elif [ "$code" -eq 0 ]; then
+		fail "Fichier inexistant" "Code retour 0"
+		show_output_snippet "$MISSING_LOG"
+	elif grep -q "Error" "$MISSING_LOG"; then
+		pass "Fichier inexistant"
+	else
+		fail "Fichier inexistant" "Message d'erreur manquant"
+		show_output_snippet "$MISSING_LOG"
+	fi
+
+	expect_invalid_map "Map vide" "$MAP_DIR/empty.ber"
+	expect_invalid_map "Map newline only" "$MAP_DIR/newline_only.ber"
+	expect_invalid_map "Map avec ligne vide" "$MAP_DIR/empty_line.ber"
+	expect_invalid_map "Map non rectangulaire" "$MAP_DIR/bad_rect.ber"
+	expect_invalid_map "Map non fermee" "$MAP_DIR/bad_walls.ber"
+	expect_invalid_map "Map sans murs (missing 1)" "$MAP_DIR/no_walls.ber"
+	expect_invalid_map "Map caractere invalide" "$MAP_DIR/bad_char.ber"
+	expect_invalid_map "Map sans joueur" "$MAP_DIR/no_player.ber"
+	expect_invalid_map "Map sans sortie" "$MAP_DIR/no_exit.ber"
+	expect_invalid_map "Map sans collectible" "$MAP_DIR/no_collect.ber"
+	expect_invalid_map "Map 2 joueurs" "$MAP_DIR/two_players.ber"
+	expect_invalid_map "Map 2 sorties" "$MAP_DIR/two_exits.ber"
+	expect_invalid_map "Path C inaccessible" "$MAP_DIR/path_bad_c.ber"
+	expect_invalid_map "Path E inaccessible" "$MAP_DIR/path_bad_e.ber"
+
+	expect_valid_map "Map valide (avec newline)" "$MAP_DIR/valid.ber"
+	expect_valid_map "Map valide (sans newline final)" "$MAP_DIR/valid_no_nl.ber"
+	run_gameplay_logic_tests
+	run_valid_map_no_error_test
+	run_memory_tests
+fi
+
+echo ""
+echo "Summary: $PASS_COUNT pass, $FAIL_COUNT fail, $WARN_COUNT warn, $SKIP_COUNT skip"
+
+if [ "$FAIL_COUNT" -ne 0 ]; then
+	exit 1
+fi
+
+exit 0
