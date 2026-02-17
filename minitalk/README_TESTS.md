@@ -33,6 +33,7 @@ chmod +x test_minitalk.sh
 - Envoie plusieurs messages avec `./client`
 - Verifie:
   - cas simples (hello, phrase, symboles, etc.)
+  - verification UTF-8 (emoji)
   - correspondance exacte message envoye / message affiche serveur
   - longueur moyenne/longue
   - mauvais arguments / mauvais PID (pas de blocage)
@@ -79,6 +80,7 @@ Tests unitaires/fonctionnels:
 - `sentence`: envoi d'une phrase
 - `numbers`: envoi de chiffres
 - `symbols`: envoi de symboles speciaux
+- `emoji_utf8`: envoi de 2 emoji UTF-8 (validation transmission multioctet)
 - `mixed`: envoi mixte (lettres/chiffres/symboles)
 - `medium_len`: envoi d'une chaine de 80 caracteres
 - `long_len_500`: envoi d'une chaine de 500 caracteres

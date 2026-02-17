@@ -207,6 +207,7 @@ main() {
   test_single "sentence" "Hello world 42!"
   test_single "numbers" "1234567890"
   test_single "symbols" "!@#$%^&*()_+-=[]{}"
+  test_single "emoji_utf8" $'\xF0\x9F\x98\x80\xF0\x9F\x9A\x80'
   test_single "mixed" "Test_42:OK!"
   test_single "medium_len" "$(printf 'a%.0s' {1..80})"
   test_single "long_len_500" "$(printf 'b%.0s' {1..500})"
