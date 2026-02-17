@@ -230,6 +230,3 @@ AI (ChatGPT) was used only as a learning assistant:
 
 All logic, implementation, and decisions were written and understood by me.
 
-## Tester
-
-See `README_TESTER.md` for the full tester documentation (`./tester`).
