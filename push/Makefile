@@ -18,6 +18,9 @@ test		:	$(NAME)
 				./$(NAME) $(ARGS) | $(TESTEUR) $(ARGS) 
 				./$(NAME) $(ARGS) | wc -l
 
+test-all	:	$(NAME)
+				python3 tester.py
+
 check 		:	$(NAME)
 				valgrind --leak-check=full --show-leak-kinds=all ./$(NAME) $(ARGS)
 				
@@ -40,4 +43,4 @@ fclean		:	clean
 
 re			:	fclean all
 
-.PHONY		: all clean fclean re run
+.PHONY		: all clean fclean re run test test-all

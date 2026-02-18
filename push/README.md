@@ -114,8 +114,29 @@ This will:
 
     display the number of operations
 
+### Full test suite (exhaustive + edge + invalid + performance)
+```bash
+./tester.py
+```
+This runs:
 
+- Exhaustive permutations for n=1..5
+- Valid edge cases (sorted, reverse, negatives, int limits, quoted args)
+- Invalid input cases (duplicates, non-numeric, overflow, empty)
+- Performance benchmark (100 and 500 random numbers)
 
+You can tune it:
+```bash
+./tester.py --max-n 6
+./tester.py --no-perf
+./tester.py --perf-samples 10 --seed 42
+./tester.py --checker ./checker_linux
+```
+
+Makefile shortcut:
+```bash
+make test-all
+```
 
 ### Check for memory leaks
 ```bash

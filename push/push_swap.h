@@ -98,4 +98,5 @@ void				ft_cleanup_args(int argc, char **tab);
 void				ft_build_stack(t_stack **a, int argc, char **argv);
 void				ft_smart_push_until_three(t_stack **a, t_stack **b);
 void				ft_push_back_to_a(t_stack **a, t_stack **b);
+int					ft_is_sorted(t_stack *stack);
 #endif

@@ -29,6 +29,11 @@ void	ft_push_swap(int argc, char **argv)
 
 	b = NULL;
 	ft_build_stack(&a, argc, argv);
+	if (ft_is_sorted(a))
+	{
+		ft_free_stack(&a);
+		return ;
+	}
 	if (argc <= 3)
 		ft_sort_three(&a);
 	else

@@ -155,3 +155,20 @@ void	ft_set_current_pos(t_stack *stack)
 		i++;
 	}
 }
+
+/*
+** Returns 1 if the stack is strictly sorted in ascending order,
+** otherwise returns 0.
+*/
+int	ft_is_sorted(t_stack *stack)
+{
+	if (!stack)
+		return (1);
+	while (stack->next)
+	{
+		if (stack->value > stack->next->value)
+			return (0);
+		stack = stack->next;
+	}
+	return (1);
+}
