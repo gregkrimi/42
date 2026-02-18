@@ -1,13 +1,25 @@
+/* ************************************************************************** */
+/*                                                                            */
+/*                                                        :::      ::::::::   */
+/*   map_validation_shape.c                             :+:      :+:    :+:   */
+/*                                                    +:+ +:+         +:+     */
+/*   By: gpelmard <gpelmard@student.42.fr>          +#+  +:+       +#+        */
+/*                                                +#+#+#+#+#+   +#+           */
+/*   Created: 2026/02/18 14:38:54 by gpelmard          #+#    #+#             */
+/*   Updated: 2026/02/18 14:38:55 by gpelmard         ###   ########.fr       */
+/*                                                                            */
+/* ************************************************************************** */
+
 #include "so_long.h"
 
 /*
 ** free_map
 ** --------
-** Libère la map stockée dans g->map.
-** - Free chaque ligne (char *)
-** - Puis free le tableau de pointeurs (char **)
+** Frees the map stored in g->map.
+** - Free each line (char *)
+** - Then free the array of pointers (char **)
 **
-** Suppose que g->height correspond au nombre de lignes allouées.
+** Assumes g->height matches the number of allocated lines.
 */
 void	free_map(t_game *g)
 {
@@ -25,12 +37,12 @@ void	free_map(t_game *g)
 /*
 ** check_rectangle
 ** --------------
-** Vérifie que la map est rectangulaire :
-** toutes les lignes doivent avoir exactement g->width caractères.
+** Checks that the map is rectangular:
+** all lines must have exactly g->width characters.
 **
-** Retour :
-** - 1 si la map n'est pas rectangulaire (et affiche une erreur)
-** - 0 si OK
+** Return:
+** - 1 if the map is not rectangular (and prints an error)
+** - 0 if OK
 */
 int	check_rectangle(t_game *g)
 {
@@ -54,15 +66,15 @@ int	check_rectangle(t_game *g)
 /*
 ** check_row
 ** ---------
-** Vérifie qu'une ligne complète est composée uniquement de murs ('1').
-** Utilisé pour tester la première et la dernière ligne de la map.
+** Checks that a full row contains only walls ('1').
+** Used to test the first and last line of the map.
 **
-** row   = ligne à vérifier
-** width = nombre de caractères à vérifier
+** row   = row to check
+** width = number of characters to check
 **
-** Retour :
-** - 1 si une case n'est pas '1'
-** - 0 si tout est '1'
+** Return:
+** - 1 if a cell is not '1'
+** - 0 if all are '1'
 */
 int	check_row(char *row, int width)
 {
@@ -81,12 +93,12 @@ int	check_row(char *row, int width)
 /*
 ** check_cols
 ** ----------
-** Vérifie que les bords gauche et droit de la map sont des murs ('1')
-** pour chaque ligne.
+** Checks that the left and right borders of the map are walls ('1')
+** for each row.
 **
-** Retour :
-** - 1 si un mur manque sur une des colonnes (gauche/droite)
-** - 0 si OK
+** Return:
+** - 1 if a wall is missing on one of the columns (left/right)
+** - 0 if OK
 */
 int	check_cols(t_game *g)
 {
@@ -107,20 +119,19 @@ int	check_cols(t_game *g)
 /*
 ** check_walls
 ** -----------
-** Vérifie que la map est bien fermée par des murs :
-** - première ligne : tous '1'
-** - dernière ligne : tous '1'
-** - première et dernière colonne : '1' partout
+** Checks that the map is enclosed by walls:
+** - first row: all '1'
+** - last row: all '1'
+** - first and last column: '1' everywhere
 **
-** Retour :
-** - 1 si la map n'est pas fermée
-** - 0 si OK
+** Return:
+** - 1 if the map is not enclosed
+** - 0 if OK
 */
 int	check_walls(t_game *g)
 {
-	if (check_row(g->map[0], g->width)
-		|| check_row(g->map[g->height - 1], g->width)
-		|| check_cols(g))
+	if (check_row(g->map[0], g->width) || check_row(g->map[g->height - 1],
+			g->width) || check_cols(g))
 	{
 		ft_printf("Error\nMap is not enclosed by walls\n");
 		return (1);

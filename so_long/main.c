@@ -1,13 +1,23 @@
-#include "so_long.h"
+/* ************************************************************************** */
+/*                                                                            */
+/*                                                        :::      ::::::::   */
+/*   main.c                                             :+:      :+:    :+:   */
+/*                                                    +:+ +:+         +:+     */
+/*   By: gpelmard <gpelmard@student.42.fr>          +#+  +:+       +#+        */
+/*                                                +#+#+#+#+#+   +#+           */
+/*   Created: 2026/02/18 14:25:10 by gpelmard          #+#    #+#             */
+/*   Updated: 2026/02/18 14:25:30 by gpelmard         ###   ########.fr       */
+/*                                                                            */
+/* ************************************************************************** */
 
 #include "so_long.h"
 
 /*
 ** has_ber_extension
 ** ------------------
-** Verifie que le fichier passe en argument se termine bien par ".ber".
-** Accepte un nom simple ("test.ber") ou un chemin ("maps/test.ber").
-** Refuse ".ber" tout seul en imposant au moins un caractere avant l'extension.
+** Checks that the argument file ends with ".ber".
+** Accepts a simple name ("test.ber") or a path ("maps/test.ber").
+** Rejects ".ber" alone by requiring at least one character before extension.
 */
 static int	has_ber_extension(const char *path)
 {
@@ -32,8 +42,8 @@ static int	has_ber_extension(const char *path)
 /*
 ** init_game
 ** ----------
-** Initialise toute la struct t_game à 0 / NULL.
-** Évite les valeurs indéfinies et les segfaults au free.
+** Initializes the whole t_game struct to 0 / NULL.
+** Avoids undefined values and segfaults on free.
 */
 void	init_game(t_game *g)
 {
@@ -58,13 +68,13 @@ void	init_game(t_game *g)
 /*
 ** validate_map
 ** -------------
-** Charge la map et vérifie :
+** Loads the map and checks:
 ** - rectangle
-** - murs fermés
-** - caractères valides + compteurs
-** - path valide (flood fill)
+** - enclosed walls
+** - valid characters + counters
+** - valid path (flood fill)
 **
-** Retour 1 si erreur, 0 si OK.
+** Returns 1 on error, 0 if OK.
 */
 int	validate_map(t_game *g, char *path)
 {
@@ -79,11 +89,12 @@ int	validate_map(t_game *g, char *path)
 	g->map[g->player_y][g->player_x] = '0';
 	return (0);
 }
+
 /*
 ** start_game
 ** -----------
-** Lance MLX et démarre le jeu.
-** Gère l'erreur d'initialisation.
+** Starts MLX and begins the game.
+** Handles initialization errors.
 */
 int	start_game(t_game *g)
 {
@@ -94,23 +105,20 @@ int	start_game(t_game *g)
 	}
 	return (0);
 }
+
 int	main(int argc, char **argv)
 {
 	t_game	g;
 
 	if (argc != 2)
-		return (ft_putstr_fd("Usage: ./so_long <map.ber>\n", 2), 1); 
+		return (ft_putstr_fd("Usage: ./so_long <map.ber>\n", 2), 1);
 	if (has_ber_extension(argv[1]) == 0)
 		return (ft_printf("Error\nMap file must have .ber extension\n"), 1);
-
 	init_game(&g);
-
 	if (validate_map(&g, argv[1]) != 0)
 		return (free_map(&g), 1);
-
 	if (start_game(&g) != 0)
 		return (free_map(&g), 1);
-
 	free_map(&g);
 	return (0);
 }

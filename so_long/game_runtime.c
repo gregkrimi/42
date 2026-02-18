@@ -1,24 +1,37 @@
+/* ************************************************************************** */
+/*                                                                            */
+/*                                                        :::      ::::::::   */
+/*   game_runtime.c                                     :+:      :+:    :+:   */
+/*                                                    +:+ +:+         +:+     */
+/*   By: gpelmard <gpelmard@student.42.fr>          +#+  +:+       +#+        */
+/*                                                +#+#+#+#+#+   +#+           */
+/*   Created: 2026/02/18 14:21:50 by gpelmard          #+#    #+#             */
+/*   Updated: 2026/02/18 14:21:51 by gpelmard         ###   ########.fr       */
+/*                                                                            */
+/* ************************************************************************** */
+
 #include "so_long.h"
 
 /*
 ** check_path
 ** ----------
-** Vérifie que tous les objectifs de la map sont atteignables depuis le joueur.
+** Checks that all map objectives are reachable from the player.
 **
-** Méthode :
-** - Copie la map (copy_map) pour ne pas modifier g->map
-** - Lance un flood fill depuis la position du joueur
-** - Vérifie ensuite que tous les 'C' et le 'E' ont été visités ('V')
-** - Libère la copie avant de retourner le résultat
+** Method:
+** - Copy the map (copy_map) so we do not modify g->map
+** - Run a flood fill from the player position
+** - Then verify that all 'C' and the 'E' were visited ('V')
+** - Free the copy before returning the result
 **
-** Retour :
-** - 1 si erreur (malloc/copie) OU si au moins une cible est inaccessible
-** - 0 si tout est atteignable
+** Return:
+** - 1 on error (malloc/copy) OR if at least one target is unreachable
+** - 0 if everything is reachable
 */
 int	check_path(t_game *g)
 {
 	char	**cpy;
 	int		ret;
+	t_flood	f;
 
 	cpy = copy_map(g);
 	if (!cpy)
@@ -26,7 +39,10 @@ int	check_path(t_game *g)
 		ft_printf("Error\nMemory allocation failed\n");
 		return (1);
 	}
-	flood(cpy, g->width, g->height, g->player_x, g->player_y);
+	f.cpy = cpy;
+	f.w = g->width;
+	f.h = g->height;
+	flood(&f, g->player_x, g->player_y);
 	ret = check_targets_reachable(g, cpy);
 	if (ret != 0)
 		ft_printf("Error\nNo valid path to all collectibles and exit\n");
@@ -37,11 +53,11 @@ int	check_path(t_game *g)
 /*
 ** print_map_copy
 ** -------------
-** Affiche une map (char **) ligne par ligne.
-** Sert surtout pour debug, par exemple pour voir la map après flood fill.
+** Prints a map (char **) line by line.
+** Mainly for debug, for example to see the map after flood fill.
 **
-** map = tableau de lignes
-** h   = nombre de lignes à afficher
+** map = array of lines
+** h   = number of lines to print
 */
 void	print_map_copy(char **map, int h)
 {
@@ -59,16 +75,16 @@ void	print_map_copy(char **map, int h)
 /*
 ** close_game
 ** ----------
-** Ferme proprement le jeu et libère toutes les ressources MLX + la map.
+** Cleanly closes the game and frees all MLX resources + the map.
 **
-** - Détruit les images si elles existent
-** - Détruit la fenêtre
-** - Sur Linux : détruit le display MLX (mlx_destroy_display)
-** - Free le pointeur mlx
-** - Libère la map (free_map)
-** - Termine le programme avec exit(0)
+** - Destroys images if they exist
+** - Destroys the window
+** - Destroys the MLX display (mlx_destroy_display)
+** - Frees the mlx pointer
+** - Frees the map (free_map)
+** - Exits the program with exit(0)
 **
-** Note : exit() stoppe TOUT le programme (pas juste la fonction).
+** Note: exit() stops the whole program (not just the function).
 */
 int	close_game(t_game *g)
 {
@@ -84,10 +100,8 @@ int	close_game(t_game *g)
 		mlx_destroy_image(g->mlx, g->img_exit);
 	if (g->win != NULL)
 		mlx_destroy_window(g->mlx, g->win);
-#ifdef __linux__
 	if (g->mlx != NULL)
 		mlx_destroy_display(g->mlx);
-#endif
 	if (g->mlx != NULL)
 		free(g->mlx);
 	free_map(g);
@@ -97,28 +111,29 @@ int	close_game(t_game *g)
 /*
 ** start_mlx
 ** ---------
-** Initialise MLX et démarre la boucle principale du jeu.
+** Initializes MLX and starts the main game loop.
 **
-** Étapes :
-** - Initialise la connexion MLX (mlx_init)
-** - Crée la fenêtre (mlx_new_window) selon width/height en tuiles
-** - Charge les images XPM (load_img)
-** - Dessine une première fois la map (render_map)
-** - Ajoute les hooks :
-**   * event 17 : fermeture de fenêtre (croix rouge) -> close_game
-**   * event 2  : touche pressée -> handle_key
-** - Lance la boucle infinie MLX (mlx_loop)
+** Steps:
+** - Initialize the MLX connection (mlx_init)
+** - Create the window (mlx_new_window) using width/height in tiles
+** - Load XPM images (load_img)
+** - Draw the map once (render_map)
+** - Add hooks:
+**   * event 17: window close (red cross) -> close_game
+**   * event 2 : key press -> handle_key
+** - Start the infinite MLX loop (mlx_loop)
 **
-** Retour :
-** - 1 si une init échoue
-** - 0 sinon (en pratique, mlx_loop ne retourne pas tant que le jeu tourne)
+** Return:
+** - 1 if an init fails
+** - 0 otherwise (in practice, mlx_loop does not return while the game runs)
 */
 int	start_mlx(t_game *g)
 {
 	g->mlx = mlx_init();
 	if (g->mlx == NULL)
 		return (1);
-	g->win = mlx_new_window(g->mlx, g->width * TILE, g->height * TILE, "so_long");
+	g->win = mlx_new_window(g->mlx, g->width * TILE, g->height * TILE,
+			"so_long");
 	if (g->win == NULL)
 		return (1);
 	load_img(g);
@@ -132,25 +147,29 @@ int	start_mlx(t_game *g)
 /*
 ** load_img
 ** --------
-** Charge toutes les images XPM nécessaires au jeu (mur, sol, joueur, etc.)
-** et les stocke dans la struct t_game.
+** Loads all XPM images needed by the game (wall, floor, player, etc.)
+** and stores them in the t_game struct.
 **
-** - Utilise mlx_xpm_file_to_image
-** - Récupère aussi la taille de l'image dans img_w / img_h
-** - Si une image manque (NULL) : affiche une erreur et quitte via close_game
+** - Uses mlx_xpm_file_to_image
+** - Also gets the image size into img_w / img_h
+** - If any image is missing (NULL): print error and quit via close_game
 */
 void	load_img(t_game *g)
 {
 	g->img_w = 0;
 	g->img_h = 0;
-
-	g->img_wall = mlx_xpm_file_to_image(g->mlx, "assets/wall.xpm", &g->img_w, &g->img_h);
-	g->img_floor = mlx_xpm_file_to_image(g->mlx, "assets/floor.xpm", &g->img_w, &g->img_h);
-	g->img_player = mlx_xpm_file_to_image(g->mlx, "assets/player.xpm", &g->img_w, &g->img_h);
-	g->img_collect = mlx_xpm_file_to_image(g->mlx, "assets/collect.xpm", &g->img_w, &g->img_h);
-	g->img_exit = mlx_xpm_file_to_image(g->mlx, "assets/exit.xpm", &g->img_w, &g->img_h);
-
-	if (!g->img_wall || !g->img_floor || !g->img_player || !g->img_collect || !g->img_exit)
+	g->img_wall = mlx_xpm_file_to_image(g->mlx, "assets/wall.xpm", &g->img_w,
+			&g->img_h);
+	g->img_floor = mlx_xpm_file_to_image(g->mlx, "assets/floor.xpm", &g->img_w,
+			&g->img_h);
+	g->img_player = mlx_xpm_file_to_image(g->mlx, "assets/player.xpm",
+			&g->img_w, &g->img_h);
+	g->img_collect = mlx_xpm_file_to_image(g->mlx, "assets/collect.xpm",
+			&g->img_w, &g->img_h);
+	g->img_exit = mlx_xpm_file_to_image(g->mlx, "assets/exit.xpm", &g->img_w,
+			&g->img_h);
+	if (!g->img_wall || !g->img_floor || !g->img_player || !g->img_collect
+		|| !g->img_exit)
 	{
 		ft_printf("Error\nXPM load failed\n");
 		close_game(g);

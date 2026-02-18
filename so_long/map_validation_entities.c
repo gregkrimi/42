@@ -1,13 +1,25 @@
+/* ************************************************************************** */
+/*                                                                            */
+/*                                                        :::      ::::::::   */
+/*   map_validation_entities.c                          :+:      :+:    :+:   */
+/*                                                    +:+ +:+         +:+     */
+/*   By: gpelmard <gpelmard@student.42.fr>          +#+  +:+       +#+        */
+/*                                                +#+#+#+#+#+   +#+           */
+/*   Created: 2026/02/18 14:38:27 by gpelmard          #+#    #+#             */
+/*   Updated: 2026/02/18 14:38:28 by gpelmard         ###   ########.fr       */
+/*                                                                            */
+/* ************************************************************************** */
+
 #include "so_long.h"
 
 /*
 ** is_valid_char
 ** -------------
-** Vérifie si un caractère de la map fait partie des caractères autorisés.
-** Caractères valides :
-** '0' sol, '1' mur, 'P' joueur, 'E' sortie, 'C' collectible
+** Checks if a map character is in the allowed set.
+** Valid chars:
+** '0' floor, '1' wall, 'P' player, 'E' exit, 'C' collectible
 **
-** Retourne 1 si valide, sinon 0.
+** Returns 1 if valid, otherwise 0.
 */
 int	is_valid_char(char c)
 {
@@ -27,19 +39,19 @@ int	is_valid_char(char c)
 /*
 ** scan_map
 ** --------
-** Parcourt toute la map et met à jour les compteurs du jeu :
-** - nombre de joueurs (P)
-** - nombre de sorties (E)
-** - nombre de collectibles (C)
+** Walks the entire map and updates the game counters:
+** - number of players (P)
+** - number of exits (E)
+** - number of collectibles (C)
 **
-** Utilise update_counts() pour :
-** - vérifier que chaque caractère est valide
-** - incrémenter les compteurs correspondants
-** - enregistrer la position du joueur
+** Uses update_counts() to:
+** - verify each character is valid
+** - increment the corresponding counters
+** - record the player position
 **
-** Retour :
-** - 1 si erreur (caractère invalide ou update_counts échoue)
-** - 0 si tout est OK
+** Return:
+** - 1 on error (invalid character or update_counts fails)
+** - 0 if everything is OK
 */
 int	scan_map(t_game *g)
 {
@@ -64,14 +76,14 @@ int	scan_map(t_game *g)
 /*
 ** update_counts
 ** -------------
-** Analyse une case de la map à la position (i, j).
-** - Vérifie si le caractère est valide
-** - Met à jour les compteurs nb_p / nb_e / nb_c
-** - Si c'est le joueur 'P', enregistre aussi sa position (player_x, player_y)
+** Analyzes a map cell at position (i, j).
+** - Verifies that the character is valid
+** - Updates counters nb_p / nb_e / nb_c
+** - If it is the player 'P', also stores its position (player_x, player_y)
 **
-** Retour :
-** - 1 si caractère invalide
-** - 0 si OK
+** Return:
+** - 1 if character is invalid
+** - 0 if OK
 */
 int	update_counts(t_game *g, int i, int j)
 {
@@ -99,16 +111,16 @@ int	update_counts(t_game *g, int i, int j)
 /*
 ** check_counts
 ** ------------
-** Vérifie que la map respecte les contraintes du sujet :
-** - exactement 1 joueur (P)
-** - exactement 1 sortie (E)
-** - au moins 1 collectible (C)
+** Checks that the map meets the subject constraints:
+** - exactly 1 player (P)
+** - exactly 1 exit (E)
+** - at least 1 collectible (C)
 **
-** Affiche un message d'erreur explicite si une condition n'est pas respectée.
+** Prints an explicit error message if a condition is not met.
 **
-** Retour :
-** - 1 si erreur
-** - 0 si OK
+** Return:
+** - 1 on error
+** - 0 if OK
 */
 int	check_counts(t_game *g)
 {
@@ -133,14 +145,14 @@ int	check_counts(t_game *g)
 /*
 ** free_copy
 ** ---------
-** Libère une map copiée (char **).
+** Frees a copied map (char **).
 **
-** Paramètres :
-** cpy = tableau de lignes (char **)
-** h   = nombre de lignes à libérer (utile si allocation partielle)
+** Parameters:
+** cpy = array of lines (char **)
+** h   = number of lines to free (useful for partial allocation)
 **
-** - Libère chaque ligne de 0 à h-1
-** - Puis libère le tableau cpy lui-même
+** - Free each line from 0 to h-1
+** - Then free the cpy array itself
 */
 void	free_copy(char **cpy, int h)
 {

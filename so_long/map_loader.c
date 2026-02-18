@@ -1,13 +1,25 @@
+/* ************************************************************************** */
+/*                                                                            */
+/*                                                        :::      ::::::::   */
+/*   map_loader.c                                       :+:      :+:    :+:   */
+/*                                                    +:+ +:+         +:+     */
+/*   By: gpelmard <gpelmard@student.42.fr>          +#+  +:+       +#+        */
+/*                                                +#+#+#+#+#+   +#+           */
+/*   Created: 2026/02/18 14:26:11 by gpelmard          #+#    #+#             */
+/*   Updated: 2026/02/18 14:26:12 by gpelmard         ###   ########.fr       */
+/*                                                                            */
+/* ************************************************************************** */
+
 #include "so_long.h"
 
 /*
 ** remove_newline
 ** --------------
-** get_next_line renvoie souvent des lignes avec '\n' a la fin.
-** Cette fonction coupe ce '\n' pour garder une ligne de map propre.
+** get_next_line often returns lines with '\n' at the end.
+** This function removes that '\n' to keep a clean map line.
 **
-** Exemple:
-** "11101\n" devient "11101"
+** Example:
+** "11101\n" becomes "11101"
 */
 void	remove_newline(char *s)
 {
@@ -28,9 +40,9 @@ void	remove_newline(char *s)
 /*
 ** push_line
 ** ---------
-** Ajoute une nouvelle ligne dans le tableau dynamique g->map.
-** On alloue un nouveau tableau, on recopie les anciens pointeurs,
-** on ajoute la nouvelle ligne, puis on free l'ancien tableau.
+** Adds a new line into the dynamic g->map array.
+** Allocate a new array, copy the old pointers,
+** add the new line, then free the old array.
 */
 char	**push_line(char **map, char *line, int count)
 {
@@ -55,12 +67,12 @@ char	**push_line(char **map, char *line, int count)
 /*
 ** append_loaded_line
 ** ------------------
-** Traite une ligne lue depuis le fichier:
-** - retire le '\n'
-** - l'ajoute dans la map
-** - met a jour la hauteur
+** Processes a line read from the file:
+** - remove the '\n'
+** - add it to the map
+** - update the height
 **
-** Cette fonction est locale (static) car elle sert seulement a load_map.
+** This function is local (static) because it is only used by load_map.
 */
 static int	append_loaded_line(t_game *g, char *line, int fd)
 {
@@ -83,14 +95,14 @@ static int	append_loaded_line(t_game *g, char *line, int fd)
 /*
 ** load_map
 ** --------
-** Lit le fichier .ber complet et construit g->map.
-** A la fin:
-** - g->height contient le nombre de lignes
-** - g->width contient la largeur de la 1ere ligne
+** Reads the full .ber file and builds g->map.
+** At the end:
+** - g->height has the number of lines
+** - g->width has the width of the first line
 **
-** Retour:
-** - 0 si tout s'est bien passe
-** - 1 en cas d'erreur (open, malloc, map vide)
+** Return:
+** - 0 on success
+** - 1 on error (open, malloc, empty map)
 */
 int	load_map(t_game *g, char *path)
 {

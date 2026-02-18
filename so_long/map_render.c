@@ -1,44 +1,56 @@
+/* ************************************************************************** */
+/*                                                                            */
+/*                                                        :::      ::::::::   */
+/*   map_render.c                                       :+:      :+:    :+:   */
+/*                                                    +:+ +:+         +:+     */
+/*   By: gpelmard <gpelmard@student.42.fr>          +#+  +:+       +#+        */
+/*                                                +#+#+#+#+#+   +#+           */
+/*   Created: 2026/02/18 14:36:14 by gpelmard          #+#    #+#             */
+/*   Updated: 2026/02/18 14:37:01 by gpelmard         ###   ########.fr       */
+/*                                                                            */
+/* ************************************************************************** */
+
 #include "so_long.h"
 
 /*
 ** get_color
 ** ----------
-** Associe un caractère de la map à une couleur (format hexadécimal MLX).
-** '1' = mur (rouge)
-** '0' = sol (noir)
-** 'P' = joueur (bleu)
-** 'C' = collectible (jaune)
-** 'E' = sortie (vert)
-** Retourne blanc si caractère inconnu (sécurité / debug)
+** Maps a map character to a color (MLX hex format).
+** '1' = wall (red)
+** '0' = floor (black)
+** 'P' = player (blue)
+** 'C' = collectible (yellow)
+** 'E' = exit (green)
+** Returns white if character is unknown (safety / debug)
 */
 int	get_color(char c)
 {
 	if (c == '1')
-        return (0x00FF0000); /* rouge */
-    if (c == '0')
-        return (0x00000000); /* noir */
-    if (c == 'P')
-        return (0x000000FF); /* bleu */
-    if (c == 'C')
-        return (0x00FFFF00); /* jaune */
-    if (c == 'E')
-        return (0x0000FF00); /* vert */
-    return (0x00FFFFFF);     /* blanc si bug */
+		return (0x00FF0000);
+	if (c == '0')
+		return (0x00000000);
+	if (c == 'P')
+		return (0x000000FF);
+	if (c == 'C')
+		return (0x00FFFF00);
+	if (c == 'E')
+		return (0x0000FF00);
+	return (0x00FFFFFF);
 }
 
 /*
 ** draw_tile
 ** ----------
-** Dessine un carré (tuile) de taille TILE × TILE pixels
-** à la position (tx, ty) de la grille.
-** Chaque pixel est coloré avec la couleur passée en paramètre.
+** Draws a square (tile) of size TILE x TILE pixels
+** at grid position (tx, ty).
+** Each pixel is colored with the given color.
 **
-** tx, ty = coordonnées en tuiles (pas en pixels)
-** color  = couleur hexadécimale MLX
+** tx, ty = tile coordinates (not pixels)
+** color  = MLX hex color
 */
 void	draw_tile(t_game *g, int tx, int ty, int color)
 {
-	int x;
+	int	x;
 	int	y;
 
 	y = 0;
@@ -57,15 +69,15 @@ void	draw_tile(t_game *g, int tx, int ty, int color)
 /*
 ** render_map
 ** ----------
-** Parcourt toute la map 2D et affiche les images correspondantes :
-** - sol pour chaque case
-** - mur si '1'
-** - collectible si 'C'
-** - sortie si 'E'
+** Walks the whole 2D map and draws the matching images:
+** - floor for each tile
+** - wall if '1'
+** - collectible if 'C'
+** - exit if 'E'
 **
-** Ensuite, affiche le joueur par-dessus à sa position actuelle.
+** Then draws the player on top at the current position.
 **
-** Cette fonction est appelée pour "rafraîchir" l'écran complet.
+** This function is called to "refresh" the full screen.
 */
 void	render_map(t_game *g)
 {
@@ -95,11 +107,11 @@ void	render_map(t_game *g)
 /*
 ** put_img
 ** ----------
-** Affiche une image MLX dans la fenêtre.
-** Convertit les coordonnées de tuiles (x, y)
-** en coordonnées pixels (x * TILE, y * TILE).
+** Draws an MLX image in the window.
+** Converts tile coordinates (x, y)
+** to pixel coordinates (x * TILE, y * TILE).
 **
-** C'est un petit helper pour éviter de répéter mlx_put_image_to_window partout.
+** Small helper to avoid repeating mlx_put_image_to_window everywhere.
 */
 void	put_img(t_game *g, void *img, int x, int y)
 {

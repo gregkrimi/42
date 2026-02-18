@@ -1,15 +1,27 @@
+/* ************************************************************************** */
+/*                                                                            */
+/*                                                        :::      ::::::::   */
+/*   map_debug.c                                        :+:      :+:    :+:   */
+/*                                                    +:+ +:+         +:+     */
+/*   By: gpelmard <gpelmard@student.42.fr>          +#+  +:+       +#+        */
+/*                                                +#+#+#+#+#+   +#+           */
+/*   Created: 2026/02/18 14:25:57 by gpelmard          #+#    #+#             */
+/*   Updated: 2026/02/18 14:25:58 by gpelmard         ###   ########.fr       */
+/*                                                                            */
+/* ************************************************************************** */
+
 #include "so_long.h"
 
 /*
 ** print_map_file
 ** --------------
-** Ouvre le fichier de map et affiche son contenu brut sur la sortie standard.
-** Sert surtout pour debug : vérifier que le fichier est bien lu.
+** Opens the map file and prints its raw contents to stdout.
+** Mainly for debug: check that the file is read correctly.
 **
-** - Ouvre le fichier en lecture (O_RDONLY)
-** - Lit ligne par ligne avec get_next_line
-** - Écrit chaque ligne telle quelle puis la free
-** - Ferme le fichier à la fin
+** - Open the file read-only (O_RDONLY)
+** - Read line by line with get_next_line
+** - Write each line as-is then free it
+** - Close the file at the end
 */
 void	print_map_file(char *path)
 {
@@ -35,9 +47,9 @@ void	print_map_file(char *path)
 /*
 ** print_map
 ** ---------
-** Affiche la map chargée (g->map) ligne par ligne, puis affiche
-** ses dimensions (width, height).
-** Utile pour debug après load_map.
+** Prints the loaded map (g->map) line by line, then prints
+** its dimensions (width, height).
+** Useful for debug after load_map.
 */
 void	print_map(t_game *g)
 {

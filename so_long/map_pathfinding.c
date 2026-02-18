@@ -1,14 +1,26 @@
+/* ************************************************************************** */
+/*                                                                            */
+/*                                                        :::      ::::::::   */
+/*   map_pathfinding.c                                  :+:      :+:    :+:   */
+/*                                                    +:+ +:+         +:+     */
+/*   By: gpelmard <gpelmard@student.42.fr>          +#+  +:+       +#+        */
+/*                                                +#+#+#+#+#+   +#+           */
+/*   Created: 2026/02/18 14:26:28 by gpelmard          #+#    #+#             */
+/*   Updated: 2026/02/18 14:26:29 by gpelmard         ###   ########.fr       */
+/*                                                                            */
+/* ************************************************************************** */
+
 #include "so_long.h"
 
 /*
 ** copy_map
 ** ----------
-** Crée une copie de la map du jeu.
-** - Alloue un tableau de chaînes (char **)
-** - Duplique chaque ligne avec ft_strdup
+** Creates a copy of the game map.
+** - Allocates an array of strings (char **)
+** - Duplicates each line with ft_strdup
 **
-** Utile pour faire des tests (ex: flood fill) sans modifier g->map.
-** Retourne NULL si une allocation échoue (et libère ce qui a déjà été alloué).
+** Useful for tests (e.g. flood fill) without modifying g->map.
+** Returns NULL if an allocation fails (and frees what was allocated).
 */
 char	**copy_map(t_game *g)
 {
@@ -35,13 +47,13 @@ char	**copy_map(t_game *g)
 /*
 ** walkable
 ** ----------
-** Indique si une case est "marchable" pour le flood fill.
-** Ici, on autorise :
-** - '0' sol
+** Tells if a tile is "walkable" for flood fill.
+** Here we allow:
+** - '0' floor
 ** - 'C' collectible
-** - 'E' sortie
-** - 'P' joueur
-** Retourne 1 si walkable, sinon 0.
+** - 'E' exit
+** - 'P' player
+** Returns 1 if walkable, otherwise 0.
 */
 int	walkable(char c)
 {
@@ -53,44 +65,43 @@ int	walkable(char c)
 /*
 ** flood
 ** ----------
-** Algorithme de flood fill (récursif) sur une copie de map.
+** Recursive flood fill on a map copy.
 **
-** Marque toutes les cases accessibles depuis (x, y) avec 'V' (visited).
-** Le flood s'arrête si :
-** - on sort des limites
-** - la case est déjà visitée ('V')
-** - la case n'est pas walkable (mur, etc.)
+** Marks all tiles reachable from (x, y) with 'V' (visited).
+** Flood stops if:
+** - out of bounds
+** - the tile is already visited ('V')
+** - the tile is not walkable (wall, etc.)
 **
-** Paramètres :
-** cpy = map copiée à modifier
-** w/h = largeur/hauteur de la map
-** x/y = position de départ / position courante
+** Parameters:
+** f   = context (copied map + dimensions)
+** x/y = start position / current position
 */
-void	flood(char **cpy, int w, int h, int x, int y)
+void	flood(t_flood *f, int x, int y)
 {
-	if (x < 0 || y < 0 || x >= w || y >= h)
-		return;
-	if (cpy[y][x] == 'V')
-		return;
-	if (walkable(cpy[y][x]) == 0)
-		return;
-	cpy[y][x] = 'V';
-	flood(cpy, w, h, x + 1, y);
-	flood(cpy, w, h, x - 1, y);
-	flood(cpy, w, h, x, y + 1);
-	flood(cpy, w, h, x, y - 1);
+	if (x < 0 || y < 0 || x >= f->w || y >= f->h)
+		return ;
+	if (f->cpy[y][x] == 'V')
+		return ;
+	if (walkable(f->cpy[y][x]) == 0)
+		return ;
+	f->cpy[y][x] = 'V';
+	flood(f, x + 1, y);
+	flood(f, x - 1, y);
+	flood(f, x, y + 1);
+	flood(f, x, y - 1);
 }
 
 /*
 ** is_unreachable_target
 ** ----------
-** Vérifie si une case "cible" (collectible ou exit) est inaccessible
-** après le flood fill.
+** Checks if a target tile (collectible or exit) is unreachable
+** after the flood fill.
 **
-** - Si g->map[i][j] est 'C' ou 'E' et que cpy[i][j] n'est pas 'V',
-**   alors la cible n'a pas été atteinte → inaccessible.
+** - If g->map[i][j] is 'C' or 'E' and cpy[i][j] is not 'V',
+**   then the target was not reached -> unreachable.
 **
-** Retourne 1 si inaccessible, sinon 0.
+** Returns 1 if unreachable, otherwise 0.
 */
 int	is_unreachable_target(t_game *g, char **cpy, int i, int j)
 {
@@ -104,14 +115,14 @@ int	is_unreachable_target(t_game *g, char **cpy, int i, int j)
 /*
 ** check_targets_reachable
 ** ----------
-** Parcourt toute la map et vérifie que toutes les cibles sont atteignables
-** (tous les 'C' et le 'E').
+** Scans the whole map and checks that all targets are reachable
+** (all 'C' and the 'E').
 **
-** Suppose que flood() a déjà été appelé et que cpy contient les 'V'.
+** Assumes flood() has already been called and cpy contains the 'V's.
 **
-** Retour :
-** - 1 si au moins une cible est inaccessible
-** - 0 si tout est atteignable
+** Return:
+** - 1 if at least one target is unreachable
+** - 0 if everything is reachable
 */
 int	check_targets_reachable(t_game *g, char **cpy)
 {

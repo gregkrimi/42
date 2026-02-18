@@ -1,21 +1,33 @@
+/* ************************************************************************** */
+/*                                                                            */
+/*                                                        :::      ::::::::   */
+/*   player_controls.c                                  :+:      :+:    :+:   */
+/*                                                    +:+ +:+         +:+     */
+/*   By: gpelmard <gpelmard@student.42.fr>          +#+  +:+       +#+        */
+/*                                                +#+#+#+#+#+   +#+           */
+/*   Created: 2026/02/18 14:39:24 by gpelmard          #+#    #+#             */
+/*   Updated: 2026/02/18 14:39:46 by gpelmard         ###   ########.fr       */
+/*                                                                            */
+/* ************************************************************************** */
+
 #include "so_long.h"
 
 /*
 ** try_move
 ** ----------
-** Tente de déplacer le joueur selon un offset (dx, dy).
+** Tries to move the player by an offset (dx, dy).
 **
-** Étapes :
-** 1. Calcule la nouvelle position (nx, ny)
-** 2. Si mur ('1') → on annule le déplacement
-** 3. Si collectible ('C') → on le ramasse (nb_c--)
-** 4. Met à jour la position du joueur
-** 5. Incrémente le compteur de moves
-** 6. Redessine la map
-** 7. Si on est sur la sortie ('E') ET tous les collectibles sont pris → victoire
+** Steps:
+** 1. Compute the new position (nx, ny)
+** 2. If wall ('1') -> cancel the move
+** 3. If collectible ('C') -> pick it up (nb_c--)
+** 4. Update the player position
+** 5. Increment the moves counter
+** 6. Redraw the map
+** 7. If on the exit ('E') AND all collectibles are taken -> win
 **
-** dx, dy = direction du mouvement :
-** (-1,0) gauche | (1,0) droite | (0,-1) haut | (0,1) bas
+** dx, dy = movement direction:
+** (-1,0) left | (1,0) right | (0,-1) up | (0,1) down
 */
 void	try_move(t_game *g, int dx, int dy)
 {
@@ -24,8 +36,8 @@ void	try_move(t_game *g, int dx, int dy)
 
 	nx = g->player_x + dx;
 	ny = g->player_y + dy;
-	if (g->map[ny][nx]  == '1')
-		return;
+	if (g->map[ny][nx] == '1')
+		return ;
 	if (g->map[ny][nx] == 'C')
 	{
 		g->nb_c -= 1;
@@ -36,7 +48,7 @@ void	try_move(t_game *g, int dx, int dy)
 	g->moves += 1;
 	ft_printf("Moves: %d\n", g->moves);
 	render_map(g);
-	if (g->map[ny][nx] ==  'E' && g->nb_c == 0)
+	if (g->map[ny][nx] == 'E' && g->nb_c == 0)
 	{
 		ft_printf("YOU WIN\n");
 		close_game(g);
@@ -46,28 +58,28 @@ void	try_move(t_game *g, int dx, int dy)
 /*
 ** handle_key
 ** ----------
-** Gère les entrées clavier.
-** Associe chaque touche à une direction ou à la fermeture du jeu.
+** Handles keyboard input.
+** Maps each key to a direction or to closing the game.
 **
-** ESC → quitte le jeu
-** W/Z → haut
-** S   → bas
-** A/Q → gauche
-** D   → droite
+** ESC -> quit the game
+** W/Z -> up
+** S   -> down
+** A/Q -> left
+** D   -> right
 **
-** Appelle try_move() avec le bon déplacement.
+** Calls try_move() with the correct movement.
 */
 int	handle_key(int keycode, t_game *g)
 {
 	if (keycode == 65307)
 		close_game(g);
-	if (keycode == 119 || keycode == 122) // up
+	if (keycode == 119 || keycode == 122)
 		try_move(g, 0, -1);
-	if (keycode == 115) // down
+	if (keycode == 115)
 		try_move(g, 0, 1);
-	if (keycode == 97 || keycode ==  113)
-		try_move(g, -1, 0); // left
+	if (keycode == 97 || keycode == 113)
+		try_move(g, -1, 0);
 	if (keycode == 100)
-		try_move(g, 1, 0); // right
+		try_move(g, 1, 0);
 	return (0);
 }
