@@ -6,7 +6,7 @@
 /*   By: gpelmard <gpelmard@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/18 14:26:11 by gpelmard          #+#    #+#             */
-/*   Updated: 2026/02/18 14:26:12 by gpelmard         ###   ########.fr       */
+/*   Updated: 2026/02/18 15:25:22 by gpelmard         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -43,6 +43,13 @@ void	remove_newline(char *s)
 ** Adds a new line into the dynamic g->map array.
 ** Allocate a new array, copy the old pointers,
 ** add the new line, then free the old array.
+** count + 2: +1 for the new line, +1 for the NULL terminator.
+**
+** Steps:
+** - copy existing line pointers into the new array
+** - append the new line at index count
+** - NULL-terminate the array
+** - free the old array container (lines are kept)
 */
 char	**push_line(char **map, char *line, int count)
 {
@@ -68,13 +75,11 @@ char	**push_line(char **map, char *line, int count)
 ** append_loaded_line
 ** ------------------
 ** Processes a line read from the file:
-** - remove the '\n'
+** - remove the '\n' (from get next line)
 ** - add it to the map
 ** - update the height
-**
-** This function is local (static) because it is only used by load_map.
 */
-static int	append_loaded_line(t_game *g, char *line, int fd)
+int	append_loaded_line(t_game *g, char *line, int fd)
 {
 	char	**new_map;
 

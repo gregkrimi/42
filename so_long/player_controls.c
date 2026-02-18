@@ -62,10 +62,10 @@ void	try_move(t_game *g, int dx, int dy)
 ** Maps each key to a direction or to closing the game.
 **
 ** ESC -> quit the game
-** W/Z -> up
-** S   -> down
-** A/Q -> left
-** D   -> right
+** W/Z or Up Arrow    -> up
+** S   or Down Arrow  -> down
+** A/Q or Left Arrow  -> left
+** D   or Right Arrow -> right
 **
 ** Calls try_move() with the correct movement.
 */
@@ -73,13 +73,13 @@ int	handle_key(int keycode, t_game *g)
 {
 	if (keycode == 65307)
 		close_game(g);
-	if (keycode == 119 || keycode == 122)
+	if (keycode == 119 || keycode == 122 || keycode == 65362)
 		try_move(g, 0, -1);
-	if (keycode == 115)
+	if (keycode == 115 || keycode == 65364)
 		try_move(g, 0, 1);
-	if (keycode == 97 || keycode == 113)
+	if (keycode == 97 || keycode == 113 || keycode == 65361)
 		try_move(g, -1, 0);
-	if (keycode == 100)
+	if (keycode == 100 || keycode == 65363)
 		try_move(g, 1, 0);
 	return (0);
 }

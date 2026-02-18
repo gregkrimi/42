@@ -1,3 +1,5 @@
+*This project has been created as part of the 42 curriculum by gpelmard.*
+
 # so_long
 
 A small 2D game made with MiniLibX as part of the 42 school curriculum.
@@ -8,7 +10,7 @@ The player must collect all collectibles and then reach the exit to win.
 
 ## 🎮 Gameplay
 
-- Move: WASD or ZQSD
+- Move: WASD or ZQSD (or Arrow keys)
 - ESC or window cross: quit
 - Collect all Coins
 - Reach Exit (green icon) to win
@@ -19,6 +21,7 @@ The player must collect all collectibles and then reach the exit to win.
 ## 📦 Build
 
 ### Linux (minilibx-linux)
+don't forget to add minilibx in the repo
 
 ```bash
 make
@@ -229,4 +232,3 @@ AI (ChatGPT) was used only as a learning assistant:
 - generating placeholder sprites (XPM assets)
 
 All logic, implementation, and decisions were written and understood by me.
-

@@ -13,6 +13,28 @@
 #include "so_long.h"
 
 /*
+** draw_moves
+** ----------
+** Displays the current move counter in the window using MLX text.
+** It builds a small "Moves: N" string and draws it at a fixed position.
+*/
+static void	draw_moves(t_game *g)
+{
+	char	*num;
+	char	*label;
+
+	num = ft_itoa(g->moves);
+	if (!num)
+		return ;
+	label = ft_strjoin("Moves: ", num);
+	free(num);
+	if (!label)
+		return ;
+	mlx_string_put(g->mlx, g->win, 8, 16, 0x00FFFFFF, label);
+	free(label);
+}
+
+/*
 ** get_color
 ** ----------
 ** Maps a map character to a color (MLX hex format).
@@ -102,6 +124,7 @@ void	render_map(t_game *g)
 		i++;
 	}
 	put_img(g, g->img_player, g->player_x, g->player_y);
+	draw_moves(g);
 }
 
 /*

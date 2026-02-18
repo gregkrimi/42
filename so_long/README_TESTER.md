@@ -97,16 +97,7 @@ Le tester attend:
 - `ERROR SUMMARY: 0 errors from 0 contexts`
 - pas de leak `definitely/indirectly/possibly lost`
 
-### 4) Gameplay (logique)
-
-Le tester compile un mini test unitaire contre `player_controls.c` pour verifier:
-- collision contre mur (pas de deplacement)
-- deplacement libre (position + compteur de moves)
-- pickup collectible (`nb_c` decremente + case remplacee par `0`)
-- victoire sur `E` seulement quand tous les collectibles sont ramasses
-- mapping clavier de base (`D` et `ESC`)
-
-### 5) Valid map sans erreur (mode graphique)
+### 4) Valid map sans erreur (mode graphique)
 
 - si `xvfb-run` est disponible, le tester lance une map valide dans un display virtuel
 - objectif: verifier qu'une map valide ne sort pas d'erreur immediate
