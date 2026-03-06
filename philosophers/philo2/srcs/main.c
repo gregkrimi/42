@@ -6,5 +6,8 @@ int	main(int argc, char **argv)
 
 	if (parse_arguments(argc, argv, &rules) != 0)
 		return (1);
+	if (init_simulation(&rules) != 0)
+		return (1);
+	cleanup_simulation(&rules);
 	return (0);
 }

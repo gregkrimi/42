@@ -1,23 +1,56 @@
 #ifndef PHILO_H
 # define PHILO_H
 
-#include <unistd.h>
-#include <limits.h>
+# include <unistd.h>
+# include <limits.h>
+# include <stdlib.h>
+# include <pthread.h>
+# include <sys/time.h>
 
+typedef struct s_rules	t_rules;
+
+typedef struct s_philo
+{
+	int			id;
+	int			meals_eaten;
+	long		last_meal_ms;
+	int			left_fork;
+	int			right_fork;
+	pthread_t	thread;
+	t_rules		*rules;
+}	t_philo;
 
 typedef struct s_rules
 {
-	int		philosopher_count;
-	long	time_to_die;
-	long	time_to_eat;
-	long	time_to_sleep;
-	int		must_eat_count;
+	int				philosopher_count;
+	long			time_to_die;
+	long			time_to_eat;
+	long			time_to_sleep;
+	int				must_eat_count;
+
+	long			start_time_ms;
+	int				stop_simulation;
+
+	pthread_mutex_t	stop_mutex;
+	pthread_mutex_t	meal_mutex;
+	pthread_mutex_t	print_mutex;
+	pthread_mutex_t	*forks;
+
+	t_philo			*philos;
 }	t_rules;
 
-int	ft_atol(const char *s, long *out);
-int	is_positive_number(const char *s);
-int	print_error(const char *msg);
-size_t ft_strlen(const char *s);
-int	parse_long_positive(const char *arg, long *dst, const char *err_msg);
-int	parse_arguments(int argc, char **argv, t_rules *rules);
+/* parsing / utils (ce que tu as deja) */
+int		ft_atol(const char *s, long *out);
+int		is_positive_number(const char *s);
+int		print_error(const char *msg);
+size_t	ft_strlen(const char *s);
+int		parse_long_positive(const char *arg, long *dst, const char *err_msg);
+int		parse_arguments(int argc, char **argv, t_rules *rules);
+int		init_simulation(t_rules *rules);
+void	cleanup_simulation(t_rules *rules);
+int		is_simulation_stopped(t_rules *rules);
+void	set_simulation_stop(t_rules *rules, int	value);
+
+
+
 #endif
