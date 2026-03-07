@@ -6,7 +6,7 @@ CFLAGS = -Wall -Wextra -Werror -pthread
 SRCDIR = srcs
 OBJDIR = objs
 
-SRCS = main.c parse.c util.c init.c
+SRCS = main.c parse.c util.c init.c init2.c
 # addprefix ajoute "srcs/" devant chaque fichier de SRCS.
 # Exemple: "main.c" devient "srcs/main.c".
 SRC = $(addprefix $(SRCDIR)/,$(SRCS))

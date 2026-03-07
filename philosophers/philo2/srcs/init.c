@@ -1,12 +1,15 @@
 #include "philo.h"
 
 /*
-** Initializes the simulation.
-** Sets up the mutex used to protect printf from concurrent threads.
+** Initialise les ressources globales:
+** - stop flag + stop mutex
+** - print mutex
+** - forks (tableau de mutex)
 */
 int	init_simulation(t_rules *rules)
 {
 	rules->stop_simulation = 0;
+	rules->forks = NULL;
 	if (pthread_mutex_init(&rules->stop_mutex, NULL) != 0)
 		return (print_error("stop mutex init failed"));
 	if (pthread_mutex_init(&rules->print_mutex, NULL) != 0)
@@ -14,13 +17,32 @@ int	init_simulation(t_rules *rules)
 		pthread_mutex_destroy(&rules->stop_mutex);
 		return (print_error("print mutex init failed"));
 	}
+	if (init_forks(rules) != 0)
+	{
+		pthread_mutex_destroy(&rules->print_mutex);
+		pthread_mutex_destroy(&rules->stop_mutex);
+		return (1);
+	}
 	return (0);
 }
 /*
-** Destroy the mutex used for printing and clean simulation resources.
+** Destroy the mutex created by init simulation and clean simulation resources.
 */
 void	cleanup_simulation(t_rules *rules)
 {
+	int	i;
+
+	if (rules->forks)
+	{
+		i = 0;
+		while (i < rules->philosopher_count)
+		{
+			pthread_mutex_destroy(&rules->forks[i]);
+			i++;
+		}
+		free (rules->forks);
+		rules->forks = NULL;
+	}
 	pthread_mutex_destroy(&rules->print_mutex);
 	pthread_mutex_destroy(&rules->stop_mutex);
 }
