@@ -22,6 +22,10 @@ typedef struct s_philo
 
 typedef struct s_rules
 {
+	int				stop_mutex_ready;
+	int				print_mutex_ready;
+	int				meal_mutex_ready;
+
 	int				philosopher_count;
 	long			time_to_die;
 	long			time_to_eat;

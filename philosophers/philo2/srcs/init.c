@@ -9,39 +9,29 @@
 int	init_simulation(t_rules *rules)
 {
 	int	i;
-	
+
 	rules->stop_simulation = 0;
 	rules->philos = NULL;
 	rules->forks = NULL;
+	rules->stop_mutex_ready = 0;
+	rules->print_mutex_ready = 0;
+	rules->meal_mutex_ready = 0;
 	if (pthread_mutex_init(&rules->stop_mutex, NULL) != 0)
 		return (print_error("stop mutex init failed"));
+	rules->stop_mutex_ready = 1;
 	if (pthread_mutex_init(&rules->print_mutex, NULL) != 0)
-	{
-		pthread_mutex_destroy(&rules->stop_mutex);
-		return (print_error("print mutex init failed"));
-	}
+		return (cleanup_simulation(rules), print_error("print mutex init failed"));
+	rules->print_mutex_ready = 1;
+	if (pthread_mutex_init(&rules->meal_mutex, NULL) != 0)
+		return (cleanup_simulation(rules), print_error("meal mutex init failed"));
+	rules->meal_mutex_ready = 1;
 	if (init_forks(rules) != 0)
-	{
-		pthread_mutex_destroy(&rules->print_mutex);
-		pthread_mutex_destroy(&rules->stop_mutex);
-		return (1);
-	}
+		return (cleanup_simulation(rules), 1);
 	if (init_philos(rules) != 0)
-	{
-		destroy_forks(rules, rules->philosopher_count);
-		pthread_mutex_destroy(&rules->print_mutex);
-		pthread_mutex_destroy(&rules->stop_mutex);
-		return (1);
-	}
+		return (cleanup_simulation(rules), 1);
 	rules->start_time_ms = current_time_ms();
 	if (rules->start_time_ms < 0)
-	{
-		destroy_philos(rules);
-		destroy_forks(rules, rules->philosopher_count);
-		pthread_mutex_destroy(&rules->print_mutex);
-		pthread_mutex_destroy(&rules->stop_mutex);
-		return (print_error("gettimeofday failed"));
-	}
+		return (cleanup_simulation(rules), print_error("gettimeofday failed"));
 	i = 0;
 	while (i < rules->philosopher_count)
 	{
@@ -69,8 +59,21 @@ void	cleanup_simulation(t_rules *rules)
 		rules->forks = NULL;
 	}
 	destroy_philos(rules);
-	pthread_mutex_destroy(&rules->print_mutex);
-	pthread_mutex_destroy(&rules->stop_mutex);
+	if (rules->print_mutex_ready)
+	{
+		pthread_mutex_destroy(&rules->print_mutex);
+		rules->print_mutex_ready = 0;
+	}
+	if (rules->stop_mutex_ready)
+	{
+		pthread_mutex_destroy(&rules->stop_mutex);
+		rules->stop_mutex_ready = 0;
+	}
+	if (rules->meal_mutex_ready)
+	{
+		pthread_mutex_destroy(&rules->meal_mutex);
+		rules->meal_mutex_ready = 0;
+	}
 }
 /*
 ** Safely read the stop_simulation flag using a stop mutex.
