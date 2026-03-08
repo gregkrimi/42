@@ -8,6 +8,8 @@
 */
 int	init_simulation(t_rules *rules)
 {
+	int	i;
+	
 	rules->stop_simulation = 0;
 	rules->philos = NULL;
 	rules->forks = NULL;
@@ -30,6 +32,21 @@ int	init_simulation(t_rules *rules)
 		pthread_mutex_destroy(&rules->print_mutex);
 		pthread_mutex_destroy(&rules->stop_mutex);
 		return (1);
+	}
+	rules->start_time_ms = current_time_ms();
+	if (rules->start_time_ms < 0)
+	{
+		destroy_philos(rules);
+		destroy_forks(rules, rules->philosopher_count);
+		pthread_mutex_destroy(&rules->print_mutex);
+		pthread_mutex_destroy(&rules->stop_mutex);
+		return (print_error("gettimeofday failed"));
+	}
+	i = 0;
+	while (i < rules->philosopher_count)
+	{
+		rules->philos[i].last_meal_ms = rules->start_time_ms;
+		i++;
 	}
 	return (0);
 }
