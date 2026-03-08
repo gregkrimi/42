@@ -52,6 +52,9 @@ int		is_simulation_stopped(t_rules *rules);
 void	set_simulation_stop(t_rules *rules, int	value);
 int		init_forks(t_rules *rules);
 void	destroy_forks(t_rules *rules, int count);
+int		init_philos(t_rules *rules);
+void	destroy_philos(t_rules *rules);
+
 
 
 #endif

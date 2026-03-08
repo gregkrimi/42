@@ -9,6 +9,7 @@
 int	init_simulation(t_rules *rules)
 {
 	rules->stop_simulation = 0;
+	rules->philos = NULL;
 	rules->forks = NULL;
 	if (pthread_mutex_init(&rules->stop_mutex, NULL) != 0)
 		return (print_error("stop mutex init failed"));
@@ -19,6 +20,13 @@ int	init_simulation(t_rules *rules)
 	}
 	if (init_forks(rules) != 0)
 	{
+		pthread_mutex_destroy(&rules->print_mutex);
+		pthread_mutex_destroy(&rules->stop_mutex);
+		return (1);
+	}
+	if (init_philos(rules) != 0)
+	{
+		destroy_forks(rules, rules->philosopher_count);
 		pthread_mutex_destroy(&rules->print_mutex);
 		pthread_mutex_destroy(&rules->stop_mutex);
 		return (1);
@@ -43,6 +51,7 @@ void	cleanup_simulation(t_rules *rules)
 		free (rules->forks);
 		rules->forks = NULL;
 	}
+	destroy_philos(rules);
 	pthread_mutex_destroy(&rules->print_mutex);
 	pthread_mutex_destroy(&rules->stop_mutex);
 }
