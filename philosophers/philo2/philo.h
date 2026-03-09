@@ -59,5 +59,9 @@ void	destroy_forks(t_rules *rules, int count);
 int		init_philos(t_rules *rules);
 void	destroy_philos(t_rules *rules);
 long	current_time_ms(void);
+void	set_last_meal(t_philo *philo, long value);
+long	get_last_meal(t_philo *philo);
+void	increment_meals(t_philo *philo);
+int		get_meals_eaten(t_philo *philo);
 
 #endif
