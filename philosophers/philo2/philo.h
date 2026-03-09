@@ -66,5 +66,6 @@ void	increment_meals(t_philo *philo);
 int		get_meals_eaten(t_philo *philo);
 long	time_since_start_ms(t_rules *rules);
 void	print_state(t_philo *philo, const char *msg);
-
+int		start_simulation(t_rules *rules);
+void	*philo_routine(void *arg);
 #endif
