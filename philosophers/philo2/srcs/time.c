@@ -14,3 +14,12 @@ long	current_time_ms(void)
 	return (tv.tv_sec * 1000L + tv.tv_usec / 1000L);
 	
 }
+long	time_since_start_ms(t_rules *rules)
+{
+	long	now;
+
+	now = current_time_ms();
+	if (now < 0)
+		return (0);
+	return (now - rules->start_time_ms);
+}

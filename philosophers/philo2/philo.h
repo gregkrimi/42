@@ -6,6 +6,7 @@
 # include <stdlib.h>
 # include <pthread.h>
 # include <sys/time.h>
+# include <stdio.h>
 
 typedef struct s_rules	t_rules;
 
@@ -63,5 +64,7 @@ void	set_last_meal(t_philo *philo, long value);
 long	get_last_meal(t_philo *philo);
 void	increment_meals(t_philo *philo);
 int		get_meals_eaten(t_philo *philo);
+long	time_since_start_ms(t_rules *rules);
+void	print_state(t_philo *philo, const char *msg);
 
 #endif

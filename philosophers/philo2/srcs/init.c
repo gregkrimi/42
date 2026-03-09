@@ -38,6 +38,7 @@ int	init_simulation(t_rules *rules)
 		rules->philos[i].last_meal_ms = rules->start_time_ms;
 		i++;
 	}
+	print_state(&rules->philos[0], "is thinking");
 	return (0);
 }
 /*

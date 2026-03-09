@@ -48,7 +48,7 @@ int		start_simulation(t_rules *rules);
 void	cleanup_simulation(t_rules *rules);
 
 long	current_time_ms(void);
-long	timestamp_ms(t_rules *rules);
+long	time_since_start_ms(t_rules *rules);
 void	smart_sleep(long duration_ms, t_rules *rules);
 
 int		sim_stopped(t_rules *rules);

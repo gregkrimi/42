@@ -14,7 +14,7 @@ long	current_time_ms(void)
 /*
 ** Returns elapsed milliseconds since simulation start.
 */
-long	timestamp_ms(t_rules *rules)
+long	time_since_start_ms(t_rules *rules)
 {
 	return (current_time_ms() - rules->start_time_ms);
 }
