@@ -1,5 +1,18 @@
 #include "philo.h"
 
+/*
+** Program entry point.
+**
+** Step-by-step flow:
+** 1) Validate and parse command-line arguments.
+** 2) Initialize every shared resource (mutexes, forks, philosophers).
+** 3) Start the simulation logic (thread creation + execution + join).
+** 4) Release all resources before exiting.
+**
+** Return value:
+** - 0 when everything succeeds.
+** - 1 as soon as one step fails.
+*/
 int	main(int argc, char **argv)
 {
 	t_rules	rules;

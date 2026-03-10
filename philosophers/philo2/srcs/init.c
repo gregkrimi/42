@@ -1,10 +1,20 @@
 #include "philo.h"
 
 /*
-** Initialise les ressources globales:
-** - stop flag + stop mutex
-** - print mutex
-** - forks (tableau de mutex)
+** Initialize all shared simulation resources in a safe order.
+**
+** Order matters because if one step fails, cleanup_simulation() must know
+** exactly what is already valid and can be destroyed.
+**
+** Initialization done here:
+** 1) reset runtime pointers/flags in rules
+** 2) create global mutexes: stop, print, meal
+** 3) allocate + init forks mutex array
+** 4) allocate + fill philosopher table
+** 5) capture common simulation start timestamp
+** 6) set each philosopher last_meal_ms to start timestamp
+**
+** Any failure triggers immediate cleanup and returns non-zero.
 */
 int	init_simulation(t_rules *rules)
 {
@@ -40,8 +50,18 @@ int	init_simulation(t_rules *rules)
 	}
 	return (0);
 }
+
 /*
-** Destroy the mutex created by init simulation and clean simulation resources.
+** Free every resource created during initialization/execution.
+**
+** This function is safe to call on partial initialization because it checks:
+** - whether pointers are non-NULL before free/destroy
+** - whether each global mutex was actually initialized (ready flags)
+**
+** Destruction order used here:
+** 1) forks mutex array
+** 2) philosophers array
+** 3) print/stop/meal global mutexes
 */
 void	cleanup_simulation(t_rules *rules)
 {
@@ -55,7 +75,7 @@ void	cleanup_simulation(t_rules *rules)
 			pthread_mutex_destroy(&rules->forks[i]);
 			i++;
 		}
-		free (rules->forks);
+		free(rules->forks);
 		rules->forks = NULL;
 	}
 	destroy_philos(rules);
@@ -75,22 +95,33 @@ void	cleanup_simulation(t_rules *rules)
 		rules->meal_mutex_ready = 0;
 	}
 }
+
 /*
-** Safely read the stop_simulation flag using a stop mutex.
+** Read stop_simulation in a thread-safe way.
+**
+** Why lock for a simple int read?
+** - multiple threads may read/write this field concurrently
+** - without synchronization this is a data race (undefined behavior)
+**
+** This accessor centralizes the mutex protocol to avoid mistakes.
 */
-int	is_simulation_stopped(t_rules *rules)
+int	simulation_stopped(t_rules *rules)
 {
 	int	value;
 
-	pthread_mutex_lock(&(rules->stop_mutex));
+	pthread_mutex_lock(&rules->stop_mutex);
 	value = rules->stop_simulation;
 	pthread_mutex_unlock(&rules->stop_mutex);
 	return (value);
 }
+
 /*
-** Safely set the stop_simulation flag using the stop_mutex.
+** Write stop_simulation in a thread-safe way.
+**
+** Used when one thread decides that the simulation must end
+** (for example death detected, or stopping condition reached later).
 */
-void	set_simulation_stop(t_rules *rules, int	value)
+void	set_simulation_stop(t_rules *rules, int value)
 {
 	pthread_mutex_lock(&rules->stop_mutex);
 	rules->stop_simulation = value;

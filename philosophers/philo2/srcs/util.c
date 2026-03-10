@@ -1,6 +1,12 @@
 #include "philo.h"
 
-size_t ft_strlen(const char *s)
+/*
+** Compute the length of a C string (number of chars before '\0').
+**
+** This project uses a local helper to stay independent from external
+** libraries and keep behavior explicit for beginners.
+*/
+size_t	ft_strlen(const char *s)
 {
 	size_t	i;
 
@@ -10,6 +16,13 @@ size_t ft_strlen(const char *s)
 	return (i);
 }
 
+/*
+** Print a standardized error line on stderr:
+** "Error: <message>\n"
+**
+** Returning 1 allows compact call sites:
+**   return (print_error("..."));
+*/
 int	print_error(const char *msg)
 {
 	write(2, "Error: ", 7);
@@ -18,6 +31,14 @@ int	print_error(const char *msg)
 	return (1);
 }
 
+/*
+** Check if a string is a valid unsigned decimal number.
+**
+** Accepted examples: "3", "42", "0009"
+** Rejected examples: "", NULL, "-2", "+7", "12a"
+**
+** Note: this function only validates syntax, not range.
+*/
 int	is_positive_number(const char *s)
 {
 	int	i;
@@ -33,15 +54,18 @@ int	is_positive_number(const char *s)
 	}
 	return (1);
 }
+
 /*
-On veut vérifier que:
-val * 10 + digit <= LONG_MAX
-
-On réarrange:
-val <= (LONG_MAX - digit) / 10
-
-Donc si:
-val > (LONG_MAX - digit) / 10         ca va overflow */      
+** Convert a validated decimal string to long with overflow protection.
+**
+** Before doing "val = val * 10 + digit", we ensure it is safe:
+**   val <= (LONG_MAX - digit) / 10
+** If this condition is false, the next step would overflow a long.
+**
+** Returns:
+** - 0 on success and writes result to *out.
+** - 1 if the string is invalid or conversion would overflow.
+*/
 int	ft_atol(const char *s, long *out)
 {
 	int		i;
@@ -55,10 +79,10 @@ int	ft_atol(const char *s, long *out)
 	while (s[i])
 	{
 		digit = s[i] - '0';
-		if (val > (LONG_MAX - digit) / 10 )
+		if (val > (LONG_MAX - digit) / 10)
 			return (1);
 		val = val * 10 + digit;
-		i++; 
+		i++;
 	}
 	*out = val;
 	return (0);

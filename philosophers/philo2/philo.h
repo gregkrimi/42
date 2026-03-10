@@ -53,7 +53,7 @@ int		parse_long_positive(const char *arg, long *dst, const char *err_msg);
 int		parse_arguments(int argc, char **argv, t_rules *rules);
 int		init_simulation(t_rules *rules);
 void	cleanup_simulation(t_rules *rules);
-int		is_simulation_stopped(t_rules *rules);
+int		simulation_stopped(t_rules *rules);
 void	set_simulation_stop(t_rules *rules, int	value);
 int		init_forks(t_rules *rules);
 void	destroy_forks(t_rules *rules, int count);
@@ -68,4 +68,9 @@ long	time_since_start_ms(t_rules *rules);
 void	print_state(t_philo *philo, const char *msg);
 int		start_simulation(t_rules *rules);
 void	*philo_routine(void *arg);
+void	smart_sleep(long duration_ms, t_rules *rules);
+void	eat_once(t_philo *philo);
+void	single_philo_case(t_philo *philo);
+void	drop_forks(t_philo *philo);
+void	take_forks(t_philo *philo);
 #endif

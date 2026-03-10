@@ -1,8 +1,14 @@
 #include "philo.h"
 
 /*
-** Alloue rules->forks puis initialise 1 mutex par fourchette (les fourchettes sont des mutex).
-** En cas d'échec au milieu, on nettoie ce qui a déjà été fait.
+** Allocate and initialize one mutex per fork.
+**
+** There are exactly philosopher_count forks in the classic circular table.
+** Each fork is modeled by a pthread_mutex_t.
+**
+** Failure handling:
+** - If one mutex init fails in the middle, we destroy only the mutexes that
+**   were already initialized (0..i-1) and free the array.
 */
 int	init_forks(t_rules *rules)
 {
@@ -23,9 +29,13 @@ int	init_forks(t_rules *rules)
 	}
 	return (0);
 }
+
 /*
-** Détruit les mutex forks déjà initialisés (count),
-** puis libère le tableau.
+** Destroy "count" fork mutexes then release the forks array.
+**
+** This function is used both in normal cleanup and in partial-failure cleanup.
+** "count" allows us to safely handle the case where only part of the array
+** was initialized.
 */
 void	destroy_forks(t_rules *rules, int count)
 {
@@ -37,16 +47,23 @@ void	destroy_forks(t_rules *rules, int count)
 		pthread_mutex_destroy(&rules->forks[i]);
 		i++;
 	}
-	free (rules->forks);
+	free(rules->forks);
 	rules->forks = NULL;
 }
+
 /*
-Pour faire un cercle : (i + 1) % n
-Exemple avec n = 5 :
-(4 + 1) % 5 = 5 % 5 = 0
-Donc on revient au premier index.
-C’est ce qui permet que le dernier philosophe prenne la fourchette 0.
-give each philo access to global rules
+** Allocate and initialize philosopher structures.
+**
+** Mapping logic:
+** - id is 1-based for display clarity (1..N)
+** - left_fork is index i
+** - right_fork is (i + 1) % N to close the circle
+**   example for N=5: philosopher index 4 uses right fork 0
+**
+** Each philosopher also receives:
+** - meals_eaten initialized to 0
+** - last_meal_ms initialized to 0 (updated later at simulation start)
+** - pointer to shared rules structure
 */
 int	init_philos(t_rules *rules)
 {
@@ -54,7 +71,7 @@ int	init_philos(t_rules *rules)
 
 	rules->philos = malloc(sizeof(t_philo) * rules->philosopher_count);
 	if (!rules->philos)
-		return(print_error("philos malloc failed"));
+		return (print_error("philos malloc failed"));
 	i = 0;
 	while (i < rules->philosopher_count)
 	{
@@ -68,6 +85,12 @@ int	init_philos(t_rules *rules)
 	}
 	return (0);
 }
+
+/*
+** Release philosopher array and reset pointer.
+**
+** Kept as a dedicated helper to keep cleanup_simulation() readable.
+*/
 void	destroy_philos(t_rules *rules)
 {
 	if (rules->philos)
