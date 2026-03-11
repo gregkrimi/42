@@ -19,17 +19,14 @@ void	*philo_routine(void *arg)
 		return (single_philo_case(philo), NULL);
 	while (!simulation_stopped(philo->rules))
 	{
-		take_forks(philo);
-		if (simulation_stopped(philo->rules))
-		{
-			drop_forks(philo);
+		if (!take_forks(philo))
 			break ;
-		}
 		eat_once(philo);
 		drop_forks(philo);
 		print_state(philo, "is sleeping");
 		smart_sleep(philo->rules->time_to_sleep, philo->rules);
 		print_state(philo, "is thinking");
+		thinking_desync(philo);
 	}
 	return (NULL);
 }
