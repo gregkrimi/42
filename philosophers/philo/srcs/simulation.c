@@ -117,13 +117,13 @@ void	single_philo_case(t_philo *philo)
 void	monitor_simulation(t_rules *rules)
 {
 	int		i;
-	long 	now;
+	long	now;
 	long	last_meal;
 
 	while (!simulation_stopped(rules))
 	{
 		i = 0;
-		while(i < rules->philosopher_count && !simulation_stopped(rules))
+		while (i < rules->philosopher_count && !simulation_stopped(rules))
 		{
 			now = current_time_ms();
 			last_meal = get_last_meal(&rules->philos[i]);
@@ -140,6 +140,6 @@ void	monitor_simulation(t_rules *rules)
 			set_simulation_stop(rules, 1);
 			return ;
 		}
-		usleep(500);
+		usleep(200);
 	}
 }

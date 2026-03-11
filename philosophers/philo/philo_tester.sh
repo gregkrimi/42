@@ -349,6 +349,34 @@ test_stress_must_eat() {
 	fi
 }
 
+test_stress_eat_sleep_100ms() {
+	local runs=8
+	local i
+	local timed_out=0
+	local died=0
+
+	info "stress eat_sleep_100ms: runs=$runs args='5 700 50 50 3' margin=t_die-(eat+sleep)=600ms"
+	for i in $(seq 1 "$runs"); do
+		run_program "8s" 5 700 50 50 3
+		if [[ $CASE_EC -eq 124 ]]; then
+			timed_out=$((timed_out + 1))
+			continue
+		fi
+		if (( "$(death_count)" > 0 )); then
+			died=$((died + 1))
+		fi
+	done
+	if (( timed_out > 0 )); then
+		fail "stress eat_sleep_100ms: $timed_out/$runs runs timed out"
+		return
+	fi
+	if (( died > 0 )); then
+		warn "stress eat_sleep_100ms: $died/$runs runs ended with death"
+	else
+		pass "stress eat_sleep_100ms: no death in $runs runs"
+	fi
+}
+
 test_many_philos_quick() {
 	run_program "10s" 200 200 60 60 1
 	if [[ $CASE_EC -eq 124 ]]; then
@@ -442,6 +470,7 @@ test_death_stop_case
 test_must_eat_case
 test_death_timing_single
 test_stress_must_eat
+test_stress_eat_sleep_100ms
 test_many_philos_quick
 
 if (( RUN_HELGRIND == 1 )); then

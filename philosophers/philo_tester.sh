@@ -425,6 +425,7 @@ run_stress_profiles() {
 	# From less constrained to more constrained.
 	run_stress_profile "relaxed_must_eat" 4 8s no_death 5 1500 200 200 yes 3
 	run_stress_profile "comfortable_must_eat" 6 8s no_death 5 1200 200 200 yes 3
+	run_stress_profile "eat_sleep_100ms" 8 8s no_death 5 700 50 50 yes 3
 	run_stress_profile "balanced_must_eat" 8 8s no_death 5 1000 200 200 yes 3
 	run_stress_profile "tight_must_eat" 10 8s allow_death 5 800 200 200 yes 3
 	run_stress_profile "very_tight_death" 8 4s strict_no_death 3 420 200 200 no
