@@ -74,4 +74,6 @@ void	single_philo_case(t_philo *philo);
 void	drop_forks(t_philo *philo);
 void	take_forks(t_philo *philo);
 void	monitor_simulation(t_rules *rules);
+void	print_death(t_philo *philo);
+int		everyone_ate_enough(t_rules *rules);
 #endif

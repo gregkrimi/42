@@ -34,27 +34,4 @@ void print_death(t_philo *philo)
 	printf("%ld %d died\n", time_since_start_ms(philo->rules), philo->id);
 	pthread_mutex_unlock(&philo->rules->print_mutex);
 }
-void	monitor_simulation(t_rules *rules)
-{
-	int		i;
-	long 	now;
-	long	last_meal;
 
-	while (!simulation_stopped(rules))
-	{
-		i = 0;
-		while(i < rules->philosopher_count && !simulation_stopped(rules))
-		{
-			now = current_time_ms();
-			last_meal = get_last_meal(&rules->philos[i]);
-			if (now >= 0 && now - last_meal >= rules->time_to_die)
-			{
-				set_simulation_stop(rules, 1);
-				print_death(&rules->philos[i]);
-				return ;
-			}
-			i++;
-		}
-		usleep(500);
-	}
-}
