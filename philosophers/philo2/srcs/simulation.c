@@ -6,10 +6,7 @@
 ** Current pedagogical version:
 ** - small stagger for even IDs to reduce immediate contention
 ** - special path for the 1-philosopher case
-** - execute one full cycle:
-**   take forks -> eat -> drop forks -> sleep -> think
-**
-** Note: later steps can evolve this into a loop with a monitor.
+** - run in a loop until global stop is requested
 */
 void	*philo_routine(void *arg)
 {
@@ -20,12 +17,20 @@ void	*philo_routine(void *arg)
 		usleep(1000);
 	if (philo->rules->philosopher_count == 1)
 		return (single_philo_case(philo), NULL);
-	take_forks(philo);
-	eat_once(philo);
-	drop_forks(philo);
-	print_state(philo, "is sleeping");
-	smart_sleep(philo->rules->time_to_sleep, philo->rules);
-	print_state(philo, "is thinking");
+	while (!simulation_stopped(philo->rules))
+	{
+		take_forks(philo);
+		if (simulation_stopped(philo->rules))
+		{
+			drop_forks(philo);
+			break ;
+		}
+		eat_once(philo);
+		drop_forks(philo);
+		print_state(philo, "is sleeping");
+		smart_sleep(philo->rules->time_to_sleep, philo->rules);
+		print_state(philo, "is thinking");
+	}
 	return (NULL);
 }
 
@@ -39,13 +44,18 @@ int	create_threads(t_rules *rules, int *created)
 {
 	int	i;
 
+	rules->start_time_ms = current_time_ms();
+	if (rules->start_time_ms < 0)
+		return (print_error("gettimeofday failed"));
 	i = 0;
 	while (i < rules->philosopher_count)
 	{
+		set_last_meal(&rules->philos[i], rules->start_time_ms);
 		if (pthread_create(&rules->philos[i].thread, NULL,
 				philo_routine, &rules->philos[i]) != 0)
 		{
 			*created = i;
+			set_simulation_stop(rules, 1);
 			return (print_error("pthread_create failed"));
 		}
 		i++;
@@ -60,9 +70,8 @@ int	create_threads(t_rules *rules, int *created)
 ** Steps:
 ** 1) create all philosopher threads
 ** 2) if creation fails, join already-created threads
-** 3) otherwise, join all threads until simulation work completes
-**
-** This function is responsible for thread lifetime management.
+** 3) run monitor
+** 4) join all threads
 */
 int	start_simulation(t_rules *rules)
 {
@@ -79,6 +88,7 @@ int	start_simulation(t_rules *rules)
 		}
 		return (1);
 	}
+	monitor_simulation(rules);
 	i = 0;
 	while (i < rules->philosopher_count)
 	{

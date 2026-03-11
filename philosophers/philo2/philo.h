@@ -73,4 +73,5 @@ void	eat_once(t_philo *philo);
 void	single_philo_case(t_philo *philo);
 void	drop_forks(t_philo *philo);
 void	take_forks(t_philo *philo);
+void	monitor_simulation(t_rules *rules);
 #endif
