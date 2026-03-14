@@ -114,32 +114,3 @@ void	single_philo_case(t_philo *philo)
 	smart_sleep(philo->rules->time_to_die, philo->rules);
 	pthread_mutex_unlock(&philo->rules->forks[philo->left_fork]);
 }
-void	monitor_simulation(t_rules *rules)
-{
-	int		i;
-	long	now;
-	long	last_meal;
-
-	while (!simulation_stopped(rules))
-	{
-		i = 0;
-		while (i < rules->philosopher_count && !simulation_stopped(rules))
-		{
-			now = current_time_ms();
-			last_meal = get_last_meal(&rules->philos[i]);
-			if (now >= 0 && now - last_meal >= rules->time_to_die)
-			{
-				set_simulation_stop(rules, 1);
-				print_death(&rules->philos[i]);
-				return ;
-			}
-			i++;
-		}
-		if (everyone_ate_enough(rules) == 1)
-		{
-			set_simulation_stop(rules, 1);
-			return ;
-		}
-		usleep(200);
-	}
-}

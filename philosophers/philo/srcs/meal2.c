@@ -1,5 +1,16 @@
 #include "philo.h"
 
+/*
+** Return 1 only when every philosopher reached must_eat_count.
+**
+** Behavior:
+** - if must_eat_count is not set (< 0), this condition is disabled -> return 0
+** - otherwise, scan all philosophers and compare meals_eaten under lock via
+**   get_meals_eaten()
+**
+** This helper is used by the monitor to stop the simulation cleanly when the
+** optional meal objective is fully reached.
+*/
 int	everyone_ate_enough(t_rules *rules)
 {
 	int	i;

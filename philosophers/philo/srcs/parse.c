@@ -47,10 +47,12 @@ int	parse_optional_meals(int argc, char **argv, t_rules *rules)
 	if (argc == 5)
 		return (0);
 	if (parse_long_positive(argv[5], &value,
-			"number_of_times_each_philosopher_must_eat must be a positive integer"))
+			"number_of_times_each_philosopher_must_eat "
+			"must be a positive integer"))
 		return (1);
 	if (value > INT_MAX)
-		return (print_error("number_of_times_each_philosopher_must_eat is too large"));
+		return (print_error("number_of_times_each_philosopher_must_eat "
+				"is too large"));
 	rules->must_eat_count = (int)value;
 	return (0);
 }
@@ -75,7 +77,8 @@ int	parse_arguments(int argc, char **argv, t_rules *rules)
 	long	value;
 
 	if (argc != 5 && argc != 6)
-		return (print_error("usage: ./philo n_philo t_die t_eat t_sleep [n_meals]"));
+		return (print_error("usage: ./philo n_philo t_die t_eat "
+				"t_sleep [n_meals]"));
 	if (parse_long_positive(argv[1], &value,
 			"number_of_philosophers must be a positive integer"))
 		return (1);
