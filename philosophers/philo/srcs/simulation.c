@@ -1,3 +1,15 @@
+/* ************************************************************************** */
+/*                                                                            */
+/*                                                        :::      ::::::::   */
+/*   simulation.c                                       :+:      :+:    :+:   */
+/*                                                    +:+ +:+         +:+     */
+/*   By: gpelmard <gpelmard@student.42.fr>          +#+  +:+       +#+        */
+/*                                                +#+#+#+#+#+   +#+           */
+/*   Created: 2026/03/16 14:50:57 by gpelmard          #+#    #+#             */
+/*   Updated: 2026/03/16 14:50:58 by gpelmard         ###   ########.fr       */
+/*                                                                            */
+/* ************************************************************************** */
+
 #include "philo.h"
 
 /*
@@ -48,8 +60,8 @@ int	create_threads(t_rules *rules, int *created)
 	while (i < rules->philosopher_count)
 	{
 		set_last_meal(&rules->philos[i], rules->start_time_ms);
-		if (pthread_create(&rules->philos[i].thread, NULL,
-				philo_routine, &rules->philos[i]) != 0)
+		if (pthread_create(&rules->philos[i].thread, NULL, philo_routine,
+				&rules->philos[i]) != 0)
 		{
 			*created = i;
 			set_simulation_stop(rules, 1);

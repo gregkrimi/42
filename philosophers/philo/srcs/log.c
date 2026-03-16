@@ -1,3 +1,15 @@
+/* ************************************************************************** */
+/*                                                                            */
+/*                                                        :::      ::::::::   */
+/*   log.c                                              :+:      :+:    :+:   */
+/*                                                    +:+ +:+         +:+     */
+/*   By: gpelmard <gpelmard@student.42.fr>          +#+  +:+       +#+        */
+/*                                                +#+#+#+#+#+   +#+           */
+/*   Created: 2026/03/16 14:50:37 by gpelmard          #+#    #+#             */
+/*   Updated: 2026/03/16 14:52:00 by gpelmard         ###   ########.fr       */
+/*                                                                            */
+/* ************************************************************************** */
+
 #include "philo.h"
 
 /*
@@ -24,14 +36,14 @@ void	print_state(t_philo *philo, const char *msg)
 		printf("%ld %d %s\n", time_since_start_ms(rules), philo->id, msg);
 	pthread_mutex_unlock(&rules->print_mutex);
 }
+
 /*
 ** Print death message once, without passer par print_state(),
 ** because print_state() blocks messages after stop_simulation = 1.
 */
-void print_death(t_philo *philo)
+void	print_death(t_philo *philo)
 {
 	pthread_mutex_lock(&philo->rules->print_mutex);
 	printf("%ld %d died\n", time_since_start_ms(philo->rules), philo->id);
 	pthread_mutex_unlock(&philo->rules->print_mutex);
 }
-
