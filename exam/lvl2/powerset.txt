@@ -27,7 +27,7 @@ but not this one:
 3 2
 5
 
-In case of a malloc error your program will exit with the code 1.
+In case of a malloc error your program will exit with the code 1. 
 
 We will not test with invalid sets (for example '1 1 2').
 
