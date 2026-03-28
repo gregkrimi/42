@@ -80,16 +80,16 @@ static int	solve_column(int col, int n, int *positions,
 	char *rows, char *diag_down, char *diag_up)
 {
 	int		row;
-	size_t	down_index;
-	size_t	up_index;
+	int	down_index;
+	int	up_index;
 
 	if (col == n)
 		return (print_solution(positions, n));
 	row = 0;
 	while (row < n)
 	{
-		down_index = (size_t)(row - col + n - 1);
-		up_index = (size_t)(row + col);
+		down_index = (int)(row - col + n - 1);
+		up_index = (int)(row + col);
 		if (!rows[row] && !diag_down[down_index] && !diag_up[up_index])
 		{
 			positions[col] = row;
@@ -116,7 +116,7 @@ static int	solve_column(int col, int n, int *positions,
 int	main(int argc, char **argv)
 {
 	int		n;
-	size_t	diag_count;
+	int	diag_count;
 	int		*positions;
 	char	*rows;
 	char	*diag_down;
@@ -128,9 +128,9 @@ int	main(int argc, char **argv)
 	n = atoi(argv[1]);
 	if (n <= 0)
 		return (0);
-	diag_count = (size_t)(2 * n - 1);
-	positions = malloc((size_t)n * sizeof(int));
-	rows = calloc((size_t)n, sizeof(char));
+	diag_count = (int)(2 * n - 1);
+	positions = malloc((int)n * sizeof(int));
+	rows = calloc((int)n, sizeof(char));
 	diag_down = calloc(diag_count, sizeof(char));
 	diag_up = calloc(diag_count, sizeof(char));
 	if (positions == NULL || rows == NULL || diag_down == NULL || diag_up == NULL)
