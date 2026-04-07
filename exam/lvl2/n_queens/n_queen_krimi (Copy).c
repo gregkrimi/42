@@ -63,22 +63,25 @@ void print_tab(int *tab, int n)
 
 int main(int argc, char **argv)
 {
-    int n;
+    int len;
+    //int *tab;
     
     if (argc != 2)
     {
         return (1);
     }
-    n = (int)atoi(argv[1]);
-    if (n <= 0)
+    len = (int)atoi(argv[1]);
+    if (len <= 0)
         return (0);
-    int tab[n];
+    int tab[len];
+    //tab = malloc(sizeof(*n / int) * n);
     // tab[0] = 1;
     // tab[1] = 3;
     // fprintf(stdout, "%d\n", is_safe(tab, 2, 0));
     // fprintf(stdout, "%d\n", is_safe(tab, 2, 1));
     // fprintf(stdout, "%d\n", is_safe(tab, 2, 2));
     //print_tab(tab, n);
-    solve(tab, 0, n);
+    solve(tab, 0, len);
+    //free(tab);
     return (0);
 }

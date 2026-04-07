@@ -44,40 +44,29 @@ size_t ft_strlen(char *s)
 
 int ft_str_append_mem(char **s1, char *s2, size_t size2)
 {
-	if (size2 == 0)
-		return (0);
+	size_t	size1;
+	char	*tmp;
 
-  	size_t size1;
 	if (*s1 == NULL)
 		size1 = 0;
 	else
 		size1 = ft_strlen(*s1);
-  	char *tmp = malloc(size2 + size1 + 1);
-  	if (!tmp)
-    	return 1;
+	tmp = malloc(size2 + size1 + 1);
+	if (!tmp)
+		return (0);
 	ft_memcpy(tmp, *s1, size1);
 	ft_memcpy(tmp + size1, s2, size2);
 	tmp[size1 + size2] = '\0';
-  	free(*s1);
-  	*s1 = tmp;
-	return 0; 
+	free(*s1);
+	*s1 = tmp;
+	return (1);
 }
 
 int ft_str_append_str(char **s1, char *s2)
 {
-  return ft_str_append_mem(s1, s2, ft_strlen(s2));
-}
-
-int	main(void)
-{
-	char	*str;
-	char	find[100] = "World ";
-
-	str = NULL;
-	ft_str_append_str(&str, find);
-	printf("%s\n",str);
-	free (str);
-	return (0);
+	if (s2 == NULL)
+		return (0);
+	return (ft_str_append_mem(s1, s2, ft_strlen(s2)));
 }
 
 void *ft_memmove(void *dest, const void *src, size_t n)
@@ -110,51 +99,89 @@ void *ft_memmove(void *dest, const void *src, size_t n)
 
 char *get_next_line(int fd)
 {
-  	static 	char b[BUFFER_SIZE + 1] = "";
-  	char 	*ret = NULL;
-  	char 	*tmp = ft_strchr(b, '\n');
-  	size_t	i;
-	int 	read_ret;
+	static char	b[BUFFER_SIZE + 1] = "";
+	char		*ret;
+	char		*tmp;
+	size_t		i;
+	int			read_ret;
 
-  while(tmp == NULL)
-  {
-    if (str_append_str(&ret, b) == 0)
-	{
-		free(ret);
-		return (NULL);
-	}
-   
-	read_ret = read(fd, b, BUFFER_SIZE);
-    if (read_ret == -1)
-	{
-		free(ret);
-		return (NULL);
-	}
-	if (read_ret == 0)
-		break;
-	b[read_ret] = '\0';
+	ret = NULL;
 	tmp = ft_strchr(b, '\n');
-  }
-  if (tmp)
-  {
-	  if (str_append_mem(&ret, b, tmp - b + 1) == 1)
-	  {
-		free(ret);
-		return NULL;
-	  }
-	  i = 0;
-	  while (tmp[i + 1])
-	  {
-		b[i] = tmp[i + 1];
-		i++;
-	  }
-	  b[i] = '\0';
-  }
-  if (ret == NULL || ret[0] == '\0')
-  {
-    free(ret);
-    return NULL;
-  }
-  b[0] = '\0';
-  return ret;
+	while (tmp == NULL)
+	{
+		if (ft_str_append_str(&ret, b) == 0)
+		{
+			free(ret);
+			return (NULL);
+		}
+		read_ret = read(fd, b, BUFFER_SIZE);
+		if (read_ret == -1)
+		{
+			free(ret);
+			return (NULL);
+		}
+		if (read_ret == 0)
+			break ;
+		b[read_ret] = '\0';
+		tmp = ft_strchr(b, '\n');
+	}
+	if (tmp)
+	{
+		if (ft_str_append_mem(&ret, b, tmp - b + 1) == 0)
+		{
+			free(ret);
+			return (NULL);
+		}
+		i = 0;
+		while (tmp[i + 1])
+		{
+			b[i] = tmp[i + 1];
+			i++;
+		}
+		b[i] = '\0';
+	}
+	else
+	{
+		if (ret == NULL || ret[0] == '\0')
+		{
+			free(ret);
+			return (NULL);
+		}
+		b[0] = '\0';
+	}
+	return (ret);
 }
+
+#ifdef TEST_GNL
+int	main(int ac, char **av)
+{
+	int		fd;
+	int		line_no;
+	char	*line;
+
+	if (ac != 2)
+	{
+		printf("Usage: %s <file>\n", av[0]);
+		return (1);
+	}
+	fd = open(av[1], O_RDONLY);
+	if (fd < 0)
+	{
+		perror("open");
+		return (1);
+	}
+	line_no = 1;
+	line = get_next_line(fd);
+	while (line)
+	{
+		printf("[%d] %s", line_no, line);
+		if (ft_strchr(line, '\n') == NULL)
+			printf("\n");
+		free(line);
+		line = get_next_line(fd);
+		line_no++;
+	}
+	close(fd);
+	return (0);
+}
+#endif

@@ -106,6 +106,6 @@ int	main(int argc, char **argv)
 	copy_str(sorted, input);
 	sort_str(sorted, len);
 	fill_tab(used, len);
-	print_permutations(sorted, len, 0, current, used);
+	//print_permutations(sorted, len, 0, current, used);
 	return (0);
 }
