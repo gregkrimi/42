@@ -212,7 +212,7 @@ int	env_name_match(char *env, char *name, unsigned int len)
 ** Si aucun = n existe, toute la string est le nom.
 ** Exemple: USER=krimi retourne 4, EMPTY retourne 5.
 */
-unsigned int	get_export_key_len(char *var)
+int	get_export_key_len(char *var)
 {
 	char	*equal;
 

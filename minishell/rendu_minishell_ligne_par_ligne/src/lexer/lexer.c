@@ -38,6 +38,7 @@
 t_token	*new_token(t_token_type type, char *value)
 {
 	t_token	*token;
+
 	token = malloc(sizeof(t_token));
 	if (!token)
 		return (NULL);
@@ -46,6 +47,7 @@ t_token	*new_token(t_token_type type, char *value)
 	token->next = NULL;
 	return (token);
 }
+
 /*
 ** add_token() ajoute un token a la fin de la liste chainee.
 **
@@ -86,10 +88,11 @@ t_token	*new_token(t_token_type type, char *value)
 void	add_token(t_token **list, t_token *new)
 {
 	t_token	*current;
+
 	if (!*list)
 	{
 		*list = new;
-		return;
+		return ;
 	}
 	current = *list;
 	while (current->next)

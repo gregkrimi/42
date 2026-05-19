@@ -14,6 +14,7 @@
 void	ft_putendl_fd(char *s, int fd)
 {
 	size_t	i;
+
 	i = 0;
 	if (s == NULL)
 		return ;

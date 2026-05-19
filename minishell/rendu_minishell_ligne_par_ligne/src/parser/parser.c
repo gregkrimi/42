@@ -33,6 +33,7 @@
 t_cmd	*new_cmd(void)
 {
 	t_cmd	*cmd;
+
 	cmd = malloc(sizeof(t_cmd));
 	if (!cmd)
 		return (NULL);
@@ -41,6 +42,7 @@ t_cmd	*new_cmd(void)
 	cmd->next = NULL;
 	return (cmd);
 }
+
 /*
 ** add_arg() ajoute une string a la fin de cmd->args.
 **
@@ -99,14 +101,15 @@ t_cmd	*new_cmd(void)
 */
 void	add_arg(t_cmd *cmd, char *value)
 {
-	char **new_list_args;
-	int	i;
+	char	**new_list_args;
+	int		i;
+
 	i = 0;
 	while (cmd->args && cmd->args[i])
 		i++;
 	new_list_args = malloc(sizeof(char *) * (i + 2));
 	if (!new_list_args)
-		return;
+		return ;
 	i = 0;
 	while (cmd->args && cmd->args[i])
 	{
@@ -116,9 +119,10 @@ void	add_arg(t_cmd *cmd, char *value)
 	new_list_args[i] = value;
 	i++;
 	new_list_args[i] = NULL;
-	free (cmd->args);
+	free(cmd->args);
 	cmd->args = new_list_args;
 }
+
 /*
 ** check_redir_target() verifie qu'une redirection est suivie d'un mot.
 **

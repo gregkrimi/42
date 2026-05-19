@@ -1,25 +1,28 @@
 #ifndef MINISHELL_H
-#	define MINISHELL_H
-#	define	_GNU_SOURCE
-#	include <stdio.h>
-#	include <stdlib.h>
-#	include <unistd.h>
-#	include <sys/wait.h>
-#	include <string.h>
-#	include <fcntl.h>
-#	include <readline/readline.h>
-#	include <readline/history.h>
-#	include <signal.h>
-#	include <limits.h>
-#	include "libft.h"
-extern int g_signal;
+# define MINISHELL_H
+# define _GNU_SOURCE
+# include <stdio.h>
+# include <stdlib.h>
+# include <unistd.h>
+# include <sys/wait.h>
+# include <string.h>
+# include <fcntl.h>
+# include <readline/readline.h>
+# include <readline/history.h>
+# include <signal.h>
+# include <limits.h>
+# include "libft.h"
+
+extern int	g_signal;
+
 typedef enum e_quote
 {
 	Q_NONE,
 	Q_SINGLE,
 	Q_DOUBLE
-} t_quote;
-typedef	enum	e_token_type
+}	t_quote;
+
+typedef enum e_token_type
 {
 	TK_WORD,
 	TK_PIPE,
@@ -28,6 +31,7 @@ typedef	enum	e_token_type
 	TK_HEREDOC,
 	TK_APPEND,
 }	t_token_type;
+
 typedef enum e_redir_type
 {
 	R_IN,
@@ -35,6 +39,7 @@ typedef enum e_redir_type
 	R_APPEND,
 	R_HEREDOC
 }	t_redir_type;
+
 typedef struct s_redir
 {
 	t_redir_type	type;
@@ -44,23 +49,27 @@ typedef struct s_redir
 	int				heredoc_expand;
 	struct s_redir	*next;
 }	t_redir;
-typedef	struct s_token
+
+typedef struct s_token
 {
 	t_token_type	type;
 	char			*value;
 	struct s_token	*next;
 }	t_token;
-typedef	struct s_cmd
+
+typedef struct s_cmd
 {
 	char			**args;
 	t_redir			*redirs;
 	struct s_cmd	*next;
 }	t_cmd;
-typedef	struct s_shell
+
+typedef struct s_shell
 {
 	char	**env;
 	int		exit_code;
 }	t_shell;
+
 typedef struct s_expand_state
 {
 	char	*arg;
@@ -69,6 +78,7 @@ typedef struct s_expand_state
 	char	*result;
 	t_quote	quote;
 }	t_expand_state;
+
 int		word_len(char *line, int i);
 char	**ft_copy_env(char **envp);
 char	*safe_strjoin(char *s1, char *s2);
@@ -80,8 +90,8 @@ int		check_redir_target(t_token *tok);
 int		check_pipe_syntax(t_cmd *current, t_token *tok);
 void	add_redir(t_cmd *cmd, t_redir_type type, char *file);
 char	*find_path(char *cmd, t_shell *shell);
-void    execute(t_cmd *cmd, t_shell *shell);
-void    execute_pipes(t_cmd *cmds, t_shell *shell);
+void	execute(t_cmd *cmd, t_shell *shell);
+void	execute_pipes(t_cmd *cmds, t_shell *shell);
 void	print_command_not_found(char *cmd);
 int		execute_empty_command(t_cmd *cmd, t_shell *shell);
 void	execute_pipe_child(t_cmd *cmd, t_shell *shell, int prev_fd, int fd[2]);
@@ -112,7 +122,7 @@ int		print_identifier_error(char *cmd, char *var);
 int		is_valid_export_name(char *var);
 int		is_valid_unset_name(char *var);
 int		env_name_match(char *env, char *name, unsigned int len);
-unsigned int	get_export_key_len(char *var);
+int		get_export_key_len(char *var);
 char	*get_env_value(char *name, t_shell *shell);
 int		is_var_start(char c);
 int		is_var_char(char c);
@@ -136,4 +146,5 @@ void	set_exit_from_status(t_shell *shell, int status);
 void	free_cmds(t_cmd **list);
 void	free_tokens(t_token **list);
 void	free_redirs(t_redir *redirs);
+
 #endif

@@ -18,6 +18,7 @@ int	ft_count_words(const char *s, char c)
 	int	count;
 	int	i;
 	int	inword;
+
 	count = 0;
 	i = 0;
 	inword = 0;

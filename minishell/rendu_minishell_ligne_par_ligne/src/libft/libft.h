@@ -5,6 +5,7 @@
 # include <string.h>
 # include <unistd.h>
 # include <limits.h>
+
 void	ft_putchar(char c);
 int		ft_isalpha(int c);
 int		ft_isdigit(int c);
@@ -48,4 +49,5 @@ int		ft_count_words(const char *s, char c);
 int		ft_check_duplicate(char **tab, int start_index);
 void	ft_free_tab(char **tab);
 int		ft_is_valid_long(char *str);
+
 #endif

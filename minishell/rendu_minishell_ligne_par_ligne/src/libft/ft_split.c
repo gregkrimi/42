@@ -18,6 +18,7 @@ static int	count_words(const char *s, char c)
 	int	count;
 	int	i;
 	int	inword;
+
 	count = 0;
 	i = 0;
 	inword = 0;
@@ -34,6 +35,7 @@ static int	count_words(const char *s, char c)
 	}
 	return (count);
 }
+
 /*
 ** LOGIQUE DE LA FONCTION size_of_words()
 **
@@ -50,6 +52,7 @@ static int	count_words(const char *s, char c)
 static size_t	size_of_words(char const *s, char c)
 {
 	size_t	len;
+
 	len = 0;
 	while (s[len] != '\0' && s[len] != c)
 	{
@@ -57,6 +60,7 @@ static size_t	size_of_words(char const *s, char c)
 	}
 	return (len);
 }
+
 /*
 ** LOGIQUE DE LA FONCTION free_split()
 **
@@ -80,6 +84,7 @@ static void	free_split(char **tab, size_t i)
 	free (tab);
 	return ;
 }
+
 /*
 ** ft_split() decoupe une string selon le separateur c.
 **
@@ -98,6 +103,7 @@ char	**ft_split(char const *s, char c)
 	size_t	j;
 	size_t	count;
 	char	**tab_string;
+
 	i = 0;
 	j = 0;
 	if (s == NULL)

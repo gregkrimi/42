@@ -16,6 +16,7 @@ int	ft_check_duplicate(char **tab, int start_index)
 {
 	int		i;
 	int		j;
+
 	i = start_index;
 	while (tab[i])
 	{

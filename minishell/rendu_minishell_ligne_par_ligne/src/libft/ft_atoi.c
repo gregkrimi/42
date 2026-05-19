@@ -17,6 +17,7 @@ static int	is_space(char c)
 		return (1);
 	return (0);
 }
+
 /*
 ** LOGIQUE DE LA FONCTION ft_atoi()
 **
@@ -37,6 +38,7 @@ int	ft_atoi(const char *str)
 	int	i;
 	int	sign;
 	int	result;
+
 	i = 0;
 	sign = 1;
 	result = 0;

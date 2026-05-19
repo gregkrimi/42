@@ -62,6 +62,7 @@ void	handle_sigint(int sigint)
 	rl_redisplay();
 	g_signal = sigint;
 }
+
 /*
 ** Installe les handlers de signaux au démarrage du shell.
 ** Appelée une seule fois dans main() avant la boucle readline.
@@ -108,7 +109,8 @@ void	handle_sigint(int sigint)
 */
 void	setup_signals(void)
 {
-	struct sigaction sa;
+	struct sigaction	sa;
+
 	sa.sa_handler = handle_sigint;
 	sigemptyset(&sa.sa_mask);
 	sa.sa_flags = 0;
@@ -116,6 +118,7 @@ void	setup_signals(void)
 	sa.sa_handler = SIG_IGN;
 	sigaction(SIGQUIT, &sa, NULL);
 }
+
 /*
 ** setup_parent_wait_signals() est utilise quand le shell attend un child.
 **
@@ -160,6 +163,7 @@ void	setup_parent_wait_signals(void)
 	signal(SIGINT, SIG_IGN);
 	signal(SIGQUIT, SIG_IGN);
 }
+
 /*
 ** setup_child_signals() remet les signaux par defaut dans le child.
 **

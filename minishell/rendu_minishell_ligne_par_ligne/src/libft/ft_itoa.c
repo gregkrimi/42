@@ -15,6 +15,7 @@
 static int	num_length(int n)
 {
 	int	len;
+
 	len = 0;
 	if (n == 0)
 		return (1);
@@ -27,6 +28,7 @@ static int	num_length(int n)
 	}
 	return (len);
 }
+
 /*
 ** ft_itoa() convertit un int en string malloc.
 **
@@ -44,6 +46,7 @@ char	*ft_itoa(int n)
 	int				len;
 	char			*char_number;
 	unsigned int	nb;
+
 	nb = n;
 	len = num_length(n);
 	char_number = NULL;

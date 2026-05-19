@@ -14,6 +14,7 @@ char	*ft_strrchr(const char *s, int c)
 	char	cc;
 	size_t	i;
 	char	*last_occurrence;
+
 	i = 0;
 	last_occurrence = NULL;
 	cc = (char)c;

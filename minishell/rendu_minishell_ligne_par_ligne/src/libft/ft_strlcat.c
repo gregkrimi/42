@@ -18,6 +18,7 @@ size_t	ft_strlcat(char *dst, const char *src, size_t dstsize)
 	size_t	len_dst;
 	size_t	len_src;
 	size_t	len_available;
+
 	len_dst = ft_strlen(dst);
 	len_src = ft_strlen(src);
 	if (dstsize <= len_dst)

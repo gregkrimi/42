@@ -17,6 +17,7 @@
 int	ft_is_str_digit(char *str)
 {
 	size_t	i;
+
 	i = 0;
 	if (!str || str[0] == '\0')
 		return (0);

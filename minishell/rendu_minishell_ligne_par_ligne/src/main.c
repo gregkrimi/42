@@ -1,5 +1,7 @@
 #include "minishell.h"
-int g_signal = 0;
+
+int	g_signal = 0;
+
 /*
 ** init_shell() initialise l'environnement, le code retour et les signaux.
 **

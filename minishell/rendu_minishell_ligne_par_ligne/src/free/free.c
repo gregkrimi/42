@@ -43,6 +43,7 @@ void	free_tokens(t_token **list)
 {
 	t_token	*current;
 	t_token	*tmp;
+
 	current = *list;
 	while (current)
 	{
@@ -53,6 +54,7 @@ void	free_tokens(t_token **list)
 		current = tmp;
 	}
 }
+
 /*
 ** Libère toute la liste de commandes créée par le parser.
 **
@@ -103,6 +105,7 @@ void	free_cmds(t_cmd **list)
 	t_cmd			*tmp;
 	t_cmd			*current;
 	unsigned int	i;
+
 	current = *list;
 	while (current)
 	{
@@ -123,6 +126,7 @@ void	free_cmds(t_cmd **list)
 		current = tmp;
 	}
 }
+
 /*
 ** free_redirs() libere la liste de redirections d'une commande.
 **
@@ -162,14 +166,15 @@ void	free_redirs(t_redir *redirs)
 {
 	t_redir	*current;
 	t_redir	*tmp;
+
 	current = redirs;
 	while (current)
 	{
 		tmp = current->next;
-			free(current->file);
-			if (current->heredoc_fd != -1)
-				close(current->heredoc_fd);
-			free(current);
+		free(current->file);
+		if (current->heredoc_fd != -1)
+			close(current->heredoc_fd);
+		free(current);
 		current = tmp;
 	}
 }

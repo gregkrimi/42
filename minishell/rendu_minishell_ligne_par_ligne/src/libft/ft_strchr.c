@@ -14,6 +14,7 @@ char	*ft_strchr(const char *s, int c)
 {
 	char	cc;
 	size_t	i;
+
 	i = 0;
 	cc = (char)c;
 	while (s[i] != '\0')

@@ -42,11 +42,13 @@
 void	ft_pwd(void)
 {
 	char	*cwd;
+
 	cwd = getcwd(NULL, 0);
 	ft_putstr_fd(cwd, 1);
 	ft_putstr_fd("\n", 1);
 	free(cwd);
 }
+
 /*
 ** ft_env() affiche les variables d'environnement visibles par env.
 **
@@ -94,6 +96,7 @@ void	ft_pwd(void)
 void	ft_env(t_shell *shell)
 {
 	unsigned int	i;
+
 	i = 0;
 	while (shell->env && (shell->env)[i])
 	{
@@ -105,6 +108,7 @@ void	ft_env(t_shell *shell)
 		i++;
 	}
 }
+
 /*
 ** ft_exit() quitte le shell.
 **
@@ -164,6 +168,7 @@ void	ft_env(t_shell *shell)
 void	ft_exit(t_cmd *cmd, t_shell *shell)
 {
 	long	code;
+
 	ft_putstr_fd("exit\n", 2);
 	if (!cmd->args[1])
 		exit(shell->exit_code);
