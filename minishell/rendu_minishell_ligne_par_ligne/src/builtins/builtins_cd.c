@@ -46,13 +46,13 @@ static int	set_env_value(t_shell *shell, char *name, char *value)
 }
 
 /*
-** check_cd_args() verifie les erreurs d'arguments de cd.
+** prepare_cd_target() verifie les arguments et choisit la cible de cd.
 **
 ** Exemple complet avec l'evolution des variables :
 **   cmds->args = ["cd", NULL]
 **     cmds->args[1] n'existe pas
-**     affiche "expected argument"
-**     retourne 1
+**     *target recoit la valeur de HOME
+**     retourne 0 si HOME existe
 **
 **   cmds->args = ["cd", "a", "b", NULL]
 **     cmds->args[2] existe
@@ -60,29 +60,43 @@ static int	set_env_value(t_shell *shell, char *name, char *value)
 **     retourne 2
 **
 **   cmds->args = ["cd", "/tmp", NULL]
+**     cmds->args[1] existe
+**     *target recoit "/tmp"
 **     retourne 0
+**
+**   si HOME existe mais vaut "":
+**     *target recoit "." pour garder le dossier courant et reussir
+**
+**   si HOME n'existe pas:
+**     affiche "HOME not set"
+**     retourne 1 pour signaler l'erreur
 */
 /*
-** LOGIQUE DE LA FONCTION check_cd_args()
+** LOGIQUE DE LA FONCTION prepare_cd_target()
 **
-** Role: regrouper une petite etape de la logique du projet.
-** Pourquoi: garder les fonctions courtes et lisibles aide a respecter la
-** Norme et a suivre le flux.
-** Lis ensuite le code de haut en bas: les variables sont preparees, puis l
-** action principale est faite, puis la fonction retourne.
+** Role: refuser les arguments en trop et preparer le chemin cible.
+** Pourquoi: cd sans argument doit utiliser HOME, mais cd a b reste une
+** erreur. Si HOME est vide, "." permet de faire un cd sans deplacement.
+** Exemple: avec HOME=/home/krimi, cd seul met *target sur /home/krimi.
 */
-static int	check_cd_args(t_cmd *cmds)
+static int	prepare_cd_target(t_cmd *cmds, t_shell *shell, char **target)
 {
-	if (!cmds->args[1])
-	{
-		ft_putstr_fd("minishell: cd: expected argument\n", 2);
-		return (1);
-	}
-	if (cmds->args[2])
+	*target = cmds->args[1];
+	if (cmds->args[1] && cmds->args[2])
 	{
 		ft_putstr_fd("minishell: cd: too many arguments\n", 2);
 		return (2);
 	}
+	if (*target)
+		return (0);
+	*target = get_env_value("HOME", shell);
+	if (!*target)
+	{
+		ft_putstr_fd("minishell: cd: HOME not set\n", 2);
+		return (1);
+	}
+	if ((*target)[0] == '\0')
+		*target = ".";
 	return (0);
 }
 
@@ -162,13 +176,14 @@ static int	finish_cd(t_shell *shell, char *old_pwd, char *new_pwd)
 ** Exemple complet avec l'evolution des variables :
 **   cmds->args = ["cd", "/tmp", NULL]
 **
-**   ret = check_cd_args(cmds)
+**   ret = prepare_cd_target(cmds, shell, &target)
+**     target vaut "/tmp", ou HOME si la commande etait juste "cd"
 **     ret = 0 si les arguments sont valides
 **
 **   old_pwd = get_old_pwd(shell)
 **     old_pwd contient l'ancien dossier
 **
-**   chdir("/tmp")
+**   chdir(target)
 **     change le dossier courant du minishell
 **
 **   new_pwd = getcwd(NULL, 0)
@@ -185,18 +200,20 @@ static int	finish_cd(t_shell *shell, char *old_pwd, char *new_pwd)
 ** disparaitrait avec le child.
 ** La fonction met a jour OLDPWD et PWD apres chdir.
 ** Exemple: cd /tmp change vraiment le dossier des prochains prompts.
+** Exemple: cd sans argument change vers HOME.
 */
 int	ft_cd(t_cmd *cmds, t_shell *shell)
 {
 	char	*old_pwd;
 	char	*new_pwd;
+	char	*target;
 	int		ret;
 
-	ret = check_cd_args(cmds);
+	ret = prepare_cd_target(cmds, shell, &target);
 	if (ret)
 		return (ret);
 	old_pwd = get_old_pwd(shell);
-	if (chdir(cmds->args[1]) == -1)
+	if (chdir(target) == -1)
 	{
 		perror("minishell: cd");
 		free(old_pwd);
