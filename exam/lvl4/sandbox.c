@@ -153,3 +153,30 @@ int	sandbox(void (*f)(void), unsigned int timeout, bool verbose)
 	}
 	return (-1);
 }
+
+/*
+** TEST MAIN:
+** A supprimer ou commenter avant de rendre a l'exam.
+*/
+void	nice_function(void)
+{
+}
+
+void	bad_exit_function(void)
+{
+	exit(42);
+}
+
+void	timeout_function(void)
+{
+	while (1)
+		;
+}
+
+int	main(void)
+{
+	sandbox(nice_function, 1, true);
+	sandbox(bad_exit_function, 1, true);
+	sandbox(timeout_function, 1, true);
+	return (0);
+}

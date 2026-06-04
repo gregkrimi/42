@@ -150,3 +150,16 @@ int	picoshell(char **cmds[])
 	}
 	return (ret);
 }
+
+/*
+** TEST MAIN:
+** A supprimer ou commenter avant de rendre a l'exam.
+*/
+int	main(void)
+{
+	char	*cmd1[] = {"echo", "hello", NULL};
+	char	*cmd2[] = {"cat", NULL};
+	char	**cmds[] = {cmd1, cmd2, NULL};
+
+	return (picoshell(cmds));
+}

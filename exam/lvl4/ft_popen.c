@@ -23,6 +23,8 @@
 
 #include <unistd.h>
 #include <stdlib.h>
+#include <stdio.h>
+#include <sys/wait.h>
 
 /*
 ** type == 'r'
@@ -52,7 +54,7 @@ int	ft_popen(const char *file, char *const argv[], char type)
 	int	fd[2];
 	int	pid;
 
-	if (!file || !argv || (type != 'r' && type != 'w'))
+	if (!file || !argv || !(type == 'r' || type == 'w'))
 		return (-1);
 	if (pipe(fd) == -1)
 		return (-1);
@@ -109,4 +111,37 @@ int	ft_popen(const char *file, char *const argv[], char type)
 	}
 	close(fd[0]);
 	return (fd[1]);
+}
+
+/*
+** TEST MAIN:
+** A supprimer ou commenter avant de rendre a l'exam.
+*/
+int	main(void)
+{
+	char	*argv_r[] = {"ls", NULL};
+	char	*argv_w[] = {"cat", NULL};
+	char	buffer[100];
+	int		fd;
+	int		n;
+
+	fd = ft_popen("ls", argv_r, 'r');
+	if (fd == -1)
+		return (1);
+	n = read(fd, buffer, 99);
+	if (n > 0)
+	{
+		buffer[n] = 0;
+		printf("%s", buffer);
+	}
+	close(fd);
+	wait(NULL);
+
+	fd = ft_popen("cat", argv_w, 'w');
+	if (fd == -1)
+		return (1);
+	write(fd, "hello\n", 6);
+	close(fd);
+	wait(NULL);
+	return (0);
 }
