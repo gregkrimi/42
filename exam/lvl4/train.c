@@ -1,80 +1,64 @@
-#include <unistd.h>
+
+
+#include <ctype.h>
 #include <stdio.h>
-#include <stdlib.h>
 
-
-int	ft_popen(const char *file, char *const argv[], char type)
+typedef	struct s_parser
 {
-	int		fd[2];
-	int		pid;
+	char	*s;
+	int		error;
+}	t_parser;
 
-	if (!file || !argv || !(type == 'r' || type == 'w'))
-		return (-1);
-	if (pipe(fd) == -1)
-		return (-1);
-	pid = fork();
-	if (pid == -1)
-	{
-		close(fd[0]);
-		close(fd[1]);
-		return (-1);
-	}
-	if (pid == 0)
-	{
-		if (type == 'r')
-		{
-			close(fd[0]);
-			if (dup2(fd[1], 1) == -1)
-			{
-				close(fd[1]);
-				exit (1);
-			}
-			close(fd[1]);
-		}
-		else
-		{
-			close(fd[1]);
-			if (dup2(fd[0], 0) == -1)
-			{
-				close(fd[0]);
-				exit (1);
-			}
-		}
-		execvp(file, argv);
-		exit (1);
-	}
-	else
-	{
-		if (type == 'r')
-		{
-			close(fd[1]);
-			return(fd[0]);
-		}
-		else
-		{
-			close(fd[0]);
-			return(fd[1]);
-		}
-	}
+int	ft_print_unexpected(char c)
+{
+	if (c == 0)
+		return (printf("unexoected end\n"));
+	return (printf("unexpected token %c\n", c));
 }
-int	main(void)
+int	ft_fail(t_parser *p)
 {
-	int		fd;
-	char	*argv1[] = {"ls", NULL};
-	char	*argv2[] = {"cat", NULL};
-	int		n;
-	char	buffer[1024];
+	p->error = 1;
+	if (ft_print_unexpected(*p->s) < 0)
+		return (1);
+	return (1);
+}
 
-	fd = ft_popen("ls", argv1, 'r');
-	n = read(fd, buffer, 99);
-	if (n > 0)
+int	ft_parse_term(t_parser *p, int *value);
+
+int	ft_parse_factor(t_parser *p, int *value)
+{
+	if (p->error == 1)
+		return (1);
+	if (isdigit((unsigned char)(*p->s)))
 	{
-		buffer[n] = 0;
-		printf("%s\n", buffer);
+		*value = *p->s - '0';
+		p->s++;
+		return (0); 
 	}
-	close(fd);
-	fd = ft_popen("cat", argv2, 'w');
-	write(fd, "hello\n", 6);
-	close(fd);
+	if (*p->s == '(')
+	{
+		p->s++;
+		if (ft_parse_expr(p, value))
+			return (1);
+		if (*p->s != ')')
+			return (ft_fail(p));
+		p->s++;
+		return (0);
+	}
+	return (ft_fail(p));
+}
+int	ft_parse_term(t_parser *p, int *value)
+{
+	int	right;
+
+	if (p->error == 1)
+		return (1);
+	while (*p->s == '*')
+	{
+		p->s++;
+		if (ft_parse_factor(p, &right))
+			return (1);
+		*value *= right; 
+	}
 	return (0);
 }
