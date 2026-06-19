@@ -75,7 +75,7 @@ int	main(int argc, char *argv[], char *env[])
 			else
 			{
 				close(tmp_fd);
-				while(waitpid(-1, NULL, WUNTRACED) != -1)
+				while(waitpid(-1, NULL, 0) != -1)
 					;
 				tmp_fd = dup(STDIN_FILENO);
 			}

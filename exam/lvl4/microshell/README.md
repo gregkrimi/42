@@ -1653,3 +1653,364 @@ echo stdout -> pipe -> wc stdin
 ```
 
 Et il lance chaque commande avec `execve`.
+
+---
+
+# 23. Fiche de révision : ordre pour réécrire le code
+
+Cette fiche sert à savoir quoi écrire dans l'ordre pendant l'exam.
+
+## 1. Écrire les includes
+
+Tu as besoin de :
+
+```c
+#include <unistd.h>
+#include <sys/wait.h>
+#include <string.h>
+#include <stdlib.h>
+```
+
+Pourquoi :
+
+```txt
+unistd.h    -> write, dup, dup2, close, pipe, fork, chdir, execve
+sys/wait.h -> waitpid
+string.h   -> strcmp
+stdlib.h   -> exit
+```
+
+---
+
+## 2. Écrire la fonction qui affiche les erreurs
+
+Objectif :
+
+```txt
+Afficher un message sur stderr.
+Si arg existe, l'afficher après le message.
+Ajouter un \n à la fin.
+```
+
+Forme à retenir :
+
+```c
+void	ft_putstr_fd2(char *str, char *arg)
+{
+	while (*str)
+		write(2, str++, 1);
+	if (arg)
+		while (*arg)
+			write(2, arg++, 1);
+	write(2, "\n", 1);
+}
+```
+
+À utiliser pour :
+
+```txt
+error: fatal
+error: cd: bad arguments
+error: cd: cannot change directory to 
+error: cannot execute 
+```
+
+---
+
+## 3. Écrire `ft_execute`
+
+Cette fonction s'exécute dans le child.
+
+Objectif :
+
+```txt
+1. Couper la commande à l'endroit du ; ou |
+2. Brancher stdin sur tmp_fd
+3. Fermer tmp_fd
+4. Lancer execve
+5. Si execve échoue, afficher l'erreur et exit
+```
+
+Forme à retenir :
+
+```c
+void	ft_execute(char *argv[], int i, int tmp_fd, char *env[])
+{
+	argv[i] = NULL;
+	dup2(tmp_fd, STDIN_FILENO);
+	close(tmp_fd);
+	execve(argv[0], argv, env);
+	ft_putstr_fd2("error: cannot execute ", argv[0]);
+	exit(1);
+}
+```
+
+Phrase mentale :
+
+```txt
+Le child prépare ses fd, puis il devient la commande avec execve.
+```
+
+---
+
+## 4. Écrire le début du `main`
+
+Signature :
+
+```c
+int	main(int argc, char *argv[], char *env[])
+```
+
+Variables :
+
+```c
+int	i;
+int	fd[2];
+int	tmp_fd;
+```
+
+Début :
+
+```c
+(void)argc;
+i = 0;
+tmp_fd = dup(STDIN_FILENO);
+```
+
+Pourquoi `tmp_fd` :
+
+```txt
+tmp_fd représente l'entrée de la commande actuelle.
+Au début, c'est une copie de stdin.
+Après un pipe, ça devient la lecture du pipe.
+```
+
+---
+
+## 5. Faire la boucle principale
+
+Condition :
+
+```c
+while (argv[i] && argv[i + 1])
+```
+
+Au début de chaque tour :
+
+```c
+argv = &argv[i + 1];
+i = 0;
+```
+
+Pourquoi :
+
+```txt
+argv avance au début de la prochaine commande.
+i repart à 0 pour compter cette commande.
+```
+
+Ensuite compter les arguments :
+
+```c
+while (argv[i] && strcmp(argv[i], ";") && strcmp(argv[i], "|"))
+	i++;
+```
+
+Après cette boucle :
+
+```txt
+i = nombre d'éléments de la commande
+argv[i] = NULL, ; ou |
+```
+
+---
+
+## 6. Cas 1 dans le main : `cd`
+
+À tester en premier :
+
+```c
+if (strcmp(argv[0], "cd") == 0)
+```
+
+Règles :
+
+```txt
+cd doit être fait dans le parent.
+cd doit avoir exactement 1 argument.
+```
+
+Code :
+
+```c
+if (i != 2)
+	ft_putstr_fd2("error: cd: bad arguments", NULL);
+else if (chdir(argv[1]) != 0)
+	ft_putstr_fd2("error: cd: cannot change directory to ", argv[1]);
+```
+
+Phrase mentale :
+
+```txt
+cd ne fork pas, sinon le parent ne change pas de dossier.
+```
+
+---
+
+## 7. Cas 2 dans le main : commande normale
+
+Condition :
+
+```c
+else if (i != 0 && (argv[i] == NULL || strcmp(argv[i], ";") == 0))
+```
+
+Ça veut dire :
+
+```txt
+La commande existe.
+Elle finit à la fin ou avant un ;.
+```
+
+Code côté child :
+
+```c
+if (fork() == 0)
+	ft_execute(argv, i, tmp_fd, env);
+```
+
+Code côté parent :
+
+```c
+else
+{
+	close(tmp_fd);
+	while (waitpid(-1, NULL, WUNTRACED) != -1)
+		;
+	tmp_fd = dup(STDIN_FILENO);
+}
+```
+
+Pourquoi :
+
+```txt
+On attend tous les enfants du pipeline.
+Puis on remet tmp_fd sur stdin normal.
+```
+
+---
+
+## 8. Cas 3 dans le main : pipe
+
+Condition :
+
+```c
+else if (i != 0 && strcmp(argv[i], "|") == 0)
+```
+
+Ça veut dire :
+
+```txt
+La commande actuelle envoie sa sortie dans la commande suivante.
+```
+
+Créer le pipe :
+
+```c
+pipe(fd);
+```
+
+Code côté child :
+
+```c
+if (fork() == 0)
+{
+	dup2(fd[1], STDOUT_FILENO);
+	close(fd[0]);
+	close(fd[1]);
+	ft_execute(argv, i, tmp_fd, env);
+}
+```
+
+Code côté parent :
+
+```c
+else
+{
+	close(fd[1]);
+	close(tmp_fd);
+	tmp_fd = fd[0];
+}
+```
+
+Pourquoi :
+
+```txt
+Le child écrit dans le pipe.
+Le parent garde la lecture du pipe pour la prochaine commande.
+```
+
+---
+
+## 9. Fin du `main`
+
+À la fin :
+
+```c
+close(tmp_fd);
+return (0);
+```
+
+---
+
+## 10. Schéma ultra court à mémoriser
+
+```txt
+includes
+fonction erreur
+ft_execute
+main:
+    init tmp_fd
+    boucle sur argv
+        avancer argv
+        compter jusqu'à ; | NULL
+        si cd:
+            chdir dans le parent
+        sinon si fin ou ;:
+            fork
+            child execute
+            parent wait tous les enfants
+            tmp_fd = stdin normal
+        sinon si |:
+            pipe
+            child stdout -> pipe
+            parent tmp_fd = pipe read
+    close tmp_fd
+```
+
+---
+
+## 11. Les phrases à te répéter
+
+```txt
+argv = &argv[i + 1]
+    -> je passe à la prochaine commande
+
+i
+    -> je compte les arguments de la commande actuelle
+
+argv[i] = NULL
+    -> je coupe la commande pour execve
+
+tmp_fd
+    -> c'est l'entrée de la commande actuelle
+
+commande normale
+    -> j'attends, puis je remets tmp_fd sur stdin
+
+pipe
+    -> je garde fd[0] dans tmp_fd pour la prochaine commande
+
+cd
+    -> dans le parent, jamais dans le child
+```
