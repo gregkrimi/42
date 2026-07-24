@@ -52,16 +52,19 @@ void PhoneBook::ft_print_contact_in_phonebook(void)
 		std::cout << std::endl;
 	}
 }
-std::string ft_ask_player(std::string affichage)
+bool	ft_ask_player(std::string affichage, std::string &texte)
 {
-	std::string texte;
-
+	texte.clear();
 	while(texte.empty())
 	{
 		std::cout << "> " << affichage << ": ";
-		std::getline(std::cin, texte);
+		if (!(std::getline(std::cin, texte)))
+		{
+			std::cout << std::endl;
+			return (false);
+		}
 	}
-	return (texte);
+	return (true);
 }
 void	ft_print(std::string texte)
 {
@@ -113,7 +116,11 @@ int main()
 	while (choice == 0)
 	{
 		std::cout << "\nEnter a command [ADD | SEARCH | EXIT]: ";
-		std::getline(std::cin, input);
+		if (!(std::getline(std::cin, input)))
+		{
+			std::cout << std::endl;
+			return (0);
+		}
 		choice = 1;
 	
 
@@ -131,31 +138,36 @@ int main()
 					j = 0;
 				if (i == 0)
 				{
-					input = ft_ask_player("First name");
+					if (!(ft_ask_player("First name", input)))
+						return (0);
 					all_contact[j].ft_set_first_name(input);
 					i++;
 				}
 				if (i == 1)
 				{
-					input = ft_ask_player("Last name");
+					if (!(ft_ask_player("Last name", input)))
+						return (0);
 					all_contact[j].ft_set_last_name(input);
 					i++;
 				}
 				if (i == 2)
 				{
-					input = ft_ask_player("Nickname");
+					if (!(ft_ask_player("Nickname", input)))
+						return (0);
 					all_contact[j].ft_set_nickname(input);
 					i++;
 				}
 				if (i == 3)
 				{
-					input = ft_ask_player("Phone number");
+					if (!(ft_ask_player("Phone number", input)))
+						return (0);
 					all_contact[j].ft_set_phone_number(input);
 					i++;
 				}
 				if (i == 4)
 				{
-					input = ft_ask_player("Darkest secret");
+					if (!(ft_ask_player("Darkest secret", input)))
+						return (0);
 					all_contact[j].ft_set_darkest_secret(input);
 					i = 0;
 				}
@@ -189,7 +201,8 @@ int main()
 				while(input.empty())
 				{
 					//ask player if he want to see a contact
-					input = ft_ask_player("Enter a contact index [0-7]");
+					if (!(ft_ask_player("Enter a contact index [0-7]", input)))
+						return (0);
 					// transfor string to int
 					std::stringstream stream(input);
 					// verifie que c est un juste un int pas autre chose.
