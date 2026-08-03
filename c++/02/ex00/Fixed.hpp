@@ -4,8 +4,8 @@
 class Fixed
 {
 	private:
-		int					value;
-		static const int	bits = 8;
+		int					_rawBits;
+		static const int	_fractionalBits = 8;
 
 	public:
 		Fixed(void);
