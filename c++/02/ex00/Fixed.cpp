@@ -1,7 +1,13 @@
 #include "Fixed.hpp"
 #include <iostream>
 
+/*
+ * Forme canonique orthodoxe : constructeur par defaut, constructeur de copie,
+ * operateur d'affectation et destructeur. Le constructeur de copie cree un
+ * nouvel objet, tandis que operator= remplace la valeur d'un objet deja cree.
+ */
 #pragma region Forme canonique orthodoxe
+// La liste d'initialisation initialise l'attribut avant l'entree dans le corps.
 Fixed::Fixed(void): _rawBits(0)
 {
     std::cout << "Default constructor called" << std::endl;
@@ -19,6 +25,7 @@ Fixed::Fixed(const Fixed& other) : _rawBits(0)
 Fixed& Fixed::operator=(const Fixed& other)
 {
 	std::cout << "Copy assignment operator called" << std::endl;
+	// Evite l'auto-affectation (a = a). Retourner *this permet a = b = c.
 	if (this != &other)
 		_rawBits = other.getRawBits();
 	return *this;

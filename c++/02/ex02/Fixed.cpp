@@ -75,6 +75,7 @@ std::ostream& operator<<(std::ostream& output, const Fixed& fixed)
 #pragma endregion
 
 #pragma region Calcul
+// Additionner/soustraire les raw bits fonctionne car les deux valeurs ont la meme echelle.
 Fixed	Fixed::operator+(const Fixed& other) const
 {
 	Fixed	result;
@@ -128,6 +129,7 @@ Fixed	Fixed::operator/(const Fixed& other) const
 #pragma endregion
 
 #pragma region Comparaison
+// Meme echelle pour tous les Fixed : comparer les raw bits compare les valeurs reelles.
 bool	Fixed::operator<(const Fixed& other) const
 {
 	if (this->_rawBits < other._rawBits)
@@ -172,6 +174,11 @@ bool Fixed::operator==(const Fixed& other) const
 #pragma endregion
 
 #pragma region incrementations et decrementations
+/*
+ * Prefixe (++a) : modifie puis retourne l'objet par reference.
+ * Postfixe (a++) : le parametre int distingue la surcharge et une copie de
+ * l'ancienne valeur est retournee. Un raw bit vaut l'epsilon 1 / 256.
+ */
 Fixed&	Fixed::operator++()
 {
 	this->_rawBits++;
@@ -203,6 +210,11 @@ Fixed	Fixed::operator--(int)
 #pragma endregion
 
 #pragma region min and max
+/*
+ * min/max sont static : appel avec Fixed::min(...) sans objet particulier.
+ * Les references evitent une copie ; la surcharge const garantit qu'un objet
+ * const ne pourra pas devenir modifiable a travers la reference retournee.
+ */
 const Fixed& Fixed::min(const Fixed& a, const Fixed& b)
 {
 	if (a < b)

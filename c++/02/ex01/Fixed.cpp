@@ -2,6 +2,11 @@
 #include <iostream>
 #include <cmath>
 
+/*
+ * Avec 8 bits fractionnaires, le facteur d'echelle vaut 2^8 = 256.
+ * _rawBits stocke valeur_reelle * 256 : un int est multiplie exactement,
+ * tandis qu'un float est arrondi vers la valeur representable la plus proche.
+ */
 #pragma region Constructeurs et destructeur
 Fixed::Fixed(void) : _rawBits(0)
 {
@@ -54,6 +59,7 @@ void	Fixed::setRawBits(const int raw)
 #pragma endregion
 
 #pragma region Conversions
+// Ces conversions annulent le facteur 256 ; toInt perd la partie fractionnaire.
 float	Fixed::toFloat( void ) const
 {
 	return (static_cast<float>(_rawBits) / (1 << _fractionalBits));
@@ -65,6 +71,7 @@ int		Fixed::toInt( void ) const
 #pragma endregion
 
 #pragma region Operateur de flux
+// Retourner le flux permet de chainer les insertions : cout << a << b.
 std::ostream& operator<<(std::ostream& output, const Fixed& fixed)
 {
 	output << fixed.toFloat();
