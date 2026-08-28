@@ -10,10 +10,12 @@
 class Cat : public Animal
 {
 	private:
+		// Le Brain est alloue avec new : Cat en est responsable et doit le delete.
 		Brain*	brain;
 
 	public:
 			Cat();
+			// Ces deux fonctions doivent faire une copie profonde du Brain.
 			Cat(const Cat&  other);
 			Cat& operator=(const Cat& other);
 			virtual	~Cat();

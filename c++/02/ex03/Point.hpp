@@ -23,7 +23,7 @@ class Point
 		Point(const float x, const float y);
 		Point(const Point& other);
 		~Point();
-		const Point&	operator=(const Point& other);
+		Point&			operator=(const Point& other);
 		const Fixed&		get_point_x() const;
 		const Fixed&		get_point_y() const;
 		

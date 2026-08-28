@@ -36,9 +36,12 @@ FragTrap&	FragTrap::operator=(const FragTrap& other)
 	}
 	return (*this);
 }
+#pragma endregion
+#pragma region Functions
 void	FragTrap::highFivesGuys()
 {
 	std::cout << "FragTrap " << _name << " asks for a high five!"
 		<< std::endl;
 }
 #pragma endregion
+

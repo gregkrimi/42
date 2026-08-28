@@ -25,7 +25,7 @@ Point::~Point()
 {
 
 }
-const Point&	Point::operator=(const Point& other)
+Point&	Point::operator=(const Point& other)
 {
 	// Ne pas faire "*this = other" ici : cela rappellerait cet operateur
 	// en boucle. _x et _y etant const, ils ne peuvent pas etre reaffectes.

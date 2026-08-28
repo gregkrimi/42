@@ -10,10 +10,12 @@
 class Brain
 {
 	private:
+		// Chaque Dog/Cat possede ses propres 100 idees.
 		std::string	ideas[100];
 
 	public:
 		Brain();
+		// Le constructeur de copie et l'operateur = copient les 100 idees.
 		Brain(const Brain& other);
 		Brain&	operator=(const Brain& other);
 		~Brain();
