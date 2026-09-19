@@ -65,10 +65,12 @@ void MateriaSource::learnMateria(AMateria* m)
 		{
 			if (Templates[i] == 0)
 			{
-				Templates[i] = m;
+				Templates[i] = m->clone();
+				delete m;
 				return ;
 			}
 		}
+		delete m;
 	}
 }
 // Clone le premier modele du type demande, ou retourne 0 si ce type est inconnu.

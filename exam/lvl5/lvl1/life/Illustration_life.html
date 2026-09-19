@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Comprendre Life — une case à la fois</title>
+  <style>
+    :root { color-scheme: light; font-family: system-ui, sans-serif; color: #172936; background: #f4f6f7; }
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 24px 16px 48px; }
+    main { max-width: 860px; margin: auto; }
+    h1 { font-size: clamp(1.8rem, 5vw, 2.7rem); line-height: 1.15; margin: 10px 0 16px; }
+    h2 { font-size: 1.3rem; margin: 0 0 12px; }
+    p { line-height: 1.6; margin: 8px 0; }
+    .eyebrow { font-size: .8rem; font-weight: 750; letter-spacing: .1em; color: #316d7d; }
+    .intro { max-width: 700px; }
+    .command { display: block; overflow-x: auto; padding: 15px; margin: 20px 0; background: #172936; color: #fff; border-radius: 10px; font-size: 1rem; }
+    .phases { display: flex; flex-wrap: wrap; gap: 10px; margin: 20px 0; }
+    .phase { border: 1px solid #b8c8cd; border-radius: 24px; padding: 8px 16px; color: #455b64; background: transparent; }
+    .phase.active { background: #d8eef0; color: #164c59; border-color: #81b5bf; }
+    button { font: inherit; cursor: pointer; }
+    button:focus-visible { outline: 3px solid #a43e9b; outline-offset: 4px; }
+    button:disabled { cursor: default; }
+    .card { border: 1px solid #d7e1e5; border-radius: 16px; padding: clamp(18px, 4vw, 32px); background: white; }
+    .step-title { display: flex; gap: 12px; align-items: baseline; }
+    .step-number { color: #536772; font-size: .9rem; white-space: nowrap; }
+    #explanation { min-height: 3.2em; }
+    .keys { display: flex; align-items: center; gap: 9px; margin: 18px 0; }
+    .key { display: inline-flex; justify-content: center; align-items: center; width: 38px; height: 38px; border: 1px solid #cad6dd; border-radius: 7px; font-family: monospace; font-size: 1.2rem; }
+    .key.done { background: #e1eef0; border-color: #86b6bd; }
+    .key.current { outline: 3px solid #cf811b; outline-offset: 2px; }
+    .boards { display: flex; gap: clamp(10px, 3vw, 28px); justify-content: center; align-items: center; margin: 24px 0; }
+    .board-panel { width: min(100%, 250px); min-width: 0; }
+    .board-label { text-align: center; font-weight: 700; min-height: 2.8em; display: flex; align-items: center; justify-content: center; }
+    .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
+    .cell { position: relative; width: 100%; aspect-ratio: 1; border: 2px solid #c7d5dc; border-radius: 8px; background: white; color: #184654; font-size: clamp(1.4rem, 6vw, 2.6rem); font-weight: 650; padding: 0; }
+    .cell:disabled { opacity: 1; }
+    .cell.alive { background: #d8eef0; border-color: #6fa7b3; }
+    .cell.neighbor { box-shadow: inset 0 0 0 4px #e3b45f; }
+    .cell.selected { outline: 3px solid #a43e9b; outline-offset: -3px; }
+    .cell.pen { border: 3px solid #b56b00; }
+    .cell.pen::after { content: 'stylo'; position: absolute; bottom: 3px; left: 0; right: 0; font-size: .65rem; color: #7e4800; font-weight: 750; }
+    .arrow { font-size: 1.9rem; color: #477482; }
+    .legend { text-align: center; color: #52616c; font-size: .92rem; }
+    .controls { display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; margin-top: 24px; }
+    .controls button, .examples button { border-radius: 8px; padding: 10px 16px; border: 1px solid #aabfc7; background: #fff; color: #233d48; }
+    #next { background: #215f6e; border-color: #215f6e; color: white; font-weight: 650; }
+    #previous:disabled { opacity: .4; }
+    .inspector { margin-top: 25px; padding: 18px; background: #f7f1f7; border-radius: 12px; border: 1px solid #e5d6e4; }
+    .examples { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0; }
+    .examples button { font-size: .9rem; padding: 7px 12px; }
+    #cell-detail { font-weight: 650; }
+    .rules { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 22px; }
+    .rule { background: #e8eef1; border-radius: 10px; padding: 16px; }
+    .rule strong { display: block; margin-bottom: 5px; }
+    .output { margin-top: 20px; display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }
+    #output { min-width: 100px; margin: 0; padding: 14px 22px; background: #172936; color: white; font: 1.3rem/1.5 monospace; border-radius: 8px; white-space: pre; }
+    .footnote { color: #4a616c; font-size: .92rem; margin-top: 18px; }
+    [hidden] { display: none !important; }
+    @media (max-width: 570px) { .rules { grid-template-columns: 1fr; } .board-label { font-size: .9rem; } .card { padding: 18px 12px; } .cell.pen::after { font-size: .58rem; } }
+  </style>
+</head>
+<body>
+<main>
+  <div class="eyebrow">LIFE · EXEMPLE SUR 3 × 3 CASES</div>
+  <h1>Tu dessines.<br>Puis les cases évoluent.</h1>
+  <p class="intro">Ton programme reçoit des touches qui dessinent des cellules vivantes. Quand l'entrée est terminée, il calcule les générations demandées et affiche le résultat.</p>
+  <code class="command" id="command">echo 'dxss' | ./life 3 3 1</code>
+  <p>Les nombres signifient : <strong>3 colonnes, 3 lignes, <span id="generation-count">1 génération à calculer.</span></strong></p>
+  <div class="phases" aria-label="Aller à une partie de l'exemple">
+    <button class="phase active" id="drawing-phase" type="button">1. Dessiner avec les touches</button>
+    <button class="phase" id="life-phase" type="button">2. Calculer une génération</button>
+  </div>
+  <section class="card" aria-label="Illustration pas à pas">
+    <div class="step-title"><span class="step-number" id="step-number"></span><h2 id="step-title"></h2></div>
+    <p id="explanation" aria-live="polite"></p>
+    <div class="keys" aria-label="Commandes de dessin">
+      <span>Touches :</span><span class="key">d</span><span class="key">x</span><span class="key">s</span><span class="key">s</span>
+    </div>
+    <div class="boards">
+      <div class="board-panel">
+        <div class="board-label" id="before-label"></div>
+        <div class="grid" id="before" role="group" aria-label="Plateau avant le calcul"></div>
+      </div>
+      <div class="arrow" id="arrow" aria-hidden="true" hidden>→</div>
+      <div class="board-panel" id="after-panel" hidden>
+        <div class="board-label" id="after-label"></div>
+        <div class="grid" id="after" role="group" aria-label="Plateau après le calcul"></div>
+      </div>
+    </div>
+    <p class="legend"><strong>O</strong> = cellule vivante · case vide = cellule morte</p>
+    <p class="legend" id="pen-legend">La bordure orange montre la position du stylo.</p>
+    <div class="controls">
+      <button type="button" id="previous" disabled>← Précédent</button>
+      <button type="button" id="next">Lire la touche d →</button>
+    </div>
+    <div class="inspector" id="inspector" hidden>
+      <h2>Pourquoi cette case change ?</h2>
+      <p>Clique sur une case du plateau de gauche. Le cadre violet désigne cette case ; les cadres dorés montrent ses voisines vivantes.</p>
+      <div class="examples" id="examples">
+        <button type="button" data-cell="1">La cellule du haut</button>
+        <button type="button" data-cell="4">La cellule du centre</button>
+        <button type="button" data-cell="3">La case à gauche du centre</button>
+      </div>
+      <p id="cell-detail" aria-live="polite"></p>
+      <p>Le calcul utilise le plateau de gauche pour toutes les cases. Les changements forment ensemble le plateau de droite.</p>
+    </div>
+    <div class="output" id="output-panel" hidden>
+      <div><strong>Ce que le programme affiche</strong><p id="output-description"></p></div>
+      <pre id="output" aria-label="Sortie finale du programme"></pre>
+    </div>
+  </section>
+  <section class="rules" aria-label="Les règles à retenir">
+    <div class="rule"><strong>Cellule vivante</strong>Elle reste vivante avec <strong>2 ou 3 voisines vivantes.</strong></div>
+    <div class="rule"><strong>Cellule morte</strong>Elle devient vivante avec <strong>exactement 3 voisines vivantes.</strong></div>
+    <div class="rule"><strong>Tous les autres cas</strong>La cellule est morte à la génération suivante.</div>
+  </section>
+  <p class="footnote">Les diagonales comptent. Une case ne se compte pas elle-même. En dehors du plateau, les cellules sont mortes.</p>
+  <p class="footnote">L'illustration sert à comprendre l'exercice : ton programme C affiche le plateau final sous forme de texte. <a href="Guide_pas_a_pas.md">Passer ensuite au guide de réalisation.</a></p>
+  <noscript><p>Exemple : les commandes « dxss » dessinent trois cellules verticales. Après une génération, elles deviennent trois cellules horizontales. Active JavaScript pour parcourir l'illustration.</p></noscript>
+</main>
+<script>
+  'use strict';
+  const $ = (id) => document.getElementById(id);
+  const liveNeighbors = (board, index) => {
+    const x = index % 3;
+    const y = Math.floor(index / 3);
+    const neighbors = [];
+    for (let ny = y - 1; ny <= y + 1; ny++) {
+      for (let nx = x - 1; nx <= x + 1; nx++) {
+        if (nx >= 0 && nx < 3 && ny >= 0 && ny < 3
+          && (nx !== x || ny !== y) && board[ny * 3 + nx] === 1) {
+          neighbors.push(ny * 3 + nx);
+        }
+      }
+    }
+    return neighbors;
+  };
+  const generation = (board) => board.map((alive, index) => {
+    const count = liveNeighbors(board, index).length;
+    return Number(count === 3 || (alive === 1 && count === 2));
+  });
+
+  const frames = [{ board: Array(9).fill(0), pen: 0, down: false }];
+  let drawing = Array(9).fill(0);
+  let x = 0;
+  let y = 0;
+  let down = false;
+  for (const command of 'dxss') {
+    if (command === 'd') x++;
+    if (command === 's') y++;
+    if (command === 'x') down = !down;
+    if (down) drawing[y * 3 + x] = 1;
+    frames.push({ board: [...drawing], pen: y * 3 + x, down });
+  }
+  frames.push({ board: generation(frames[4].board), pen: -1, down: false });
+  frames.push({ board: generation(frames[5].board), pen: -1, down: false });
+
+  const titles = [
+    'Au départ : le plateau est vide',
+    'd : déplacer le stylo à droite',
+    'x : baisser le stylo et dessiner',
+    's : descendre et dessiner',
+    's : descendre encore et dessiner',
+    'Une génération : chaque case change d’état',
+    'Avec deux générations, on recommence le calcul'
+  ];
+  const explanations = [
+    'Le stylo est en haut à gauche. Il est levé : il ne dessine rien pour le moment.',
+    'Le stylo avance d’une case à droite. Il reste levé : aucune cellule ne devient vivante.',
+    'Le stylo est maintenant baissé. La case où il se trouve devient vivante : on y met un O.',
+    'Le stylo descend d’une case. Comme il est baissé, la nouvelle case devient vivante.',
+    'Le dessin initial est terminé : trois cellules vivantes en colonne. Avec 0 itération, c’est ce dessin que ton programme afficherait.',
+    'Les commandes sont terminées. On compte les voisines de chaque case pour calculer un nouveau plateau : les trois cellules verticales deviennent horizontales.',
+    'Si tu demandes 2 itérations, le plateau horizontal sert à calculer une nouvelle génération. On retrouve trois cellules verticales.'
+  ];
+  const nextLabels = ['Lire la touche d →', 'Lire la touche x →', 'Lire la touche s →', 'Lire la dernière touche s →', 'Calculer une génération →', 'Et avec 2 itérations ? →', 'Recommencer ↺'];
+  let step = 0;
+  let selected = 1;
+
+  function drawBoard(target, board, pen, interactive, neighbors) {
+    target.replaceChildren();
+    board.forEach((alive, index) => {
+      const cell = document.createElement('button');
+      cell.type = 'button';
+      cell.className = 'cell';
+      if (alive) cell.classList.add('alive');
+      if (index === pen) cell.classList.add('pen');
+      if (step >= 5 && index === selected) cell.classList.add('selected');
+      if (neighbors.includes(index)) cell.classList.add('neighbor');
+      cell.textContent = alive ? 'O' : '';
+      cell.disabled = !interactive;
+      cell.setAttribute('aria-label', `Colonne ${index % 3 + 1}, ligne ${Math.floor(index / 3) + 1}, ${alive ? 'vivante' : 'morte'}${index === pen ? ', position du stylo' : ''}`);
+      if (interactive) cell.addEventListener('click', () => { selected = index; render(); });
+      target.append(cell);
+    });
+  }
+
+  function render() {
+    const simulation = step >= 5;
+    const before = frames[simulation ? step - 1 : step];
+    const after = frames[step];
+    const neighbors = simulation ? liveNeighbors(before.board, selected) : [];
+    $('step-number').textContent = `${step + 1} / 7`;
+    $('step-title').textContent = titles[step];
+    $('explanation').textContent = explanations[step];
+    $('command').textContent = `echo 'dxss' | ./life 3 3 ${step === 6 ? 2 : 1}`;
+    $('generation-count').textContent = step === 6 ? '2 générations à calculer.' : '1 génération à calculer.';
+    $('drawing-phase').classList.toggle('active', !simulation);
+    $('life-phase').classList.toggle('active', simulation);
+    $('before-label').textContent = simulation ? 'Avant le calcul' : `Dessin · stylo ${before.down ? 'baissé' : 'levé'}`;
+    $('after-label').textContent = `Après ${step - 4} génération${step === 6 ? 's' : ''}`;
+    $('arrow').hidden = !simulation;
+    $('after-panel').hidden = !simulation;
+    $('pen-legend').hidden = simulation;
+    $('inspector').hidden = !simulation;
+    $('examples').hidden = step !== 5;
+    drawBoard($('before'), before.board, simulation ? -1 : before.pen, simulation, neighbors);
+    drawBoard($('after'), after.board, -1, false, []);
+    document.querySelectorAll('.key').forEach((key, index) => {
+      key.classList.toggle('done', index < step);
+      key.classList.toggle('current', step >= 1 && step <= 4 && index === step - 1);
+    });
+    if (simulation) {
+      const alive = before.board[selected] === 1;
+      const nextAlive = after.board[selected] === 1;
+      const count = neighbors.length;
+      const position = `Colonne ${selected % 3 + 1}, ligne ${Math.floor(selected / 3) + 1}`;
+      const reason = alive
+        ? (nextAlive ? 'Elle reste vivante : elle a 2 ou 3 voisines.' : 'Elle meurt : elle n’a ni 2 ni 3 voisines.')
+        : (nextAlive ? 'Elle devient vivante : elle a exactement 3 voisines.' : 'Elle reste morte : elle n’a pas exactement 3 voisines.');
+      $('cell-detail').textContent = `${position} : ${alive ? 'vivante' : 'morte'} au départ, ${count} voisine${count === 1 ? '' : 's'} vivante${count === 1 ? '' : 's'}. ${reason}`;
+    }
+    $('previous').disabled = step === 0;
+    $('next').textContent = nextLabels[step];
+    $('output-panel').hidden = step < 4;
+    const iterations = Math.max(0, step - 4);
+    $('output-description').textContent = `Avec ${iterations} itération${iterations > 1 ? 's' : ''}. Les cases mortes sont des espaces.`;
+    $('output').textContent = [0, 1, 2].map(row => after.board.slice(row * 3, row * 3 + 3).map(alive => alive ? 'O' : ' ').join('')).join('\n') + '\n';
+  }
+
+  $('previous').addEventListener('click', () => { if (step > 0) step--; render(); });
+  $('next').addEventListener('click', () => { step = (step + 1) % frames.length; selected = 1; render(); });
+  $('drawing-phase').addEventListener('click', () => { step = 0; render(); });
+  $('life-phase').addEventListener('click', () => { step = 5; selected = 1; render(); });
+  document.querySelectorAll('[data-cell]').forEach(button => button.addEventListener('click', () => { selected = Number(button.dataset.cell); render(); }));
+  render();
+</script>
+</body>
+</html>

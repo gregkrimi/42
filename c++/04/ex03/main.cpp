@@ -13,8 +13,10 @@ int main()
 	std::cout << "=== Test du sujet ===" << std::endl;
 
 	IMateriaSource* src = new MateriaSource();
-	src->learnMateria(new Ice());
-	src->learnMateria(new Cure());
+	Ice* 	ice = new Ice();
+	Cure*	cure = new Cure();
+	src->learnMateria(ice);
+	src->learnMateria(cure);
 
 	ICharacter* me = new Character("me");
 	AMateria* tmp = src->createMateria("ice");
