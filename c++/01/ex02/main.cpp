@@ -2,15 +2,18 @@
 #include <string>
 
 
+// Affiche le texte suivi d'un retour a la ligne.
 void	ft_print(std::string texte)
 {
 	std::cout << texte << std::endl;
 }
+// Affiche l'adresse de la chaine pointee.
 void	ft_print_adr(std::string* texte)
 {
 	std::cout << texte << std::endl;
 }
 
+// Affiche les adresses et valeurs d'une chaine via un pointeur et une reference.
 int	main(void)
 {
 	std::string		string = "HI THIS IS BRAIN";

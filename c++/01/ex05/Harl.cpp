@@ -1,5 +1,6 @@
 #include "Harl.hpp"
 
+// Affiche la plainte de Harl au niveau DEBUG.
 void	Harl::debug(void)
 {
 	// Adjacent string literals are automatically joined by the compiler.
@@ -9,6 +10,7 @@ void	Harl::debug(void)
 		"I really do!" << std::endl;
 }
 
+// Affiche la plainte de Harl au niveau INFO.
 void	Harl::info(void)
 {
 	std::cout << "I cannot believe adding extra bacon costs more money. "
@@ -16,6 +18,7 @@ void	Harl::info(void)
 		"I wouldn't be asking for more!" << std::endl;
 }
 
+// Affiche la plainte de Harl au niveau WARNING.
 void	Harl::warning(void)
 {
 	std::cout << "I think I deserve to have some extra bacon for free. "
@@ -23,19 +26,17 @@ void	Harl::warning(void)
 		"just last month." << std::endl;
 }
 
+// Affiche la plainte de Harl au niveau ERROR.
 void	Harl::error(void)
 {
 	std::cout << "This is unacceptable! I want to speak to the manager now."
 		<< std::endl;
 }
 
+// Cherche le niveau et appelle sa methode via un pointeur ; ignore les niveaux inconnus.
 void	Harl::complain(std::string level)
 {
 	/*
-	 * This first array contains every accepted input string.
-	 * Its order is important because each index is linked to the same index
-	 * in the functions array below:
-	 *
 	 *     levels[0] == "DEBUG"   -> functions[0] == &Harl::debug
 	 *     levels[1] == "INFO"    -> functions[1] == &Harl::info
 	 *     levels[2] == "WARNING" -> functions[2] == &Harl::warning
@@ -48,19 +49,6 @@ void	Harl::complain(std::string level)
 		"ERROR"
 	};
 
-	/*
-	 * Read the declaration from the variable name outwards:
-	 *
-	 *     functions                    name of the variable
-	 *     functions[4]                 an array containing four elements
-	 *     Harl::*functions[4]          each element points to a Harl method
-	 *     void (Harl::*functions[4])() each method returns void and takes
-	 *                                  no argument
-	 *
-	 * A pointer to a member function is different from a regular function
-	 * pointer: it identifies a method, but it still needs a Harl object on
-	 * which that method will be executed.
-	 */
 	void	(Harl::*functions[4])(void) = {
 		&Harl::debug,
 		&Harl::info,
@@ -75,17 +63,7 @@ void	Harl::complain(std::string level)
 	{
 		if (level == levels[i])
 		{
-			/*
-			 * functions[i] selects the correct pointer to a member method.
-			 * this points to the current Harl object.
-			 * ->* binds that method pointer to the current object.
-			 * The final () executes the resulting bound method.
-			 *
-			 * The parentheses are required because the method must be bound
-			 * before it can be called:
-			 *
-			 *     (this->*functions[i])();
-			 */
+		
 			(this->*functions[i])();
 			// A level is unique, so there is no reason to continue searching.
 			return ;

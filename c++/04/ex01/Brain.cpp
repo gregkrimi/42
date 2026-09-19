@@ -3,10 +3,12 @@
 
 #pragma region Canonical Form
 
+// Cree un Brain dont les cent idees sont des chaines vides.
 Brain::Brain()
 {
 	std::cout << "Brain default constructor called" << std::endl;
 }
+// Copie les cent idees pour obtenir un Brain independant.
 Brain::Brain(const Brain& other)
 {
 	std::cout << "Brain copy constructor called" << std::endl;
@@ -16,6 +18,7 @@ Brain::Brain(const Brain& other)
 		ideas[i] = other.ideas[i];
 
 }
+// Recopie les cent idees en evitant l'auto-affectation.
 Brain& Brain::operator=(const Brain& other)
 {
 	std::cout << "Brain copy assignment operator called" << std::endl;
@@ -28,6 +31,7 @@ Brain& Brain::operator=(const Brain& other)
 	return (*this);
 }
 
+// Affiche la destruction du Brain ; ses chaines sont liberees automatiquement.
 Brain::~Brain()
 {
 	std::cout << "Brain destructor called" << std::endl;
@@ -35,6 +39,7 @@ Brain::~Brain()
 #pragma endregion
 
 #pragma region Brain Methods
+// Retourne l'idee demandee, ou une chaine vide si l'indice est hors limites.
 std::string Brain::GetIdea(int i) const
 {
 	const std::string	emptyIdea = "";
@@ -46,6 +51,7 @@ std::string Brain::GetIdea(int i) const
 	}
 	return (ideas[i]);
 }
+// Remplace l'idee a l'indice indique, uniquement s'il est compris entre 0 et 99.
 void 		Brain::SetIdea(const std::string& other, int i)
 {
 	if (i < 0 || i >= 100)

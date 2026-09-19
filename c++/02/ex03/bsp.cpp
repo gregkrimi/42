@@ -11,16 +11,18 @@
  */
 where_is_the_point	ft_get_point_side(const Point& a, const Point& b, const Point& point)
 {
-	Fixed	ab_x;
-	Fixed	ab_y;
-	Fixed	ap_x;
-	Fixed	ap_y;
-	Fixed	det;
+	double	ab_x;
+	double	ab_y;
+	double	ap_x;
+	double	ap_y;
+	double	det;
 
-	ab_x = b.get_point_x() - a.get_point_x();
-	ab_y = b.get_point_y() - a.get_point_y();
-	ap_x = point.get_point_x() - a.get_point_x();
-	ap_y = point.get_point_y() - a.get_point_y();
+	// Calcule en double depuis les valeurs brutes pour eviter les arrondis de Fixed.
+	// Leur facteur 256 commun ne change pas le signe du determinant.
+	ab_x = static_cast<double>(b.get_point_x().getRawBits()) - a.get_point_x().getRawBits();
+	ab_y = static_cast<double>(b.get_point_y().getRawBits()) - a.get_point_y().getRawBits();
+	ap_x = static_cast<double>(point.get_point_x().getRawBits()) - a.get_point_x().getRawBits();
+	ap_y = static_cast<double>(point.get_point_y().getRawBits()) - a.get_point_y().getRawBits();
 	det = ab_x * ap_y - ab_y * ap_x;
 
 	if (det == 0)

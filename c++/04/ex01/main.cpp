@@ -2,6 +2,7 @@
 #include "Dog.hpp"
 #include <iostream>
 
+// Teste le polymorphisme et verifie que les copies ont des Brain independants.
 int main(void)
 {
 	std::cout << "\n=== ANIMAL ARRAY ===" << std::endl;

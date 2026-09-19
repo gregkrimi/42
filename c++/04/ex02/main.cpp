@@ -2,6 +2,7 @@
 #include "Dog.hpp"
 #include <iostream>
 
+// Manipule Dog et Cat via Animal abstraite, puis teste les copies de Brain.
 int main(void)
 {
 	std::cout << "\n=== ABSTRACT CLASS ===" << std::endl;

@@ -1,10 +1,12 @@
 #include "DiamondTrap.hpp"
 
+// Affiche un titre pour separer les differentes etapes des tests.
 static void	printSection(const std::string& title)
 {
 	std::cout << "\n========== " << title << " ==========" << std::endl;
 }
 
+// Teste les deux noms, les capacites heritees et les copies de DiamondTrap.
 int	main(void)
 {
 	printSection("CONSTRUCTION ET IDENTITE");

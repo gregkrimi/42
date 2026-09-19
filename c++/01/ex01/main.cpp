@@ -1,5 +1,6 @@
 #include "Zombie.hpp"
 
+// Cree dix zombies, les fait parler puis libere le tableau.
 int	main(void)
 {
 	Zombie	*zombies;

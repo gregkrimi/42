@@ -1,5 +1,6 @@
 #include "Zombie.hpp"
 
+// Cree un zombie avec new puis un zombie local, et montre leur destruction.
 int main()
 {
 	Zombie*	popy = newZombie("poppy");

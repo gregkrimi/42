@@ -1,6 +1,7 @@
 #include <iostream>
 #include "Fixed.hpp"
 
+// Teste les calculs, comparaisons, incrementations et min/max de Fixed.
 int	main(void)
 {
 	std::cout << "\n===== CANONICAL FORM AND CONVERSIONS =====\n";

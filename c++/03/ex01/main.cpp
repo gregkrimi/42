@@ -1,11 +1,13 @@
 #include "ScavTrap.hpp"
 
+// Affiche un titre pour separer les differentes etapes des tests.
 static void	printTest(const std::string& title)
 {
 	std::cout << std::endl;
 	std::cout << "========== " << title << " ==========" << std::endl;
 }
 
+// Teste l'attaque, la garde, les degats et la reparation d'un ScavTrap.
 static void	testBasicActions(void)
 {
 	printTest("BASIC SCAVTRAP ACTIONS");
@@ -21,6 +23,7 @@ static void	testBasicActions(void)
 	// A la fin de la fonction : destruction de ScavTrap, puis de ClapTrap.
 }
 
+// Teste la copie et l'affectation d'un ScavTrap, puis leurs attaques.
 static void	testCanonicalForm(void)
 {
 	printTest("ORTHODOX CANONICAL FORM");
@@ -36,6 +39,7 @@ static void	testCanonicalForm(void)
 	assigned.attack("assigned target");
 }
 
+// Montre qu'un ScavTrap sans vie ne peut plus attaquer ni se reparer.
 static void	testNoHitPoints(void)
 {
 	printTest("NO HIT POINTS");
@@ -48,6 +52,7 @@ static void	testNoHitPoints(void)
 	destroyed.beRepaired(20);
 }
 
+// Lance les tests des actions, des copies et de la destruction de ScavTrap.
 int	main(void)
 {
 	testBasicActions();

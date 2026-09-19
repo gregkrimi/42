@@ -2,24 +2,28 @@
 #include <climits>
 
 #pragma region Constructeur
+// Initialise un nom vide, 10 points de vie, 10 d'energie et 0 de degats.
 ClapTrap::ClapTrap(void)
 :	_hit_points(10), _energy_points(10), _attack_damage(0)
 {
 	std::cout << "ClapTrap default constructor called" << std::endl;
 }
 
+// Initialise le nom fourni, 10 points de vie, 10 d'energie et 0 de degats.
 ClapTrap::ClapTrap(const std::string& name)
 :	_name(name), _hit_points(10), _energy_points(10), _attack_damage(0)
 {
 	std::cout << "ClapTrap " << _name << " constructor called" << std::endl;
 }
 
+// Construit un robot en copiant le nom et les statistiques de l'autre.
 ClapTrap::ClapTrap(const ClapTrap& other)
 :	_name(other._name), _hit_points(other._hit_points), 
 	_energy_points(other._energy_points), _attack_damage(other._attack_damage)
 {
 	std::cout << "ClapTrap " << _name << " copy constructor called" << std::endl;
 }
+// Affiche un message lors de la destruction de la partie ClapTrap du robot.
 ClapTrap::~ClapTrap()
 {
 	std::cout << "ClapTrap " << _name << " destructor called" << std::endl;
@@ -27,6 +31,7 @@ ClapTrap::~ClapTrap()
 #pragma endregion
 
 #pragma region Operator
+// Recopie le nom et les statistiques du robot en evitant l'auto-affectation.
 ClapTrap&	ClapTrap::operator=(const ClapTrap& other)
 {
 	
@@ -44,6 +49,7 @@ ClapTrap&	ClapTrap::operator=(const ClapTrap& other)
 #pragma endregion
 
 #pragma region ClapTrap Functions
+// Annonce une attaque et consomme une energie si le robot a encore vie et energie.
 void	ClapTrap::attack(const std::string& target)
 {
 	if (this->_hit_points > 0 && this->_energy_points > 0)
@@ -61,6 +67,7 @@ void	ClapTrap::attack(const std::string& target)
 		std::cout << "ClapTrap " << this->_name
 			<< " cannot attack: no hit points left" << std::endl;
 }
+// Retire les degats des points de vie, sans descendre sous zero.
 void	ClapTrap::takeDamage(unsigned int amount)
 {
 	if (this->_hit_points > 0)
@@ -76,6 +83,7 @@ void	ClapTrap::takeDamage(unsigned int amount)
 		std::cout << "ClapTrap " << this->_name
 			<< " cannot take more damage: it is already destroyed" << std::endl;
 }
+// Rend des points de vie contre une energie, si possible, sans depasser UINT_MAX.
 void 	ClapTrap::beRepaired(unsigned int amount)
 {
 	if (this->_hit_points > 0 && this->_energy_points > 0)

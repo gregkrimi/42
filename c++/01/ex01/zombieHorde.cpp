@@ -1,5 +1,6 @@
 #include "Zombie.hpp"
 
+// Alloue N zombies portant le meme nom, ou retourne 0 si N est invalide.
 Zombie*	zombieHorde(int N, std::string name)
 {
 	Zombie	*zombies;

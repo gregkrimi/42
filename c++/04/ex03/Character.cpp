@@ -4,18 +4,21 @@
 #pragma endregion
 
 #pragma region Orthodox_Canonical_Form
+// Initialise un personnage sans nom et un inventaire de quatre cases vides.
 Character::Character() : Name("")
 {
 	for (int i = 0; i < 4; i++)
 		Inventory[i] = 0;
 }
 
+// Initialise le nom fourni et les quatre cases vides de l'inventaire.
 Character::Character(std::string const &name) : Name(name)
 {
 	for (int i = 0; i < 4; i++)
 		Inventory[i] = 0;
 }
 
+// Copie le nom et clone chaque Materia pour obtenir un inventaire independant.
 Character::Character(const Character& other) : Name(other.Name)
 {
 	for (int i = 0; i < 4; i++)
@@ -29,12 +32,14 @@ Character::Character(const Character& other) : Name(other.Name)
 	}
 }
 
+// Libere toutes les Materias encore presentes dans l'inventaire.
 Character::~Character()
 {
 	for (int i = 0; i < 4; i++)
 		delete Inventory[i];
 }
 
+// Remplace le nom, libere l'ancien inventaire puis clone celui de l'autre personnage.
 Character& Character::operator=(const Character& other)
 {
 	if (this != &other)
@@ -57,11 +62,13 @@ Character& Character::operator=(const Character& other)
 #pragma endregion
 
 #pragma region Member_Functions
+// Retourne le nom du personnage par reference constante.
 std::string const&	Character::getName() const
 {
 	return (Name);
 }
 
+// Range la Materia dans la premiere case libre en ignorant les pointeurs nuls ou deja equipes.
 void Character::equip(AMateria* m)
 {
 	if (m)
@@ -86,6 +93,7 @@ void Character::equip(AMateria* m)
 	}
 }
 
+// Vide la case indiquee sans detruire la Materia ; son adresse doit etre conservee ailleurs.
 void Character::unequip(int idx)
 {
 	if (idx >= 0 && idx <= 3)
@@ -96,6 +104,7 @@ void Character::unequip(int idx)
 	}
 }
 
+// Utilise la Materia sur la cible si l'indice est valide et la case occupee.
 void Character::use(int idx, ICharacter& target)
 {
 	if (idx >= 0 && idx <= 3 && Inventory[idx])

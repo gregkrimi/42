@@ -3,6 +3,7 @@
 #include "WrongCat.hpp"
 #include <iostream>
 
+// Compare les sons avec et sans methodes virtuelles, puis teste les copies.
 int main(void)
 {
 	std::cout << "=== Subject polymorphism test ===" << std::endl;

@@ -1,10 +1,11 @@
 #include <iostream>
 #include "Fixed.hpp"
 
-int	main( void )
+// Teste la construction, la copie et l'affectation des valeurs brutes de Fixed.
+int	main(void)
 {
 	Fixed a;
-	Fixed b( a );
+	Fixed b(a);
 	Fixed c;
 	
 	c = b;

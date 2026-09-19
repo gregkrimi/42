@@ -2,29 +2,34 @@
 #include <cmath>
 
 #pragma region Constructeurs et destructeur
+// Initialise un nombre a virgule fixe dont la valeur brute vaut zero.
 Fixed::Fixed(void) : _rawBits(0)
 {
 	std::cout << "Default constructor called" << std::endl;
 }
 
+// Multiplie l'entier par 256 pour le representer avec huit bits fractionnaires.
 Fixed::Fixed(const int nbr)
 	: _rawBits(nbr * (1 << _fractionalBits))
 {
 	std::cout << "Int constructor called" << std::endl;
 }
 
+// Multiplie le float par 256 et l'arrondit pour stocker sa valeur brute.
 Fixed::Fixed(const float nbr)
 	: _rawBits(static_cast<int>(roundf(nbr * (1 << _fractionalBits))))
 {
 	std::cout << "Float constructor called" << std::endl;
 }
 
+// Construit un nouveau Fixed en copiant la valeur brute de l'autre objet.
 Fixed::Fixed(const Fixed& other) : _rawBits(0)
 {
 	std::cout << "Copy constructor called" << std::endl;
 	*this = other;
 }
 
+// Affiche un message lors de la destruction du nombre a virgule fixe.
 Fixed::~Fixed(void)
 {
 	std::cout << "Destructor called" << std::endl;
@@ -32,6 +37,7 @@ Fixed::~Fixed(void)
 #pragma endregion
 
 #pragma region Operateur affectation
+// Copie la valeur brute de l'autre objet, sauf en cas d'auto-affectation.
 Fixed& Fixed::operator=(const Fixed& other)
 {
 	std::cout << "Copy assignment operator called" << std::endl;
@@ -42,12 +48,14 @@ Fixed& Fixed::operator=(const Fixed& other)
 #pragma endregion
 
 #pragma region Acces aux bits bruts
+// Retourne l'entier brut stocke, sans convertir sa valeur.
 int	Fixed::getRawBits(void) const
 {
 	std::cout << "getRawBits member function called" << std::endl;
 	return (_rawBits);
 }
 
+// Remplace directement l'entier brut stocke, sans conversion.
 void	Fixed::setRawBits(const int raw)
 {
 	_rawBits = raw;
@@ -55,11 +63,13 @@ void	Fixed::setRawBits(const int raw)
 #pragma endregion
 
 #pragma region Conversions
+// Divise la valeur brute par 256 pour retrouver sa valeur en float.
 float	Fixed::toFloat(void) const
 {
 	return (static_cast<float>(_rawBits) / (1 << _fractionalBits));
 }
 
+// Divise la valeur brute par 256 en supprimant la partie fractionnaire.
 int	Fixed::toInt(void) const
 {
 	return (_rawBits / (1 << _fractionalBits));
@@ -67,6 +77,7 @@ int	Fixed::toInt(void) const
 #pragma endregion
 
 #pragma region Operateur de flux
+// Ecrit la valeur flottante dans le flux et le retourne pour chainer les <<.
 std::ostream& operator<<(std::ostream& output, const Fixed& fixed)
 {
 	output << fixed.toFloat();
@@ -84,6 +95,7 @@ Fixed	Fixed::operator+(const Fixed& other) const
 	return (result);
 }
 
+// Soustrait les valeurs brutes et retourne un nouveau Fixed.
 Fixed	Fixed::operator-(const Fixed& other) const
 {
 	Fixed	result;
@@ -114,6 +126,7 @@ Fixed	Fixed::operator*(const Fixed& other) const
 	return (Fixed(multiplication));
 }
 
+// Divise les valeurs en float ; si le diviseur vaut zero, signale l'erreur et retourne zero.
 Fixed	Fixed::operator/(const Fixed& other) const
 {
 	if (other._rawBits == 0)
@@ -137,6 +150,7 @@ bool	Fixed::operator<(const Fixed& other) const
 	return (false);
 }
 
+// Compare les valeurs brutes pour tester si celle-ci est inferieure ou egale.
 bool Fixed::operator<=(const Fixed& other) const
 {
 	if (this->_rawBits <= other._rawBits)
@@ -144,6 +158,7 @@ bool Fixed::operator<=(const Fixed& other) const
 	return (false);
 }
 
+// Compare les valeurs brutes pour tester si celle-ci est strictement superieure.
 bool Fixed::operator>(const Fixed& other) const
 {
 	if (this->_rawBits > other._rawBits)
@@ -151,6 +166,7 @@ bool Fixed::operator>(const Fixed& other) const
 	return (false);
 }
 
+// Compare les valeurs brutes pour tester si celle-ci est superieure ou egale.
 bool Fixed::operator>=(const Fixed& other) const
 {
 	if (this->_rawBits >= other._rawBits)
@@ -158,6 +174,7 @@ bool Fixed::operator>=(const Fixed& other) const
 	return (false);
 }
 
+// Indique si les deux nombres ont des valeurs brutes differentes.
 bool	Fixed::operator!=(const Fixed& other) const
 {
 	if (this->_rawBits != other._rawBits)
@@ -165,6 +182,7 @@ bool	Fixed::operator!=(const Fixed& other) const
 	return (false);
 }
 
+// Indique si les deux nombres ont la meme valeur brute.
 bool Fixed::operator==(const Fixed& other) const
 {
 	if (this->_rawBits == other._rawBits)
@@ -185,6 +203,7 @@ Fixed&	Fixed::operator++()
 	return(*this);
 }
 
+// Augmente la valeur de 1/256 et retourne l'ancienne valeur.
 Fixed	Fixed::operator++(int)
 {
 	Fixed	old_value;
@@ -193,12 +212,14 @@ Fixed	Fixed::operator++(int)
 	this->_rawBits++;
 	return(old_value);
 }
+// Diminue la valeur de 1/256 et retourne l'objet modifie par reference.
 Fixed&	Fixed::operator--()
 {
 	this->_rawBits--;
 	return(*this);	
 }
 
+// Diminue la valeur de 1/256 et retourne l'ancienne valeur.
 Fixed	Fixed::operator--(int)
 {
 	Fixed old_value;
@@ -222,18 +243,21 @@ const Fixed& Fixed::min(const Fixed& a, const Fixed& b)
 	return (b);
 }
 
+// Retourne une reference constante vers le plus grand des deux nombres.
 const Fixed& Fixed::max(const Fixed& a, const Fixed& b)
 {
 	if (a > b)
 		return (a);
 	return (b);
 }
+// Retourne une reference modifiable vers le plus petit des deux nombres.
 Fixed&	Fixed::min(Fixed& a, Fixed& b)
 {
 	if (a < b)
 		return (a);
 	return (b);
 }
+// Retourne une reference modifiable vers le plus grand des deux nombres.
 Fixed&	Fixed::max(Fixed& a, Fixed& b)
 {
 	if (a > b)

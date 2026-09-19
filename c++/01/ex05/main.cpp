@@ -1,5 +1,6 @@
 #include "Harl.hpp"
 
+// Teste chacun des quatre niveaux de plainte de Harl.
 int main(void)
 {
 	// Create the object on which the complaint methods will be executed.
@@ -13,7 +14,5 @@ int main(void)
 	harl.complain("INFO");
 	harl.complain("WARNING");
 	harl.complain("ERROR");
-
-	// Returning zero tells the operating system that the program succeeded.
 	return (0);
 }

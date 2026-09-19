@@ -1,10 +1,12 @@
 #include "ClapTrap.hpp"
 
+// Affiche un titre pour separer les differentes etapes des tests.
 static void	printTest(const std::string& title)
 {
 	std::cout << "\n========== " << title << " ==========\n";
 }
 
+// Teste les actions et copies de ClapTrap, puis les cas sans vie ou energie.
 int	main(void)
 {
 	printTest("BASIC ACTIONS");

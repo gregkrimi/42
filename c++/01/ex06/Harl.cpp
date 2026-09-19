@@ -1,5 +1,6 @@
 #include "Harl.hpp"
 
+// Affiche la plainte de Harl au niveau DEBUG.
 void	Harl::debug(void)
 {
 	std::cout << "I love having extra bacon for my "
@@ -7,6 +8,7 @@ void	Harl::debug(void)
 		"I really do!" << std::endl;
 }
 
+// Affiche la plainte de Harl au niveau INFO.
 void	Harl::info(void)
 {
 	std::cout << "I cannot believe adding extra bacon costs more money. "
@@ -14,6 +16,7 @@ void	Harl::info(void)
 		"I wouldn't be asking for more!" << std::endl;
 }
 
+// Affiche la plainte de Harl au niveau WARNING.
 void	Harl::warning(void)
 {
 	std::cout << "I think I deserve to have some extra bacon for free. "
@@ -21,18 +24,21 @@ void	Harl::warning(void)
 		"just last month." << std::endl;
 }
 
+// Affiche la plainte de Harl au niveau ERROR.
 void	Harl::error(void)
 {
 	std::cout << "This is unacceptable! I want to speak to the manager now."
 		<< std::endl;
 }
 
+// Affiche le message prevu pour un niveau de plainte inconnu.
 void	Harl::unknown(void)
 {
 	std::cout << "[ Probably complaining about insignificant problems ]"
 		<< std::endl;
 }
 
+// Utilise le switch pour afficher le niveau demande et tous les niveaux plus graves.
 void	Harl::complain(std::string arg)
 {
 	enum Level

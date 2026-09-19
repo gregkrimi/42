@@ -13,6 +13,7 @@
 #include "Account.hpp"
 
 
+// Teste les comptes avec des depots, des retraits et l'affichage des soldes.
 int		main( void ) {
 
 	typedef std::vector<Account::t>							  accounts_t;

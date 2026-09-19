@@ -2,6 +2,7 @@
 #include <cstring>
 #include <cctype>
 
+// Affiche les arguments en majuscules, ou un message si aucun n'est fourni.
 int	main(int argc, char **argv)
 {
 	int		i;
@@ -18,7 +19,9 @@ int	main(int argc, char **argv)
 		len = std::strlen(argv[i]); 
 		for(j = 0; j < static_cast<int>(len); j++)
 		{
-			argv[i][j] = static_cast<char>(std::toupper(static_cast<unsigned char>(argv[i][j])));
+			unsigned char caractere = static_cast<unsigned char>(argv[i][j]);
+			int majuscule = std::toupper(caractere);
+			argv[i][j] = static_cast<char>(majuscule);
 		}
 		std::cout << argv[i]; 
 	}

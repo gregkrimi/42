@@ -1,8 +1,8 @@
 #include <fstream>
 #include <iostream>
-#include <sstream>
 #include <string>
 
+// Remplace les occurrences de s1 par s2 et ecrit le resultat dans <fichier>.replace.
 int main(int argc, char **argv)
 {
 	// The program expects a filename, a string to find, and a replacement string.
@@ -32,8 +32,48 @@ int main(int argc, char **argv)
 		return (1);
 	}
 
-	// Create the destination file using the required ".replace" suffix.
+	// Lit le fichier caractere par caractere, espaces et retours a la ligne compris.
+	// En cas d'erreur de lecture, l'etat du flux input permet de la detecter.
+	std::string texte;
+	char character;
+	while (input.get(character))
+		texte += character;
+
+	// Reaching EOF is normal, including for an empty file. Other failures are not.
+	if (input.bad() || !input.eof())
+	{
+		std::cout << "Error: could not read input file: "
+			<< argv[1] << std::endl;
+		return (1);
+	}
+	std::string result;
+	std::string::size_type position = 0; // Debut de la recherche.
+	std::string::size_type found; // Position de l'occurrence trouvee.
+
+	// find(s1, position) cherche s1 a partir de position et renvoie son indice.
+	// std::string::npos signifie qu'aucune occurrence n'a ete trouvee.
+	while ((found = texte.find(s1, position)) != std::string::npos)
+	{
+		// si S1 est trouver, copie le texte avant s1, rajouter s2 a la place de s1 et 
+		//reprends la recherche apres ou s1 a ete trouver
+		// substr(start, length) copies "length" characters from "start".
+	
+		result += texte.substr(position, found - position);
+		result += s2;
+
+		// Continue searching immediately after the occurrence that was found.
+		position = found + s1.length();
+	}
+	// copie le texte restant après le dernier remplacement (si y en a eu un)
+	// substr(position) uses no length argument, so it copies every remaining
+	// character from position to the end of the string.
+	result += texte.substr(position);
+
+
+
+	// nom du fichier qu on va creer,  avec le.replace
 	std::string output_name = std::string(argv[1]) + ".replace";
+	// cree fichier en ecriture avec le nom qu on vient de creer plus haut
 	std::ofstream output(output_name.c_str());
 	if (!output.is_open())
 	{
@@ -41,43 +81,11 @@ int main(int argc, char **argv)
 			<< output_name << std::endl;
 		return (1);
 	}
-
-	// Read the entire source file into a string while preserving all characters.
-	std::stringstream buffer;
-	buffer << input.rdbuf();
-
-	// bad() detects a serious read failure, such as an I/O device error.
-	if (input.bad())
-	{
-		std::cout << "Error: could not read input file: "
-			<< argv[1] << std::endl;
-		return (1);
-	}
-	std::string texte = buffer.str();
-	std::string result;
-	std::string::size_type position = 0;
-	std::string::size_type found;
-
-	// find(s1, position) searches for the first occurrence of s1 starting
-	// at position. It returns the occurrence's index, or std::string::npos
-	// when no further occurrence exists.
-	while ((found = texte.find(s1, position)) != std::string::npos)
-	{
-		// substr(start, length) copies "length" characters from "start".
-		// Here, it copies the unchanged text located before the occurrence.
-		result += texte.substr(position, found - position);
-		result += s2;
-
-		// Continue searching immediately after the occurrence that was found.
-		position = found + s1.length();
-	}
-
-	// substr(position) uses no length argument, so it copies every remaining
-	// character from position to the end of the string.
-	result += texte.substr(position);
+	// on met le texte ds le fichier.
 	output << result;
 
-	// good() confirms that no error occurred while writing the result.
+	// close() flushes buffered data, so check afterwards for delayed write errors.
+	output.close();
 	if (!output.good())
 	{
 		std::cout << "Error: could not write output file: "

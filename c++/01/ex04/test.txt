@@ -1,3 +1,5 @@
+exemple ./replace test.txt chat chien
+
 Le chat dort sur le canape.
 Le chat aime jouer.
 Un chat reste un chat.

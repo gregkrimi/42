@@ -26,6 +26,7 @@ class AMateria
 		virtual ~AMateria();
 		AMateria& operator=(const AMateria& other);
 		std::string const & getType() const; //Returns the materia type
+		// Impose aux classes derivees de creer et retourner une copie independante.
 		virtual AMateria* clone() const = 0;
 		virtual void use(ICharacter& target);
 };

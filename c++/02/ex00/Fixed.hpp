@@ -6,6 +6,7 @@ class Fixed
 	#pragma region Attributs
 	private:
 		int					_rawBits;
+		// static const = Constante commune a tous les objets, sans copie par objet.
 		static const int	_fractionalBits = 8;
 	#pragma endregion
 

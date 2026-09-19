@@ -8,26 +8,31 @@
  * tandis qu'un float est arrondi vers la valeur representable la plus proche.
  */
 #pragma region Constructeurs et destructeur
+// Initialise un nombre a virgule fixe dont la valeur brute vaut zero.
 Fixed::Fixed(void) : _rawBits(0)
 {
 	std::cout << "Default constructor called" << std::endl;
 }
+// Multiplie l'entier par 256 pour le representer avec huit bits fractionnaires.
 Fixed::Fixed(const int nbr)
 : _rawBits(nbr * (1 << _fractionalBits))
 {
     std::cout << "Int constructor called" << std::endl;
 }
+// Multiplie le float par 256 et l'arrondit pour stocker sa valeur brute.
 Fixed::Fixed(const float nbr)
 : _rawBits(static_cast<int>(roundf(nbr * (1 << _fractionalBits))))
 {
 	    std::cout << "Float constructor called" << std::endl;
 }
 
+// Affiche un message lors de la destruction du nombre a virgule fixe.
 Fixed::~Fixed(void)
 {
 	std::cout << "Destructor called" << std::endl;
 }
 
+// Construit un nouveau Fixed en copiant la valeur brute de l'autre objet.
 Fixed::Fixed(const Fixed& other) : _rawBits(0)
 {
 	std::cout << "Copy constructor called" << std::endl;
@@ -36,6 +41,7 @@ Fixed::Fixed(const Fixed& other) : _rawBits(0)
 #pragma endregion
 
 #pragma region Operateur affectation
+// Copie la valeur brute de l'autre objet, sauf en cas d'auto-affectation.
 Fixed& Fixed::operator=(const Fixed& other)
 {
 	std::cout << "Copy assignment operator called" << std::endl;
@@ -46,12 +52,14 @@ Fixed& Fixed::operator=(const Fixed& other)
 #pragma endregion
 
 #pragma region Acces aux bits bruts
+// Retourne l'entier brut stocke, sans convertir sa valeur.
 int	Fixed::getRawBits(void) const
 {
 	std::cout << "getRawBits member function called" << std::endl;
 	return (_rawBits);
 }
 
+// Remplace directement l'entier brut stocke, sans conversion.
 void	Fixed::setRawBits(const int raw)
 {
 	_rawBits = raw;
@@ -64,6 +72,7 @@ float	Fixed::toFloat( void ) const
 {
 	return (static_cast<float>(_rawBits) / (1 << _fractionalBits));
 }
+// Divise la valeur brute par 256 en supprimant la partie fractionnaire.
 int		Fixed::toInt( void ) const
 {
 	return (_rawBits / (1 << _fractionalBits));

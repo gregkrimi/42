@@ -1,6 +1,7 @@
 #include "ScavTrap.hpp"
 
 #pragma region Constructeur and Destructeur
+// Initialise un nom vide, 100 points de vie, 50 d'energie et 20 de degats.
 ScavTrap::ScavTrap(void)
 : ClapTrap()
 {
@@ -9,6 +10,7 @@ ScavTrap::ScavTrap(void)
 	_attack_damage = 20;
 	std::cout << "ScavTrap default constructor called" << std::endl;
 }
+// Initialise le nom fourni, 100 points de vie, 50 d'energie et 20 de degats.
 ScavTrap::ScavTrap(const std::string& name)
 : ClapTrap(name)
 {
@@ -17,6 +19,7 @@ ScavTrap::ScavTrap(const std::string& name)
 	_attack_damage = 20;
 	std::cout << "ScavTrap " << _name << " constructor called" << std::endl;
 }
+// Construit un robot en copiant le nom et les statistiques de l'autre.
 ScavTrap::ScavTrap(const ScavTrap& other)
 : ClapTrap(other)
 {
@@ -24,6 +27,7 @@ ScavTrap::ScavTrap(const ScavTrap& other)
 		<< std::endl;
 }
 
+// Affiche un message lors de la destruction de la partie ScavTrap du robot.
 ScavTrap::~ScavTrap(void)
 {
 	std::cout << "ScavTrap " << _name << " destructor called" << std::endl;
@@ -31,6 +35,7 @@ ScavTrap::~ScavTrap(void)
 #pragma endregion
 
 #pragma region operator =
+// Recopie le nom et les statistiques du robot en evitant l'auto-affectation.
 ScavTrap&	ScavTrap::operator=(const ScavTrap& other)
 {
 	if (this != &other)
@@ -42,6 +47,7 @@ ScavTrap&	ScavTrap::operator=(const ScavTrap& other)
 #pragma endregion
 
 #pragma region Fonctions Scavtrap
+// Annonce une attaque et consomme une energie si le robot a encore vie et energie.
 void	ScavTrap::attack(const std::string& target)
 {
 	if (_hit_points > 0 && _energy_points > 0)
@@ -60,6 +66,7 @@ void	ScavTrap::attack(const std::string& target)
 }
 
 
+// Affiche l'entree en mode gardien sans modifier les statistiques.
 void	ScavTrap::guardGate(void)
 {
 	std::cout << "ScavTrap " << _name

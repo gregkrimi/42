@@ -6,6 +6,7 @@
 #include "Cure.hpp"
 #pragma endregion
 
+// Teste la creation, l'equipement, l'utilisation et les copies des Materias.
 int main()
 {
 	#pragma region Subject_Test

@@ -11,20 +11,24 @@ Point::Point()
 {
 
 }
+// Construit un point en convertissant les coordonnees fournies en Fixed.
 Point::Point(const float x, const float y)
 : _x(x), _y(y)
 {
 
 }
+// Construit un point avec une copie des deux coordonnees de l'autre point.
 Point::Point(const Point& other)
 : _x(other._x), _y(other._y)
 {
 
 }
+// Termine la vie du point ; ses deux coordonnees sont detruites automatiquement.
 Point::~Point()
 {
 
 }
+// Conserve le point tel quel, car ses coordonnees constantes ne sont pas modifiables.
 Point&	Point::operator=(const Point& other)
 {
 	// Ne pas faire "*this = other" ici : cela rappellerait cet operateur
@@ -45,6 +49,7 @@ const Fixed&	Point::get_point_x() const
 {
 	return (this->_x);
 }
+// Retourne la coordonnee y par reference constante.
 const Fixed&		Point::get_point_y() const
 {
 	return (this->_y);

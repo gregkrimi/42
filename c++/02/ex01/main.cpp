@@ -1,6 +1,7 @@
 #include <iostream>
 #include "Fixed.hpp"
 
+// Teste les conversions entre Fixed, int et float, ainsi que leur affichage.
 int	main( void )
 {
 	Fixed	a;

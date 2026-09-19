@@ -18,8 +18,11 @@ class AMateria;
 class IMateriaSource
 {
 	public:
+		// Permet la destruction complete d'une source via un pointeur IMateriaSource.
 		virtual ~IMateriaSource() {} // Ecriture directement imposee par le sujet.
+		// Definit l'enregistrement d'un modele de Materia dans la source.
 		virtual void learnMateria(AMateria*) = 0;
+		// Definit la creation d'une Materia a partir d'un type connu de la source.
 		virtual AMateria* createMateria(std::string const & type) = 0;
 };
 #pragma endregion

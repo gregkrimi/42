@@ -3,6 +3,7 @@
 #include "HumanB.hpp"
 
 
+// Montre comment HumanA et HumanB utilisent une arme dont le type change.
 int main()
 {
 	{

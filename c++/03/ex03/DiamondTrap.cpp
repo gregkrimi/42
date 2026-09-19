@@ -13,6 +13,7 @@ DiamondTrap::DiamondTrap()
 	std::cout << "DiamondTrap " << _name
 		<< " default constructor called" << std::endl;
 }
+// Initialise les deux noms, avec 100 points de vie, 50 d'energie et 30 de degats.
 DiamondTrap::DiamondTrap(const std::string& name)
 :	ClapTrap(name + "_clap_name"), ScavTrap(name), FragTrap(name), _name(name)
 {
@@ -23,6 +24,7 @@ DiamondTrap::DiamondTrap(const std::string& name)
 	std::cout << "DiamondTrap " << _name
 		<< " constructor called" << std::endl;
 }
+// Copie la base ClapTrap partagee et le nom propre au DiamondTrap.
 DiamondTrap::DiamondTrap(const DiamondTrap& other)
 :	ClapTrap(other), ScavTrap(other), FragTrap(other), _name(other._name)
 {
@@ -30,6 +32,7 @@ DiamondTrap::DiamondTrap(const DiamondTrap& other)
 	std::cout << "DiamondTrap " << _name
 		<< " copy constructor called" << std::endl;
 }
+// Copie une seule fois la base ClapTrap partagee, puis le nom du DiamondTrap.
 DiamondTrap&	DiamondTrap::operator=(const DiamondTrap& other)
 {
 	std::cout << "DiamondTrap assignment operator called" << std::endl;
@@ -43,11 +46,13 @@ DiamondTrap&	DiamondTrap::operator=(const DiamondTrap& other)
 	return (*this);
 }
 #pragma endregion
+// Affiche un message lors de la destruction de la partie DiamondTrap du robot.
 DiamondTrap::~DiamondTrap()
 {
 	std::cout << "DiamondTrap " << _name << " destructor called" << std::endl;
 }
 #pragma region Method DiamondTrap
+// Affiche le nom du DiamondTrap et celui de sa base ClapTrap.
 void	DiamondTrap::whoAmI()
 {
 	// _name designe DiamondTrap::_name ; la qualification donne acces au

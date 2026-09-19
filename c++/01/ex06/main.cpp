@@ -1,5 +1,6 @@
 #include "Harl.hpp"
 
+// Lit le niveau demande en argument et lance le filtre de Harl.
 int	main(int argc, char **argv)
 {
 	
