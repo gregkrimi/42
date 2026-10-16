@@ -18,7 +18,7 @@ int main()
     std::cout << "b = " << b << std::endl;
     std::cout << "++b = " << ++b << std::endl;
     std::cout << "b++ = " << b++ << std::endl;
-	
+	std::cout << "b = " << b << std::endl;
     std::cout << "(b << 10) + 42 = " << ((b << 10) + 42) << std::endl;
     std::cout << "(d <<= 4) = " << (d <<= 4) << std::endl;
 	
@@ -34,6 +34,7 @@ int main()
     std::cout << "(d >= a) = " << (d >= a) << std::endl;
     std::cout << "(d == a) = " << (d == a) << std::endl;
     std::cout << "(d != a) = " << (d != a) << std::endl;
-	/*
+    /*
+	
 	*/
 }

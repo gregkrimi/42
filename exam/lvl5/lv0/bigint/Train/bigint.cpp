@@ -1,181 +1,182 @@
 #include "bigint.hpp"
 
-bigint::bigint():
-_digits("0")
+
+
+bigint::bigint()
+: _value("0")
+{
+	
+}
+bigint::bigint(const bigint& other)
+: _value(other._value)
 {
 
 }
-bigint::bigint(const bigint& other):
-_digits(other._digits)
+bigint::~bigint()
 {
 
-}
-bigint::bigint(unsigned int value)
-{
-	std::stringstream stream;
-
-	stream << value;
-	_digits = stream.str();
-}
-
-
-const std::string	bigint::GetDigit() const
-{
-	return (_digits);
-}
-
-std::ostream&	operator<<(std::ostream& out, const bigint& other)
-{
-	out << other.GetDigit();
-	return (out);
-}
-
-bigint	bigint::operator+(const bigint& other) const
-{
-	unsigned int	i;
-	unsigned int	j;
-	unsigned int	carry;
-	unsigned int	sum;
-	bigint			result;
-
-	i = _digits.size();
-	j = other._digits.size();
-	carry = 0;
-	result._digits.clear();
-
-	while (i > 0 || j > 0 || carry > 0)
-	{
-		sum = carry;
-
-		if (i > 0)
-			sum += _digits[--i] - '0';
-		if (j > 0)
-			sum += other._digits[--j] - '0';
-		result._digits.insert(result._digits.begin(), static_cast<char>((sum % 10) + '0'));
-		carry = sum / 10;
-	}
-	return result;
-}
-bigint&	bigint::operator+=(const bigint& other)
-{
-	*this = *this + other;
-	return (*this); 
 }
 bigint&	bigint::operator=(const bigint& other)
 {
 	if (this != &other)
 	{
-		this->_digits = other._digits;
+		_value = other._value;
 	}
 	return (*this);
 }
+
+bigint::bigint(unsigned int value)
+{
+	std::stringstream stream;
+
+	stream << value;
+	_value = stream.str();
+}
+std::ostream&	operator<<(std::ostream& out, const bigint& other)
+{
+	out << other.get_value();
+	return (out);
+
+}
+
+unsigned int bigint::to_int()const
+{
+	unsigned int result = 0;
+	unsigned int digit;
+	unsigned int i = 0;
+
+	digit = _value[i] - '0';
+	while (i < _value.size())
+	{
+		digit = _value[i] - '0';
+		if (result > (UINT_MAX - digit) / 10)
+			return (0);
+		result = result * 10 + digit;
+		i++;
+	}
+	return (result);
+}
+
+bigint bigint::operator+(const bigint& other) const
+{
+	bigint	result;
+	size_t	i = _value.size();
+	size_t	j = other._value.size();
+	int		carry = 0;
+	int		sum;
+
+	result._value.clear();
+	while (carry != 0 || i > 0 || j > 0)
+	{
+		sum = carry;
+		if (i > 0)
+			sum += this->_value[--i] - '0';
+		if (j > 0)
+			sum += other._value[--j] - '0';
+		result._value.insert(result._value.begin(), static_cast<char>((sum % 10) + '0'));
+		carry = sum / 10;
+	}
+	return (result);
+}
+bigint&	bigint::operator+=(const bigint& other)
+{
+	*this = *this + other;
+	return (*this);	
+}
+
 bigint&	bigint::operator++()
 {
 	*this = *this + bigint(1);
 	return (*this);
+
 }
+
 bigint	bigint::operator++(int)
 {
-	bigint	old(*this);
+	bigint	old = *this;
 
-	*this = *this + bigint(1);
+	++(*this);
 	return (old);
 }
-bigint	bigint::operator<<(unsigned int value)
-{
-	bigint	result(*this);
 
-	if (result._digits != "0")
+bigint	bigint::operator<<(unsigned int value) const
+{
+	bigint	result = *this;
+
+	if (result._value != "0")
+		result._value.append(value, '0');
+	return (result);
+}
+
+bigint	bigint::operator>>(unsigned int value) const
+{
+	bigint	result = *this;
+
+	if (value >= result._value.size())
+		result._value = "0";
+	else
 	{
-		result._digits.append(value, '0');
+		result._value.erase(result._value.size() - value);
 	}
 	return (result);
-
 }
+
+const std::string bigint::get_value() const
+{
+	return (this->_value);
+}
+
 bigint&	bigint::operator<<=(unsigned int value)
 {
 	*this = *this << value;
 	return (*this);
-}
-bigint	bigint::operator>>(unsigned int value)
-{
-	bigint	result(*this);
-
-	if (value >= result._digits.size())
-		result._digits = "0";
-	else
-	{
-		result._digits.erase(result._digits.size() - value);
-	}
-	return (result);
 }
 bigint&	bigint::operator>>=(unsigned int value)
 {
 	*this = *this >> value;
 	return (*this);
 }
-bigint	bigint::operator<<(const bigint& other)
-{
-	
-	return (*this << ToUnsignedInt(other));
-}
-bigint&	bigint::operator<<=(const bigint& other)
-{
-	return (*this <<= ToUnsignedInt(other));
-}
-bigint	bigint::operator>>(const bigint& other)
-{
-	return (*this >> ToUnsignedInt(other));
-}
+
 bigint&	bigint::operator>>=(const bigint& other)
 {
-	return (*this >>= ToUnsignedInt(other));
-}
-unsigned int	ToUnsignedInt(const bigint& other)
-{
-	unsigned int		value;
-	std::stringstream	stream;
+	std::stringstream stream;
+	stream << _value.size();
+	std::string size = stream.str();
 
-	value = 0;
-	stream << other.GetDigit();
-	stream >> value;
-	return (value);
+	if (size.size() < other._value.size() || other._value.size() == size.size() && other._value >= size)
+	{
+		_value = "0";
+		return (*this);
+	}
+	*this = *this >>= other.to_int();
+	return (*this);
+}
+bool	bigint::operator>(const bigint& other)const
+{
+	if (this->_value.size() != other._value.size())
+		return (this->_value.size() > other._value.size());
+	return (this->_value > other._value);
+}
+bool	bigint::operator>=(const bigint& other)const
+{
+	return (*this > other || *this == other);
+}
+bool	bigint::operator<(const bigint& other)const
+{
+	if (this->_value.size() != other._value.size())
+		return (this->_value.size() < other._value.size());
+	return (this->_value < other._value);
 }
 
-
-bool	bigint::operator==(const bigint& other) const
+bool	bigint::operator<=(const bigint& other)const
 {
-	return (_digits == other._digits);
+	return(!(*this > other));
 }
-bool	bigint::operator!=(const bigint& other) const
+bool	bigint::operator==(const bigint& other)const
 {
-	return (_digits != other._digits);
+	return (this->_value == other._value);
 }
-bool	bigint::operator<(const bigint& other) const
+bool	bigint::operator!=(const bigint& other)const
 {
-	if (_digits.size() == other._digits.size())
-		return (_digits < other._digits);
-	else
-		return (_digits.size() < other._digits.size());
-}
-bool	bigint::operator>(const bigint& other) const
-{
-	if (_digits.size() == other._digits.size())
-		return (_digits > other._digits);
-	else
-		return (_digits.size() > other._digits.size());
-}
-bool	bigint::operator<=(const bigint& other) const
-{
-	if (_digits.size() == other._digits.size())
-		return (_digits <= other._digits);
-	else
-		return (_digits.size() <= other._digits.size());
-}
-bool	bigint::operator>=(const bigint& other) const
-{
-	if (_digits.size() == other._digits.size())
-		return (_digits >= other._digits);
-	else
-		return (_digits.size() >= other._digits.size());
+	return (this->_value != other._value);
 }

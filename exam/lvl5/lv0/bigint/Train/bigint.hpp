@@ -1,46 +1,50 @@
 #ifndef BIGINT_HPP
-#define BIGINT_HPP
+	#define BIGINT_HPP
 
 #include <string>
 #include <iostream>
 #include <sstream>
+#include <climits>
 
 class bigint
 {
 	private:
-		std::string	_digits;
+		std::string _value;
 
 	public:
 		bigint();
-		bigint(unsigned int);
 		bigint(const bigint& other);
-		const std::string	GetDigit() const;
+		~bigint();
 		bigint&	operator=(const bigint& other);
+		bigint(unsigned int value);
 
 		bigint	operator+(const bigint& other) const;
 		bigint&	operator+=(const bigint& other);
 
 		bigint&	operator++();
 		bigint	operator++(int);
-		
-		bigint	operator<<(unsigned int value);
+
+		bigint	operator<<(unsigned int value) const;
+		bigint	operator>>(unsigned int value) const;
+
 		bigint&	operator<<=(unsigned int value);
-		bigint	operator>>(unsigned int value);
 		bigint&	operator>>=(unsigned int value);
 
-		bigint	operator<<(const bigint& other);
-		bigint&	operator<<=(const bigint& other);
-		bigint	operator>>(const bigint& other);
 		bigint&	operator>>=(const bigint& other);
 
+		bool	operator>(const bigint& other)const;
+		bool	operator>=(const bigint& other)const;
+		bool	operator<(const bigint& other)const;
+		bool	operator<=(const bigint& other)const;
 		bool	operator==(const bigint& other)const;
 		bool	operator!=(const bigint& other)const;
-		bool	operator<(const bigint& other)const;
-		bool	operator>(const bigint& other)const;
-		bool	operator<=(const bigint& other)const;
-		bool	operator>=(const bigint& other)const;
-};
 
-	std::ostream&	operator<<(std::ostream&, const bigint& other);
-	unsigned int	ToUnsignedInt(const bigint& other);
+
+
+		const std::string get_value() const;
+
+		unsigned int to_int()const;
+
+};
+	std::ostream&	operator<<(std::ostream& out, const bigint& other);
 #endif

@@ -1,15 +1,20 @@
 #include "searchable_tree_bag.hpp"
-
-searchable_tree_bag::searchable_tree_bag() : tree_bag()
+#include <cstdlib>
+searchable_tree_bag::searchable_tree_bag()
+: tree_bag()
 {
-}
 
-searchable_tree_bag::searchable_tree_bag(const searchable_tree_bag &other) : tree_bag(other)
+}
+searchable_tree_bag::searchable_tree_bag(const searchable_tree_bag& other)
+: tree_bag(other)
 {
-	
-}
 
-searchable_tree_bag &searchable_tree_bag::operator=(const searchable_tree_bag &other)
+}
+searchable_tree_bag::~searchable_tree_bag()
+{
+
+}
+searchable_tree_bag& searchable_tree_bag::operator=(const searchable_tree_bag& other)
 {
 	if (this != &other)
 	{
@@ -17,18 +22,12 @@ searchable_tree_bag &searchable_tree_bag::operator=(const searchable_tree_bag &o
 	}
 	return (*this);
 }
-
-searchable_tree_bag::~searchable_tree_bag()
-{
-
-}
 bool searchable_tree_bag::has(int value) const
 {
-	const node*	current = tree;
-
-	while (current != 0)
+	node*	current = this->tree;
+	while (current != NULL)
 	{
-		if (current->value == value)
+		if (value == current->value)
 			return (true);
 		else if (value < current->value)
 			current = current->l;

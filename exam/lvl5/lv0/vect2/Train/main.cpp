@@ -8,7 +8,6 @@ int main()
 	vect2 v2(1, 2);
 	const vect2 v3(v2);
 	vect2 v4 = v2;
-
 	std::cout << "v1: " << v1 << std::endl;
 	std::cout << "v1: {" << v1[0] << ", " << v1[1] << "}" << std::endl;
 	std::cout << "v2: " << v2 << std::endl;
@@ -46,4 +45,5 @@ int main()
 	return (0);
 	/*
 	*/
+	
 }
