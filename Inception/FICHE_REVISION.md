@@ -1,6 +1,6 @@
 # Inception — mon carnet de projet
 
-**Point de reprise.** Le moteur Docker utilise `/home/gpelmard42/data/docker` dans Debian. NGINX et MariaDB ont répondu après la migration. La base `inception_persistance` a survécu à la recréation du conteneur MariaDB. La prochaine étape est de vérifier l’adresse et le port d’écoute de MariaDB pour que WordPress puisse le joindre.
+**Point de reprise.** La persistance de MariaDB est validée et un client temporaire a joint le serveur sur le réseau Docker. Le secret est monté dans `/run/secrets/db_password`, et `DB_NAME` et `DB_USER` valent bien `wordpress` dans le conteneur. La prochaine étape est de préparer le script qui utilisera ces paramètres pour initialiser la base.
 
 Le carnet suit l’ordre dans lequel tu as travaillé, depuis Fedora jusqu’à la première requête SQL. Il reprend les fichiers que tu as écrits, les commandes que tu as utilisées et les résultats qui t’ont permis de vérifier chaque étape. Le [sujet Inception version 5.3](en.subject.pdf) sert de référence pour les contraintes de la soutenance.
 
@@ -45,7 +45,7 @@ sudo docker build -t atelier-debian:2 .
 sudo docker run --rm atelier-debian:2 cat /message.txt
 ```
 
-`-t` donne le nom et le tag de l’image. Le **`.`** indique que le dossier courant fournit les fichiers à Docker. Ton premier `build` avait échoué parce qu’il manquait ce dossier. En lisant `/message.txt` dans un nouveau conteneur, tu as vérifié que le fichier créé par `RUN` faisait déjà partie de l’image.
+`-t` donne le nom et le tag de l’image. Le **`.`** indique que le dossier courant fournit les fichiers à Docker. En lisant `/message.txt` dans un nouveau conteneur, tu as vérifié que le fichier créé par `RUN` faisait déjà partie de l’image.
 
 ## 3. Construire le premier service du projet, NGINX
 
@@ -118,7 +118,7 @@ ls -l site.crt site.key
 
 Dans `docker-compose.yml`, le bloc `secrets:` tout à gauche déclare le fichier de chaque secret. Sous `nginx`, le deuxième bloc `secrets:` choisit lesquels monter dans ce conteneur. Par exemple, `nginx_cert` pointe vers `../../.inception-tls/site.crt` depuis `srcs`. Les deux `..` remontent vers `Inception`, puis `~`. Dans le conteneur, NGINX lit `/run/secrets/nginx_cert`. La clé suit le même principe avec `nginx_key`.
 
-Tu as diagnostiqué un problème d’indentation avec `cat -n -A docker-compose.yml`. `-n` numérote les lignes et `-A` montre notamment les tabulations et les fins de ligne. `sudo docker compose config -q` valide le YAML. `-q` garde la sortie silencieuse en cas de succès. Une fois le conteneur relancé, `sudo docker compose exec nginx ls /run/secrets` t’a montré les deux fichiers montés.
+Pour examiner l’indentation, tu as utilisé `cat -n -A docker-compose.yml`. `-n` numérote les lignes et `-A` montre notamment les tabulations et les fins de ligne. `sudo docker compose config -q` valide le YAML. `-q` garde la sortie silencieuse en cas de succès. Une fois le conteneur relancé, `sudo docker compose exec nginx ls /run/secrets` t’a montré les deux fichiers montés.
 
 Tu as écrit ce serveur de test dans `srcs/requirements/nginx/conf/site.conf`.
 
@@ -318,7 +318,7 @@ La commande de validation à utiliser est la suivante.
 sudo dockerd --validate --config-file=/etc/docker/daemon.json
 ```
 
-`dockerd` est le programme du moteur Docker. `--validate` lui demande de vérifier le fichier et `--config-file` précise le chemin. Tu as vu l’erreur `accepts no argument(s)` en écrivant `-- validate`. L’espace sépare les deux tirets du nom de l’option. Après avoir écrit `--validate` et `--config-file` d’un seul bloc, tu as obtenu `configuration OK`.
+`dockerd` est le programme du moteur Docker. `--validate` lui demande de vérifier le fichier et `--config-file` précise le chemin. **Résultat observé.** Docker a affiché `configuration OK`.
 
 Tu as redémarré le moteur Docker et vérifié le dossier qu’il utilisait effectivement.
 
@@ -337,7 +337,7 @@ sudo docker compose start
 
 `start` démarre les conteneurs existants du projet. Compose a affiché `Started` pour `srcs-nginx-1` et `srcs-mariadb-1`.
 
-**Résultats observés après la migration.** Le test `curl` de l’étape 5 a reçu `HTTP/1.1 200 OK` et `SELECT VERSION();` a renvoyé `10.11.19-MariaDB-0+deb12u1`. Dans le test HTTPS, écrire `-- resolve` a provoqué une erreur. Avec `--resolve` en un seul argument, la commande a fonctionné.
+**Résultats observés après la migration.** Le test `curl` de l’étape 5 a reçu `HTTP/1.1 200 OK` et `SELECT VERSION();` a renvoyé `10.11.19-MariaDB-0+deb12u1`.
 
 ## 12. Déclarer le premier volume nommé pour MariaDB
 
@@ -393,7 +393,140 @@ sudo docker compose exec mariadb mariadb -e "SHOW DATABASES;"
 
 `--force-recreate` remplace le conteneur même si sa configuration est identique. Compose rattache le même volume nommé au nouveau conteneur. **Résultat observé.** Après `Started`, `inception_persistance` apparaissait toujours dans la liste. Cela valide la persistance des données de MariaDB lors d’une recréation du conteneur.
 
-## 13. Étapes à venir jusqu’à la soutenance
+## 13. Vérifier l’écoute et l’accès réseau de MariaDB
+
+Les requêtes précédentes ont été exécutées depuis le conteneur MariaDB. WordPress tournera dans un autre conteneur et enverra ses requêtes sur le réseau Docker. Tu as vérifié l’adresse et le port configurés sur le serveur.
+
+```bash
+sudo docker compose exec mariadb mariadb -e "SELECT @@bind_address, @@port;"
+```
+
+`SELECT` lit deux réglages. `@@bind_address` indique l’adresse d’écoute et `@@port` le port TCP. **Résultat observé.** MariaDB a répondu `127.0.0.1` et `3306`. Ici, `127.0.0.1` désigne le conteneur MariaDB lui-même. Pour que la connexion puisse arriver depuis un autre conteneur, le serveur devra aussi écouter sur son interface du réseau Docker.
+
+Pour préparer le réglage, tu as créé un fichier de configuration propre au projet depuis `~/Inception/srcs`.
+
+```bash
+mkdir -p requirements/mariadb/conf
+nano requirements/mariadb/conf/99-inception.cnf
+```
+
+```ini
+[mariadbd]
+bind-address = 0.0.0.0
+```
+
+`[mariadbd]` adresse le réglage au serveur. `0.0.0.0` indique qu’il doit écouter sur toutes les interfaces IPv4 du conteneur. Le réseau Docker permet aux services de se joindre. La publication d’un port sur Debian se configure dans Compose.
+
+Tu as ajouté cette instruction dans `requirements/mariadb/Dockerfile`, avant `CMD`.
+
+```dockerfile
+COPY conf/99-inception.cnf /etc/mysql/mariadb.conf.d/99-inception.cnf
+```
+
+Le premier chemin est relatif au dossier de construction `requirements/mariadb`. Le second place le fichier dans le dossier de configuration lu par MariaDB dans l’image. Le préfixe `99-` place ce fichier après les réglages fournis par Debian.
+
+Tu as relancé `sudo docker compose up -d --build mariadb`. La construction a affiché la ligne `COPY` et le conteneur a affiché `Started`.
+
+**Résultat observé après le redémarrage.** En rejouant `SELECT @@bind_address, @@port;`, tu as obtenu `0.0.0.0` et `3306`. MariaDB a chargé son nouveau réglage d’écoute IPv4 dans le conteneur. Le port reste `3306`.
+
+Tu as ensuite lancé un client MariaDB dans un autre conteneur, comme le fera le futur service WordPress.
+
+```bash
+sudo docker run --rm --network srcs_inception mariadb:inception \
+  mariadb --host=mariadb --port=3306 --user=wordpress -e "SELECT 1;"
+```
+
+`--network` connecte le conteneur de test au réseau du projet. `--rm` le supprime à la fin. Après le nom de l’image, `mariadb` lance le client. `--host=mariadb` vise le service par son nom sur le réseau Docker, `--port=3306` donne le port TCP et `--user=wordpress` sélectionne le futur compte SQL.
+
+**Résultat observé.** Le client a reçu un paquet d’erreur avant la fin de l’établissement de TLS. Le code `1130` et le message `Host … is not allowed to connect to this MariaDB server` montrent que le serveur répond sur le réseau et refuse cet hôte. La requête `SELECT 1;` reste à tester avec le compte SQL de WordPress une fois qu’il aura été créé.
+
+## 14. Préparer les paramètres de WordPress dans `.env`
+
+Depuis ta session SSH, tu es revenu dans le dossier qui contient `docker-compose.yml` et tu as ouvert `.env`.
+
+```bash
+cd ~/Inception/srcs
+nano .env
+```
+
+Ces trois paramètres décrivent la future connexion de WordPress à MariaDB.
+
+```dotenv
+DB_NAME=wordpress
+DB_USER=wordpress
+DB_HOST=mariadb
+```
+
+`DB_NAME` désigne la base à créer et `DB_USER` le compte SQL qui l’utilisera. `DB_HOST` donne le nom du service sur le réseau Docker, comme `--host=mariadb` dans ton test. On utilisera ces paramètres dans Compose. Le mot de passe sera fourni dans un fichier secret en dehors du dépôt.
+
+### Générer le mot de passe du compte SQL
+
+Dans ta session SSH, tu as créé un dossier dédié dans ton dossier personnel Debian et généré le mot de passe.
+
+```bash
+mkdir -p -m 700 ~/.inception-secrets
+(umask 077; set -C; openssl rand -hex 24 > ~/.inception-secrets/db_password)
+```
+
+`openssl rand -hex 24` transforme 24 octets aléatoires en 48 caractères hexadécimaux et `>` les écrit dans le fichier. `umask 077` réserve l’accès au nouveau fichier à son propriétaire. `set -C` protège un fichier déjà présent contre l’écrasement par `>`. Les parenthèses limitent ces réglages à la commande de génération.
+
+Tu as vérifié les permissions du fichier sans afficher sa valeur.
+
+```bash
+ls -l ~/.inception-secrets/db_password
+```
+
+**Résultat observé.** La ligne commence par `-rw-------`. Le propriétaire `gpelmard42` peut lire et modifier le fichier. Le groupe et les autres utilisateurs n’y ont aucun droit.
+
+### Déclarer le fichier secret dans Compose
+
+Sous le service `mariadb`, tu as indiqué qu’il doit recevoir le secret `db_password`.
+
+```yaml
+    secrets:
+      - db_password
+```
+
+Dans le bloc global `secrets:`, tu as ajouté cette entrée au même niveau que `nginx_cert` et `nginx_key`.
+
+```yaml
+  db_password:
+    file: ../../.inception-secrets/db_password
+```
+
+Le chemin `file` part du dossier `srcs`. Les deux `..` remontent à ton dossier personnel Debian. Quand Compose appliquera cette configuration, le fichier sera accessible à MariaDB sous `/run/secrets/db_password`.
+
+**Résultat observé.** Après avoir sauvegardé le fichier, `sudo docker compose config -q` a rendu la main sans erreur. Tu as appliqué le montage au conteneur MariaDB et vérifié le fichier.
+
+```bash
+sudo docker compose up -d mariadb
+sudo docker compose exec mariadb ls -l /run/secrets/db_password
+```
+
+`up -d mariadb` applique le montage et démarre le service. `ls -l` a affiché `/run/secrets/db_password` avec les permissions `-rw-------`. Le fichier est visible dans le conteneur et la commande a affiché uniquement ses informations, dont le chemin et les droits.
+
+### Transmettre les variables de `.env` à MariaDB
+
+Sous `mariadb` dans `docker-compose.yml`, tu as ajouté ce bloc.
+
+```yaml
+    environment:
+      DB_NAME: "${DB_NAME:?DB_NAME manquant}"
+      DB_USER: "${DB_USER:?DB_USER manquant}"
+```
+
+`environment` donne les noms des variables que le conteneur recevra. Les expressions `${...}` permettent à Compose de récupérer leurs valeurs, ici depuis `.env`. `:?` signale une erreur si la valeur attendue manque ou est vide. Le mot de passe reste fourni par le fichier monté dans `/run/secrets`.
+
+`sudo docker compose config -q` a validé la configuration. Tu as appliqué la modification et vérifié les valeurs reçues.
+
+```bash
+sudo docker compose up -d mariadb
+sudo docker compose exec mariadb printenv DB_NAME DB_USER
+```
+
+`printenv` affiche les valeurs demandées dans l’ordre. **Résultat observé.** Le conteneur a affiché `wordpress` deux fois. La première valeur est le nom de la base, la seconde celui du compte SQL que le script d’initialisation créera.
+
+## 15. Étapes à venir jusqu’à la soutenance
 
 | Étape à réaliser | Exemple de résultat à vérifier |
 |---|---|
