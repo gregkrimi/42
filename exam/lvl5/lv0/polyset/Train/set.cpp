@@ -1,77 +1,80 @@
 #include "set.hpp"
 
-#include <cstdlib>
+set::set() : _bag(0)
+{
+}
 
-set::set()
-:bag(NULL)
+set::set(searchable_bag &other) : _bag(&other)
 {
 
 }
-set::set(searchable_bag& bag)
-:bag(&bag)
+
+set::set(const set& other): _bag(other._bag) 
 {
 
 }
-set::~set()
-{
 
-}
-set::set(const set& set)
-{
-	this->bag = set.bag;
-}
-set& set::operator=(const set& other)
+
+set &set::operator=(const set &other)
 {
 	if (this != &other)
 	{
-		this->bag = other.bag;
+		_bag = other._bag;
 	}
 	return (*this);
 }
+
+set::~set()
+{
+	
+}
+
 void set::insert(int value)
 {
-	if (bag != NULL && !(has(value)))
-		bag->insert(value);
+	if (_bag != 0 && !_bag->has(value))
+	{
+		_bag->insert(value);
+	}
 }
+
 void set::insert(int *values, int count)
 {
-	if (bag != NULL)
-	{
-	
-		for (int i = 0; i < count; i++)
-		{
-			insert(values[i]);
-		}
-	}
+	for (int i = 0; _bag != 0 && i < count; i++)
+		insert(values[i]);
 }
+
 void set::print() const
 {
-	if (bag != NULL)
+	if (_bag != 0)
 	{
-		bag->print();
+		_bag->print();
 	}
 }
+
 void set::clear()
 {
-	if (bag != NULL)
+	if (_bag != 0)
 	{
-		bag->clear();
+		_bag->clear();
 	}
 }
 bool set::has(int value) const
 {
-	if (bag != NULL)
-	{
-		return (bag->has(value));
-	}
-	return (false);
+	if (_bag == 0)
+		return (false);
+	return (_bag->has(value));
+	
 }
 
-searchable_bag&	set::get_bag()
+searchable_bag& set::get_bag()
 {
-	return (*bag);
+	
+		return (*_bag);
+	
 }
-const searchable_bag& set::get_bag()const
+const searchable_bag& set::get_bag() const
 {
-	return (*bag);
+
+		return (*_bag);
+	
 }

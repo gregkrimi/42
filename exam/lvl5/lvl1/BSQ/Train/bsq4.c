@@ -219,8 +219,6 @@ int	ft_biggest_square(t_map* map_info, int* lastx, int* lasty, int* size)
 		startx++;
 	}
 	(*size)--;
-	if (size == 0)
-		return (error);
 	return (valid);
 }
 
@@ -228,7 +226,10 @@ int	ft_change_map(t_map* map_info, int size, int startx, int starty)
 {
 	int	i = 0;
 	int	j = 0;
-	if (size <= 0 || startx + size > map_info->line_lenght 
+
+	if (size == 0)
+		return (valid);
+	if (size < 0 || startx + size > map_info->line_lenght 
 		|| starty + size > map_info->line_witdh)
 			return (error);
 	while (i < size)
@@ -338,6 +339,7 @@ int main(int argc, char** argv)
 		if (file == NULL)
 		{
 			fprintf(stderr, "map error\n");
+			continue;
 		}
 		if (ft_read_map(file) == error)
 		{

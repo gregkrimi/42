@@ -1,4 +1,4 @@
-3 . o x
-ooooo
-ooooo
-ooooo
+3.ox
+.o...
+.o...
+ooo..

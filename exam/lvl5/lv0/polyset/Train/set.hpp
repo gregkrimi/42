@@ -6,23 +6,24 @@
 class set
 {
 	private:
-		searchable_bag*	bag;
-
-	public:
+		searchable_bag*	_bag;
+	
+		public:
 		set();
-		set(searchable_bag& bag);
+		set(const set &other);
+		set(searchable_bag& other);
+		set &operator=(const set &other);
 		~set();
-		set(const set& set);
-		set& operator=(const set& other);
+
+		bool has(int value) const;
 
 		void insert(int value);
 		void insert(int *values, int count);
 		void print() const;
 		void clear();
-		bool has(int value) const;
 
-		searchable_bag&	get_bag();
-		const searchable_bag& get_bag()const;
+		searchable_bag& get_bag();
+		const searchable_bag& get_bag() const;
 };
 
 

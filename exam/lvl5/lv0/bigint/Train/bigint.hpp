@@ -3,48 +3,42 @@
 
 #include <string>
 #include <iostream>
-#include <sstream>
-#include <climits>
 
 class bigint
 {
 	private:
-		std::string _value;
+	std::string	_number;
 
 	public:
-		bigint();
-		bigint(const bigint& other);
-		~bigint();
-		bigint&	operator=(const bigint& other);
-		bigint(unsigned int value);
+	bigint();
+	bigint(const bigint& other);
+	~bigint();
+	bigint& operator=(const bigint& other);
 
-		bigint	operator+(const bigint& other) const;
-		bigint&	operator+=(const bigint& other);
+	bigint(unsigned int other);
 
-		bigint&	operator++();
-		bigint	operator++(int);
+	std::string	get_value() const;
 
-		bigint	operator<<(unsigned int value) const;
-		bigint	operator>>(unsigned int value) const;
+	bigint operator+(const bigint& other) const;
+	bigint& operator+=(const bigint& other);
 
-		bigint&	operator<<=(unsigned int value);
-		bigint&	operator>>=(unsigned int value);
+	bigint& operator++();
+	bigint operator++(int);
 
-		bigint&	operator>>=(const bigint& other);
+	bigint operator<<(unsigned int value) const;
+	bigint operator>>(unsigned int value) const;
+	bigint& operator<<=(unsigned int value);
+	bigint& operator>>=(unsigned int value);
+	bigint& operator>>=(const bigint& other);
 
-		bool	operator>(const bigint& other)const;
-		bool	operator>=(const bigint& other)const;
-		bool	operator<(const bigint& other)const;
-		bool	operator<=(const bigint& other)const;
-		bool	operator==(const bigint& other)const;
-		bool	operator!=(const bigint& other)const;
+	unsigned int to_unsigned_int() const;
 
-
-
-		const std::string get_value() const;
-
-		unsigned int to_int()const;
-
+	bool operator==(const bigint& other) const;
+	bool operator!=(const bigint& other) const;
+	bool operator<(const bigint& other) const;
+	bool operator>(const bigint& other) const;
+	bool operator<=(const bigint& other) const;
+	bool operator>=(const bigint& other) const;
 };
-	std::ostream&	operator<<(std::ostream& out, const bigint& other);
+	std::ostream& operator<<(std::ostream&, const bigint& other);
 #endif
