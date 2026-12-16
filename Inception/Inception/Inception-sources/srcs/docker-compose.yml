@@ -1,0 +1,103 @@
+services:
+  nginx:
+    build: ./requirements/nginx
+    image: nginx:inception
+    ports:
+      - "443:443"
+    secrets:
+      - nginx_cert
+      - nginx_key
+    networks:
+      - inception
+    volumes:
+      - wordpress_data:/var/www/wordpress:ro
+    depends_on:
+      wordpress:
+        condition: service_healthy
+        restart: true
+    restart: unless-stopped
+
+
+
+
+
+  wordpress:
+     build: ./requirements/wordpress
+     image: wordpress:inception
+     networks:
+      - inception
+     volumes:
+      - wordpress_data:/var/www/wordpress
+     environment:
+      DB_HOST: "${DB_HOST:?DB_HOST manquant}"
+      DB_NAME: "${DB_NAME:?DB_NAME manquant}"
+      DB_USER: "${DB_USER:?DB_USER manquant}"
+      WP_URL: "${WP_URL:?WP_URL manquant}"
+      WP_TITLE: "${WP_TITLE:?WP_TITLE manquant}"
+      WP_OWNER_USER: "${WP_OWNER_USER:?WP_OWNER_USER manquant}"
+      WP_OWNER_EMAIL: "${WP_OWNER_EMAIL:?WP_OWNER_EMAIL manquant}"
+      WP_MEMBER_USER: "${WP_MEMBER_USER:?WP_MEMBER_USER manquant}"
+      WP_MEMBER_EMAIL: "${WP_MEMBER_EMAIL:?WP_MEMBER_EMAIL manquant}"
+     secrets:
+      - db_password
+      - wp_owner_password
+      - wp_member_password
+     depends_on:
+      mariadb:
+        condition: service_healthy
+     healthcheck:
+      test: ["CMD", "bash", "-c", ": < /dev/tcp/127.0.0.1/9000"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+      start_period: 10s
+     restart: unless-stopped
+
+
+
+
+
+
+  mariadb:
+    build: ./requirements/mariadb
+    image:  mariadb:inception
+    networks:
+        - inception
+    volumes:
+        - mariadb_data:/var/lib/mysql
+    secrets:
+        - db_password
+    environment:
+      DB_NAME: "${DB_NAME:?DB_NAME manquant}"
+      DB_USER: "${DB_USER:?DB_USER manquant}"
+    healthcheck:
+      test: ["CMD", "mariadb-admin", "--protocol=tcp", "--host=127.0.0.1", "--silent", "ping"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+      start_period: 10s
+    restart: unless-stopped
+
+
+
+secrets:
+  nginx_cert:
+    file: ../../.inception-tls/site.crt
+  nginx_key:
+    file: ../../.inception-tls/site.key
+  db_password:
+    file: ../../.inception-secrets/db_password
+  wp_owner_password:
+    file: ../../.inception-secrets/wp_owner_password
+  wp_member_password:
+    file: ../../.inception-secrets/wp_member_password
+
+networks:
+  inception:
+    driver: bridge
+
+
+
+volumes:
+  mariadb_data: {}
+  wordpress_data: {}

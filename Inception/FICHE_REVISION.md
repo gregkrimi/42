@@ -1,6 +1,6 @@
 # Inception — mon carnet de projet
 
-**Point de reprise.** `make` lance les trois services, la persistance des deux volumes est validée et l’administration répond `HTTP 200` après connexion. Les 17 fichiers du projet ont été copiés sur le disque portable et comparés à l’archive des sources. La prochaine étape, après avoir retrouvé l’accès à l’Intra, est de placer ces fichiers à la racine du dépôt de rendu 42.
+**Point de reprise.** Les sources et l’export de la VM sont sauvegardés. Les photos de la grille demandent un clone du dépôt de rendu, un démarrage Docker sur une instance vide, un test dans le navigateur, un redémarrage de la VM et une modification de configuration en direct. La copie actuelle lance un serveur MariaDB temporaire en arrière-plan. C’est le premier point à corriger pour respecter la consigne de la grille sur les scripts de démarrage.
 
 Le carnet suit l’ordre dans lequel tu as travaillé, de la préparation de Fedora et de la VM aux tests du site et à la rédaction de la documentation. Il reprend les fichiers que tu as écrits, les commandes que tu as utilisées et les résultats qui t’ont permis de vérifier chaque étape. Le [sujet Inception version 5.3](en.subject.pdf) sert de référence pour les contraintes de la soutenance.
 
@@ -1809,11 +1809,76 @@ Depuis Fedora, tu as créé `~/Inception-sources.tar.gz` à partir des sources d
 
 **Résultat observé.** Les 17 fichiers attendus sont présents sur le disque, dont `Makefile`, les trois documents, `srcs/docker-compose.yml`, `srcs/.env` et la configuration des trois services. Leur contenu correspond octet pour octet à l’archive Fedora. Les valeurs de `.env` correspondent aux paramètres non confidentiels documentés. Les mots de passe, la clé TLS et les données Docker sont gérés dans la VM.
 
+### Exporter la VM pour la déplacer
+
+Tu as arrêté `inception_local`, puis utilisé **File → Export Appliance** dans VirtualBox. Tu as choisi **Open Virtualization Format 1.0** avec un manifeste. Le fichier se trouve dans `Disque Dur Montage/Inception/Inception-VM/inception_local.ova`. Le `.ova` contient la VM et ses données locales. Le dossier `Inception-sources` contient les fichiers à remettre dans le dépôt 42.
+
+**Résultat observé.** L’export de 2 224 026 624 octets contient le descripteur `.ovf`, le disque `.vmdk` et le manifeste `.mf`. Les sommes de contrôle du descripteur et du disque correspondent au manifeste. Le démarrage après import reste à tester sur l’autre poste.
+
+### Comparer le projet avec la grille d’évaluation
+
+Les [photos de la grille](evaluation/) précisent ce qui sera démontré. Les captures de fin répètent la section des bonus et la conclusion. Voici les vérifications de la partie obligatoire.
+
+| Vérification | Ce que tu dois montrer |
+|---|---|
+| Préliminaires | Cloner le dépôt de rendu sur le poste utilisé. Préparer les secrets localement. Avant `make`, la grille demande de repartir avec une instance Docker vide. Cette purge doit viser la VM de test dédiée. |
+| Lecture du projet | Montrer le `Makefile`, `srcs/`, les trois Dockerfiles, le README et le réseau `bridge`. Expliquer image, conteneur, VM et le rôle de Compose. |
+| NGINX et TLS | Ouvrir le site WordPress configuré dans le navigateur sur `https://gpelmard42.42.fr/`. Vérifier que le port HTTP 80 est fermé et montrer TLS 1.2 ou TLS 1.3. |
+| WordPress | Ajouter un commentaire avec `lecteur42`, puis se connecter avec `gpelmard42`, modifier une page depuis le tableau de bord et voir la modification sur le site. |
+| MariaDB et volumes | Depuis `srcs`, `sudo docker compose exec mariadb mariadb wordpress -e 'SHOW TABLES;'` vérifie que la base est remplie. `docker volume inspect` montre que les deux volumes sont sous `/home/gpelmard42/data/`. |
+| Persistance | Redémarrer la VM entière, relancer le projet et retrouver la modification faite sur le site. Le test précédent recréait les conteneurs. |
+| Modification en direct | Le correcteur choisit une modification de configuration. Après l’édition, `make` reconstruit et relance le projet. Vérifier le fonctionnement avec la nouvelle configuration. |
+
+La [consigne sur les scripts de démarrage](evaluation/IMG_0633.jpg) demande qu’ils démarrent les services au premier plan. Le script MariaDB initial lançait un serveur temporaire avec `mariadbd --skip-networking &`, puis le remplaçait par le serveur définitif.
+
+Pour t’entraîner à la modification en direct, repère les trois usages du port PHP-FPM `9000`. Il figure dans `requirements/wordpress/conf/zz-inception.conf`, dans le contrôle de santé WordPress de `docker-compose.yml` et dans `fastcgi_pass` de `requirements/nginx/conf/site.conf`. Si ce port change, les trois réglages doivent correspondre.
+
+### Valider le démarrage MariaDB au premier plan sur des volumes neufs
+
+Dans la VM, `requirements/mariadb/tools/init.sh` produit le SQL d’initialisation avec `cat <<SQL`. `start.sh` prépare les tables système au besoin, écrit ce SQL dans `/run/inception-mariadb/init.sql` avec les permissions `0640`, puis lance `mariadbd` avec `exec` et `--init-file`.
+
+Depuis `~/Inception/srcs`, on a vérifié la syntaxe des deux scripts avec `sh -n`, puis lancé le test suivant.
+
+```bash
+sudo docker compose -p inception-mariadb-verif up -d --build --wait wordpress
+sudo docker compose -p inception-mariadb-verif exec -T --user www-data wordpress \
+  wp --path=/var/www/wordpress --url=https://gpelmard42.42.fr \
+  user list --fields=user_login,roles
+```
+
+Compose a créé deux volumes neufs pour le projet `inception-mariadb-verif`. MariaDB et WordPress sont passés à `Healthy`. WP-CLI a affiché `gpelmard42` avec le rôle `administrator` et `lecteur42` avec le rôle `subscriber`, ce qui confirme l’installation automatique sur la nouvelle base.
+
+### Vérifier le site principal avec le démarrage MariaDB corrigé
+
+Dans `~/Inception/srcs`, le projet de test a été arrêté. `sudo docker compose up -d --build --wait` a relancé le site principal avec ses volumes existants. Les trois services sont passés à `Healthy`. `sudo docker compose exec -T mariadb cat /proc/1/comm` a affiché `mariadbd`, ce qui confirme que MariaDB est le processus principal du conteneur. La requête HTTPS vers `https://gpelmard42.42.fr/` avec le certificat local a répondu `HTTP/1.1 200 OK`.
+
+### Mettre à jour les sources sur le disque portable
+
+Depuis Fedora, `scp -P 2222` a copié `start.sh` et `init.sh` de la VM vers `Disque Dur Montage/Inception/Inception-sources/srcs/requirements/mariadb/tools/`. Sur le disque, `sh -n` valide la syntaxe des deux fichiers. `start.sh` contient `exec mariadbd --user=mysql --init-file="$init_file"` à la ligne 20 et `init.sh` contient `cat <<SQL` à la ligne 27.
+
+### Vérifier quel export OVA se trouve sur le disque portable
+
+Le disque portable contient `Inception/Inception-VM/inception_local.ova`, daté du 27 novembre 2026 à 08 h 24 et pesant 2 204 420 608 octets. Les deux scripts MariaDB ont été lus dans le disque virtuel de cette archive et correspondent octet pour octet aux scripts corrigés dans `Inception-sources`. C’est le nouvel export. L’ancienne copie de 2 224 026 624 octets se trouve dans le dossier de travail sur Fedora.
+
+### Démarrer la répétition de soutenance
+
+L’OVA corrigée a été importée sous `inception_local 1`. Le journal VirtualBox confirme que la VM importée a démarré. Depuis Fedora, `ssh -p 2222 gpelmard42@127.0.0.1` a ouvert une session Debian dans cette VM.
+
+Pour simuler le dépôt 42 hors campus, un bundle Git local a été créé avec les 17 fichiers de `Inception-sources` du disque portable. Un clone de contrôle sur Fedora contient le commit `6aaecad` et les 17 fichiers. Après transfert du bundle, `git clone --branch main ~/inception-repetition.bundle ~/evaluation` a créé le clone dans la VM importée. À sa racine, `ls` affiche `DEV_DOC.md`, `Makefile`, `README.md`, `srcs` et `USER_DOC.md`.
+
+### Vérifier le clone et l’état initial de Docker
+
+Dans `~/evaluation`, `git log -1 --oneline` affiche `6aaecad` sur `main` et `origin/main`. Depuis `srcs`, `sudo docker compose config -q` valide la configuration. `docker info` indique `/home/gpelmard42/data/docker` comme répertoire de stockage. `docker ps -a` et `docker volume ls` montrent que l’OVA a conservé le projet `srcs` en cours d’exécution ainsi que les conteneurs arrêtés et les volumes des essais précédents.
+
+Dans VirtualBox, l’instantané `avant nettoyage docker` a été créé pour `inception_local 1`. Le journal confirme le retour de la VM à l’état `RUNNING` après la prise de l’instantané.
+
 ## 22. Étapes à venir jusqu’à la soutenance
 
 | Étape à réaliser | Exemple de résultat à vérifier |
 |---|---|
-| Contrôler le dépôt Git de rendu et refaire un lancement complet. | La racine du dépôt contient `Makefile`, `srcs/` et les trois documents. Les secrets restent dans les fichiers privés de la VM. `make` relance la pile après un arrêt complet et le site répond en HTTPS. |
+| Tester le démarrage depuis un clone du dépôt de rendu. | `make` démarre les trois services avec des images et volumes neufs. |
+| Répéter les gestes en suivant la grille. | Le navigateur ouvre le site, l’abonné ajoute un commentaire, l’administrateur modifie une page et la modification survit au redémarrage de la VM. |
+| Refaire une modification de configuration en direct. | Après édition, la reconstruction et le redémarrage laissent le service accessible avec le nouveau réglage. |
 
 ## Repères utiles dans la VM
 
