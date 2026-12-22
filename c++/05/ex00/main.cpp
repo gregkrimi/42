@@ -22,7 +22,7 @@ void BureaucratTest(int Grade)
 	}
 	catch(const std::exception& e)
 	{
-		std::cerr << name << " : " << e.what() << '\n';
+		std::cout << name << " : " << e.what() << '\n';
 	
 	}
 	
