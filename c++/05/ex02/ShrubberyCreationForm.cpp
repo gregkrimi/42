@@ -35,16 +35,16 @@ ShrubberyCreationForm::~ShrubberyCreationForm()
 void ShrubberyCreationForm::ExecuteAction() const
 {
 	std::string filename = _target + "_shrubbery";
-	//c_str() transforme une std::string en une chaîne de caractères
-	// au format attendu par certaines fonctions C et C++ (en const char*).
+	// c_str() converts a std::string to the character string format
+	// expected by some C and C++ functions (const char*).
 	std::ofstream file (filename.c_str());
 
-	//inutile d’essayer d’écrire dans un fichier qui n’a pas pu être ouvert.
+	// There is no point trying to write to a file that could not be opened.
 	if (!file)
 	{
-		//Elle permet de signaler une erreur qui survient pendant l'exécution du programme.
-		//pas besoin de créer une nouvelle classe ni d'implémenter what().
-    	throw std::runtime_error("Impossible d'ouvrir le fichier " + filename);
+		// This reports an error that occurred while the program was running.
+		// There is no need to create a new class or implement what().
+    	throw std::runtime_error("Unable to open file " + filename);
 	}
 
 	file << "   /\\\n";
@@ -54,7 +54,7 @@ void ShrubberyCreationForm::ExecuteAction() const
 
 	file.close();
 	if (!file)
-    	throw std::runtime_error("Impossible d'ecrire dans le fichier " + filename);
+    	throw std::runtime_error("Unable to write to file " + filename);
 }
 
 

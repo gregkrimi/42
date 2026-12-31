@@ -31,8 +31,8 @@ class Bureaucrat
 		~Bureaucrat();
 		Bureaucrat(const std::string& name, int grade);
 
-		const std::string& getName() const;
-		int	getGrade() const;
+		const std::string& GetName() const;
+		int	GetGrade() const;
 
 		void	IncrementGrade();
 		void	DecrementGrade();

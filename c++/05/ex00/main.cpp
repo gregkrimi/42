@@ -11,11 +11,11 @@ void BureaucratTest(int Grade)
 	{
 		Bureaucrat bureaucrat(name, Grade);
 		std::cout << bureaucrat <<  name <<" Is Valid !\n" << std::endl;
-		bureaucrat.IncrementGrade();
+		bureaucrat.incrementGrade();
 		std::cout << bureaucrat << std::endl;
-		bureaucrat.DecrementGrade();
+		bureaucrat.decrementGrade();
 		std::cout << bureaucrat << std::endl;
-		bureaucrat.DecrementGrade();
+		bureaucrat.decrementGrade();
 		std::cout << bureaucrat << std::endl; 
 		
 		

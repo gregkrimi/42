@@ -50,7 +50,7 @@ AForm* Intern::makeForm(const std::string& name, const std::string& target)
 		if (name == forms[i].name)
 		{
 			std::cout << "Intern creates " << name << std::endl;
-			return (forms[i].create(target));
+			return (forms[i].create(target)); //  same as (*forms[i].create)(target);
 		}
 	}	
 	std::cout << "Intern: unknown form name \"" << name << "\"." << std::endl;

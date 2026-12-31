@@ -43,13 +43,13 @@ int	Bureaucrat::getGrade() const
 	return(_grade);
 }
 
-void	Bureaucrat::IncrementGrade()
+void	Bureaucrat::incrementGrade()
 {
 	if (_grade == 1)
 		throw GradeTooHighException();
 	_grade--;
 }
-void	Bureaucrat::DecrementGrade()
+void	Bureaucrat::decrementGrade()
 {
 	if (_grade == 150)
 		throw GradeTooLowException();
@@ -67,6 +67,6 @@ const char* Bureaucrat::GradeTooLowException::what() const throw()
 }
 std::ostream& operator<<(std::ostream& out, const Bureaucrat& bureaucrat)
 {
-	out << bureaucrat.getName() << ", bureaucrat grade " << bureaucrat.getGrade() << std::endl;
+	out << bureaucrat.getName() << ", bureaucrat grade " << bureaucrat.getGrade() << "." << std::endl;
 	return (out);
 }

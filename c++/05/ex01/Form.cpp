@@ -71,7 +71,7 @@ const char* Form::GradeTooLowException::what() const throw()
 
 void Form::beSigned(const Bureaucrat& bureaucrat)
 {
-	if (bureaucrat.getGrade() > _minGradeForSign)
+	if (bureaucrat.GetGrade() > _minGradeForSign)
 		throw GradeTooLowException();
 	_isSigned = true;
 }

@@ -14,8 +14,8 @@ AForm& AForm::operator=(const AForm& other)
 {
 	if (this != &other)
 	{
-		// Seul _isSigned peut changer : le nom et les grades sont const.
-		// Ils sont initialises a la creation et gardent leurs valeurs ici.
+		// Only _isSigned can change: the name and grades are const.
+		// They are initialized at construction and keep their values here.
 		_isSigned = other._isSigned;
 	}
 	return (*this);
@@ -88,9 +88,9 @@ void AForm::execute(const Bureaucrat& bureaucrat) const
 	if (bureaucrat.getGrade() > _minGradeForExec)
 		throw GradeTooLowException();
 	
-	// est virtual donc sera redefini ds les filles.
-	// est private dc ne peut pas etre appeler par les filles car : 
-	// ya les verifications a faire avant dc seulement execute peut l appeler.
+	// It is virtual, so derived classes can override it.
+	// It is private, so derived classes cannot call it directly.
+	// The checks must happen first, so only execute() can call it.
 	ExecuteAction();
 }
 

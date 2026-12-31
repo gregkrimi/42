@@ -5,17 +5,17 @@
 #include <iosfwd>
 #include <string>
 
-// Une inclusion circulaire se produit si Bureaucrat.hpp inclut AForm.hpp
-// et que AForm.hpp inclut aussi Bureaucrat.hpp.
-// Exemple : le compilateur commence a lire AForm.hpp, puis entre dans
-// Bureaucrat.hpp. Si celui-ci inclut AForm.hpp, sa protection #ifndef empeche
-// une deuxieme inclusion, car AForm.hpp est deja en cours de lecture.
-// Le compilateur peut alors rencontrer AForm dans Bureaucrat.hpp avant d'avoir
-// vu sa declaration : il ne sait pas encore que AForm est une classe.
-// La declaration anticipee ci-dessous lui indique que AForm existe, sans la
-// definir. Elle suffit notamment pour declarer une reference ou un pointeur.
-// Le .cpp doit inclure AForm.hpp lorsqu'il a besoin de sa definition complete,
-// par exemple pour appeler ses methodes.
+// A circular include occurs if Bureaucrat.hpp includes AForm.hpp
+// and AForm.hpp also includes Bureaucrat.hpp.
+// For example, the compiler starts reading AForm.hpp, then enters
+// Bureaucrat.hpp. If that file includes AForm.hpp, its include guard prevents
+// a second inclusion because AForm.hpp is already being read.
+// The compiler may then encounter AForm in Bureaucrat.hpp before seeing
+// its declaration, so it does not yet know that AForm is a class.
+// The forward declaration below says that AForm exists without defining it.
+// This is enough to declare a reference or pointer to that class.
+// The .cpp file must include AForm.hpp when it needs the complete definition,
+// for example to call its methods.
 class AForm;
 
 class Bureaucrat
@@ -40,11 +40,11 @@ class Bureaucrat
 		class GradeTooHighException : public std::exception
 		{
 			public:
-				// virtual : permet d'utiliser cette version de what() via std::exception.
-				// const char* : donne acces a un texte qu'on ne peut pas modifier.
-				// what() : fournit le message d'erreur.
-				// const : la fonction ne modifie pas l'objet exception.
-				// throw() : (placer apres une fonction) la fonction promet de ne pas lancer d'exception.
+				// virtual: allows this what() version to be used through std::exception.
+				// const char*: provides access to text that cannot be modified.
+				// what(): provides the error message.
+				// const: the function does not modify the exception object.
+				// throw(): promises that the function will not throw an exception.
 				virtual const char* what() const throw();
 		};
 

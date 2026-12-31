@@ -34,12 +34,12 @@ Bureaucrat::~Bureaucrat()
 
 }
 
-const std::string& Bureaucrat::getName() const
+const std::string& Bureaucrat::GetName() const
 {
 	return (_name);
 }
 
-int	Bureaucrat::getGrade() const
+int	Bureaucrat::GetGrade() const
 {
 	return(_grade);
 }
@@ -82,6 +82,6 @@ void	Bureaucrat::signForm(Form& form) const
 
 std::ostream& operator<<(std::ostream& out, const Bureaucrat& bureaucrat)
 {
-	out << bureaucrat.getName() << ", bureaucrat grade " << bureaucrat.getGrade() << "." << std::endl;
+	out << bureaucrat.GetName() << ", bureaucrat grade " << bureaucrat.GetGrade() << "." << std::endl;
 	return (out);
 }

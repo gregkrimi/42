@@ -16,30 +16,30 @@ void testPresidentialPardon()
 
 	PresidentialPardonForm pardon("Trump");
 
-	std::cout << "\n--- Execution d'un formulaire non signe ---" << std::endl;
+	std::cout << "\n--- Executing an unsigned form ---" << std::endl;
 	try
 	{
 		pardon.execute(chef);
-		std::cout << "Erreur : une exception etait attendue." << std::endl;
+		std::cout << "Error: an exception was expected." << std::endl;
 	}
 	catch (const std::exception& e)
 	{
-		std::cout << "Erreur attendue : " << e.what() << std::endl;
+		std::cout << "Expected error: " << e.what() << std::endl;
 	}
 
-	std::cout << "\n--- Signature avec un grade insuffisant ---" << std::endl;
+	std::cout << "\n--- Signing with an insufficient grade ---" << std::endl;
 	try
 	{
-		// Il faut le grade 25 ou un grade superieur : de 1 a 25.
+		// Grade 25 or higher is required: from 1 to 25.
 		pardon.beSigned(grade26);
-		std::cout << "Erreur : une exception etait attendue." << std::endl;
+		std::cout << "Error: an exception was expected." << std::endl;
 	}
 	catch (const std::exception& e)
 	{
-		std::cout << "Erreur attendue : " << e.what() << std::endl;
+		std::cout << "Expected error: " << e.what() << std::endl;
 	}
 
-	std::cout << "\n--- Signature avec le grade exact ---" << std::endl;
+	std::cout << "\n--- Signing with the required grade ---" << std::endl;
 	try
 	{
 		pardon.beSigned(grade25);
@@ -47,29 +47,29 @@ void testPresidentialPardon()
 	}
 	catch (const std::exception& e)
 	{
-		std::cout << "Erreur inattendue : " << e.what() << std::endl;
+		std::cout << "Unexpected error: " << e.what() << std::endl;
 	}
 
-	std::cout << "\n--- Execution avec un grade insuffisant ---" << std::endl;
+	std::cout << "\n--- Executing with an insufficient grade ---" << std::endl;
 	try
 	{
-		// Il faut le grade 5 ou un grade superieur : de 1 a 5.
+		// Grade 5 or higher is required: from 1 to 5.
 		pardon.execute(grade6);
-		std::cout << "Erreur : une exception etait attendue." << std::endl;
+		std::cout << "Error: an exception was expected." << std::endl;
 	}
 	catch (const std::exception& e)
 	{
-		std::cout << "Erreur attendue : " << e.what() << std::endl;
+		std::cout << "Expected error: " << e.what() << std::endl;
 	}
 
-	std::cout << "\n--- Execution avec le grade exact ---" << std::endl;
+	std::cout << "\n--- Executing with the required grade ---" << std::endl;
 	try
 	{
 		pardon.execute(grade5);
 	}
 	catch (const std::exception& e)
 	{
-		std::cout << "Erreur inattendue : " << e.what() << std::endl;
+		std::cout << "Unexpected error: " << e.what() << std::endl;
 	}
 }
 
@@ -85,7 +85,7 @@ void testRobotomy()
 	}
 	catch (const std::exception& e)
 	{
-		std::cout << "Erreur inattendue : " << e.what() << std::endl;
+		std::cout << "Unexpected error: " << e.what() << std::endl;
 	}
 }
 
@@ -101,7 +101,7 @@ void testShrubbery()
 	}
 	catch (const std::exception& e)
 	{
-		std::cout << "Erreur inattendue : " << e.what() << std::endl;
+		std::cout << "Unexpected error: " << e.what() << std::endl;
 	}
 }
 
@@ -112,36 +112,37 @@ void testExecuteForm()
 	PresidentialPardonForm pardon("Trump");
 	ShrubberyCreationForm fichierInvalide("/dev/null/arbre");
 
-	std::cout << "\n--- executeForm : formulaire non signe ---" << std::endl;
-	chef.executeForm(pardon); // Echec attendu : formulaire non signe.
+	std::cout << "\n--- executeForm : unsigned form ---" << std::endl;
+	chef.executeForm(pardon); // Expected failure: the form is unsigned.
 
 	pardon.beSigned(chef);
-	std::cout << "\n--- executeForm : grade insuffisant ---" << std::endl;
-	grade6.executeForm(pardon); // Echec attendu : grade 5 requis.
+	std::cout << "\n--- executeForm : insufficient grade ---" << std::endl;
+	grade6.executeForm(pardon); // Expected failure: grade 5 is required.
 
-	std::cout << "\n--- executeForm : execution reussie ---" << std::endl;
+	std::cout << "\n--- executeForm : successful execution ---" << std::endl;
 	chef.executeForm(pardon);
 
-	std::cout << "\n--- executeForm : fichier impossible a ouvrir ---" << std::endl;
+	std::cout << "\n--- executeForm : unable to open file ---" << std::endl;
 	fichierInvalide.beSigned(chef);
-	// /dev/null est un fichier, donc on ne peut pas creer d'arbre dedans.
+	// /dev/null is a file, so a tree cannot be created inside it.
 	chef.executeForm(fichierInvalide);
 }
 
 int main()
 {
-	// Initialise le generateur une seule fois pour les robotomies.
+	// Seed the random number generator based on the current time,
+	// once for the robotomy tests.
 	std::srand(std::time(NULL));
 
-	// Chaque test est protege : un grade invalide dans un constructeur
-	// ne doit pas empecher les autres tests de s'executer.
+	// Each test is protected so an invalid grade in a constructor
+	// does not prevent the other tests from running.
 	try
 	{
 		testPresidentialPardon();
 	}
 	catch (const std::exception& e)
 	{
-		std::cout << "Erreur dans le test PresidentialPardon : " << e.what() << std::endl;
+		std::cout << "Error in PresidentialPardon test: " << e.what() << std::endl;
 	}
 
 	try
@@ -150,7 +151,7 @@ int main()
 	}
 	catch (const std::exception& e)
 	{
-		std::cout << "Erreur dans le test Robotomy : " << e.what() << std::endl;
+		std::cout << "Error in Robotomy test: " << e.what() << std::endl;
 	}
 
 	try
@@ -159,7 +160,7 @@ int main()
 	}
 	catch (const std::exception& e)
 	{
-		std::cout << "Erreur dans le test Shrubbery : " << e.what() << std::endl;
+		std::cout << "Error in Shrubbery test: " << e.what() << std::endl;
 	}
 
 	try
@@ -168,7 +169,7 @@ int main()
 	}
 	catch (const std::exception& e)
 	{
-		std::cout << "Erreur dans le test executeForm : " << e.what() << std::endl;
+		std::cout << "Error in executeForm test: " << e.what() << std::endl;
 	}
 	return 0;
 }

@@ -29,7 +29,7 @@ class AForm
 
 		// lance l action de la classe fille. en private car
 		// les filles ne doivent pas l appleler directement
-		// mais elles peuvent la redefinir pour que execute appeler la version fille.
+		// mais elles peuvent la redefinir pour que execute appele la version fille.
 		virtual void ExecuteAction() const = 0;
 
 	public :

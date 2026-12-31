@@ -21,8 +21,8 @@ class Bureaucrat
 		const std::string& getName() const;
 		int	getGrade() const;
 
-		void	IncrementGrade();
-		void	DecrementGrade();
+		void	incrementGrade();
+		void	decrementGrade();
 
 		class GradeTooHighException : public std::exception
 		{

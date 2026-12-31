@@ -33,7 +33,7 @@ RobotomyRequestForm::~RobotomyRequestForm()
 }
 void RobotomyRequestForm::ExecuteAction() const
 {
-	// rand genere un nombre et %2  recupere le reste de la division par 2 , dc soit 0 soit 1.
+	// rand() generates a number; % 2 gives the remainder, either 0 or 1.
 	int resultat = std::rand() % 2;
 
 	if (resultat == 0)
